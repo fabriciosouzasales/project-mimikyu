@@ -477,7 +477,7 @@ function MobileSearchOverlay() {
   return (
     <DialogPrimitive.Root open={open} onOpenChange={(next) => (next ? setOpen(true) : closeOverlay())}>
       <DialogPrimitive.Trigger asChild>
-        <Button variant="ghost" size="icon" className="md:hidden" aria-label="Pesquisar cartas">
+        <Button variant="ghost" size="icon" className="touch-target md:hidden" aria-label="Pesquisar cartas">
           <Search className="h-4 w-4" />
         </Button>
       </DialogPrimitive.Trigger>

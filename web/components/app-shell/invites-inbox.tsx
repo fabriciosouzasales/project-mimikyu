@@ -168,7 +168,7 @@ export function InvitesInbox() {
       <button
         ref={buttonRef}
         type="button"
-        className={styles.trigger}
+        className={`${styles.trigger} touch-target`}
         data-open={open || undefined}
         aria-label={buttonLabel}
         title="Convites"

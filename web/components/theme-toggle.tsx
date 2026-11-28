@@ -28,6 +28,7 @@ export function ThemeToggle() {
         <Button
           variant="ghost"
           size="icon"
+          className="touch-target"
           aria-label={isDark ? "Mudar para tema claro" : "Mudar para tema escuro"}
           onClick={() => setTheme(isDark ? "light" : "dark")}
         >

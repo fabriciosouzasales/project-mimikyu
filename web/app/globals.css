@@ -737,3 +737,27 @@
     display: none !important;
   }
 }
+
+/*
+ * V1-15 · B5 (NS-19): alvo de toque mínimo de 44 × 44 px no celular sem mudar o
+ * desenho do controle. Um pseudo-elemento invisível, centralizado, amplia a
+ * área clicável de botões de ícone pequenos (32–40 px) do cabeçalho. O
+ * controle precisa poder ter `position: relative` e não recortar o conteúdo.
+ */
+@layer components {
+  @media (pointer: coarse), (max-width: 767px) {
+    .touch-target {
+      position: relative;
+    }
+
+    .touch-target::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      transform: translate(-50%, -50%);
+    }
+  }
+}

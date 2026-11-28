@@ -160,10 +160,10 @@
 
 /* ---- celular: só ícones; o nome continua como texto acessível ---- */
 @media (max-width: 640px) {
-  /* Toque: alvo de 40 px no celular (sem labels, a cápsula continua curta). */
+  /* Toque: alvo de 44 px no celular (B5, NS-19; sem labels, a cápsula continua curta). */
   .item {
-    min-width: 2.5rem;
-    min-height: 2.5rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
     justify-content: center;
     padding: 0 0.625rem;
   }
@@ -186,8 +186,8 @@
    só com ícones; o nome segue acessível e o `title`/tooltip das ações continua. */
 @container acervo-hero (max-width: 48rem) {
   .item {
-    min-width: 2.5rem;
-    min-height: 2.5rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
     justify-content: center;
     padding: 0 0.625rem;
   }
