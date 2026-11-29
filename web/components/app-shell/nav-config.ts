@@ -19,6 +19,7 @@ import {
   LayoutGrid,
   Library,
   LibraryBig,
+  TrendingUp,
   MapPin,
   PencilLine,
   RefreshCw,
@@ -253,6 +254,9 @@ export const NAV_SECTIONS: NavSection[] = [
       { href: "/pokedex/favoritos", label: "Pokémon Favoritos", section: "Explorar", icon: Heart },
       // Pokédex P7 (2026-11-29) — a coleção Pokédex pessoal dentro do módulo (seção "Minha Pokédex"
       // do menu aprovado): uma coleção abre direto; várias, a escolha; nenhuma, o convite a criar.
+      // Pokédex P8-A (2026-11-29) — "Meu progresso", primeiro item de "Minha Pokédex" (ordem do menu
+      // aprovado): só as coleções Pokédex do titular; uma abre direto, várias, a escolha.
+      { href: "/pokedex/meu-progresso", label: "Meu progresso", section: "Minha Pokédex", icon: TrendingUp, activePattern: /^\/pokedex\/meu-progresso(\/|$)/ },
       { href: "/pokedex/minha-colecao", label: "Minha coleção", section: "Minha Pokédex", icon: LibraryBig, activePattern: /^\/pokedex\/minha-colecao(\/|$)/ },
       // Pokédex P2 Lote E (2026-10-12) — cobertura, diagnóstico e
       // reprocessamento pontual das imagens das espécies. Só administradores.

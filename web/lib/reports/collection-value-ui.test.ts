@@ -221,7 +221,9 @@ test("F2-1/F2-3: menus da Pokédex e da Coleção livre — só o aplicável, tu
     const view = code(read(file));
     assert.ok(view.includes(`items={${fn}}`), file);
     assert.ok(view.includes("{reportsAction}"), `${file}: no menu da cápsula`);
-    assert.ok(view.includes('<ActionCapsule label="Ações da coleção">{reportsAction}</ActionCapsule>'), `${file}: também em arquivada/sem gestão`);
+    // P8-04 (2026-11-29): na Pokédex, "Meu progresso" vem logo depois de Relatórios na mesma cápsula.
+    const capsule = file.includes("pokedex") ? "{reportsAction}{progressAction}" : "{reportsAction}";
+    assert.ok(view.includes(`<ActionCapsule label="Ações da coleção">${capsule}</ActionCapsule>`), `${file}: também em arquivada/sem gestão`);
   }
   // A página de Set continua com o menu homologado.
   assert.ok(code(read("components/colecoes/colecoes/collection-view.tsx")).includes("items={collectionReportItems({"));

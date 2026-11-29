@@ -8,7 +8,8 @@ import { pokedexReportItems } from "@/lib/reports/collection-checklist";
 import capsuleStyles from "@/components/ui/action-capsule.module.css";
 import { BinderCoverLink, BinderEntry } from "@/components/colecoes/fichario/binder-entry";
 import { type BinderHeader, binderEntryVisible } from "@/lib/colecoes/binder";
-import { AlertTriangle, ArrowLeft, Info, Trophy } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Info, TrendingUp, Trophy } from "lucide-react";
+import { myPokedexProgressHref } from "@/lib/pokedex/progress";
 import { Pokeball } from "@/components/icons/pokeball-icon";
 import { Button } from "@/components/ui/button";
 import { formatCount } from "@/lib/colecoes/acervo";
@@ -119,6 +120,13 @@ export function PokedexCollectionView({
       labelClassName={capsuleStyles.label}
     />
   );
+  // P8-04: acesso contextual a "Meu progresso" (só o titular vê esta página; participantes usam a tela compartilhada).
+  const progressAction = (
+    <Link href={myPokedexProgressHref(collection.id)} className={capsuleStyles.item}>
+      <TrendingUp className="h-4 w-4" aria-hidden="true" />
+      <span className={capsuleStyles.label}>Meu progresso</span>
+    </Link>
+  );
   // Capa e código próprios, como na Coleção livre (5178/5180 ampliados pela 5206/5207).
   const coverUpload = FREE_COVER_UPLOAD_ENABLED && POKEDEX_COLLECTION_ENABLED && active && userId !== null;
   const codeEditable = FREE_COVER_CODE_ENABLED && POKEDEX_COLLECTION_ENABLED;
@@ -172,6 +180,7 @@ export function PokedexCollectionView({
               <ReactivatedStatus collectionId={collection.id} />
               <ActionCapsule label="Ações da coleção">
                 {reportsAction}
+                {progressAction}
                 {/* E3-7a: histórico da Pokédex (5395) para o titular — mesma leitura, rótulos e autoria da
                     coleção compartilhada; só com a configuração D-E3-1 (barreira CLOSED → "ainda não está disponível"). */}
                 {editorCurationFlagOn(process.env) ? (
@@ -211,11 +220,14 @@ export function PokedexCollectionView({
             </div>
           ) : !active ? (
             <div className={manageStyles.heroBarActions}>
-              <ActionCapsule label="Ações da coleção">{reportsAction}</ActionCapsule>
+              <ActionCapsule label="Ações da coleção">
+                {reportsAction}
+                {progressAction}
+              </ActionCapsule>
               <ReactivateCollectionButton collectionId={collection.id} collectionName={collection.name} />
             </div>
           ) : (
-            <ActionCapsule label="Ações da coleção">{reportsAction}</ActionCapsule>
+            <ActionCapsule label="Ações da coleção">{reportsAction}{progressAction}</ActionCapsule>
           )}
         </div>
         <div className={`${heroStyles.stage} ${pkxStyles.heroStage}`}>

@@ -38,6 +38,8 @@ export function PokedexBulkLauncher({
   label = "Completar com o acervo",
   className = "h-8 gap-1.5 rounded-full px-3.5 text-[0.8125rem]",
   quietWhileFirstRun = false,
+  variant,
+  ariaLabel,
 }: {
   collectionId: string;
   generation: string | null;
@@ -50,6 +52,10 @@ export function PokedexBulkLauncher({
    * dispensado (ou some na primeira conquista, via nova renderização).
    */
   quietWhileFirstRun?: boolean;
+  /** P8-A: em listas (várias gerações), o botão é contornado para o dourado ficar no objetivo recomendado. */
+  variant?: "default" | "outline";
+  /** P8-A: rótulo acessível quando o texto do botão sozinho não diz a geração. */
+  ariaLabel?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [quiet, setQuiet] = useState(quietWhileFirstRun);
@@ -64,7 +70,7 @@ export function PokedexBulkLauncher({
 
   return (
     <>
-      <Button size="sm" variant={quiet ? "outline" : "default"} className={className} onClick={() => setOpen(true)}>
+      <Button size="sm" variant={variant ?? (quiet ? "outline" : "default")} className={className} onClick={() => setOpen(true)} aria-label={ariaLabel}>
         <Layers className="h-3.5 w-3.5" aria-hidden="true" />
         {label}
       </Button>

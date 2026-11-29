@@ -4,7 +4,7 @@
 |--------|-------|
 | **Documento** | Modelo de Dados — Coleções e Usuários |
 | **Arquivo** | `docs/05d-colecoes-e-usuarios.md` |
-| **Versão** | 3.76 | **V1-04: excluir coleção vazia na interface (2026-11-29).** Anterior (3.75): Pokédex P7. |
+| **Versão** | 3.78 | **Pokédex P8-A aprovada visualmente, com a P8-UX-01 (2026-11-29).** Anterior (3.77): P8-A implementada. |
 | 3.50 | **V1-13 — E3-5, revisão final (2026-11-25, `E3-5 — SHARED ACTIVITY HISTORY | FINAL REVIEW & LOCAL CLOSEOUT-01`).** V1: "Por: Você" removido do histórico do titular (autor não comprovado pela 5269). V2: mensagens de indisponível e de acesso não confirmado sem causa afirmada. Versionada; homologação pendente. |
 | 3.51 | **V1-13 — E3-6, Master Set e Pokédex do participante (2026-11-25, `E3-6 — SHARED MASTER SET & POKÉDEX | LOCAL IMPLEMENTATION-01`).** Seção "E2–E4" registra os contratos conferidos da 5323/5324/5380, as grades do titular reutilizadas para EDITOR e VIEWER (só leitura, sem quantidades), a regra de zero linhas e o impedimento contratual da edição da Pokédex pelo EDITOR (sem id de exemplar nas leituras autorizadas), sem SQL, não homologado. |
 | 3.52 | **V1-13 — E3-6, avaliação contratual (2026-11-25, `E3-6 — FULL COLLABORATIVE EDITING | CONTRACT EVOLUTION ASSESSMENT-01`).** Registra a decisão de edição colaborativa completa, as lacunas L1–L6 e a proposta 5390–5392 (PROPOSTO, sem SQL). |
@@ -1281,6 +1281,25 @@ Sempre visível, inclusive sem a flag (só leitura):
 - **Depois:** aberta pela Collection → Biblioteca; aberta pela Pokédex (`/pokedex/minha-colecao/[id]`) → "Minha coleção" da Pokédex. O destino confirma a exclusão uma vez (marcador de sessão).
 - **Regras puras e testes:** `lib/colecoes/collection-lifecycle.ts` (bloqueios, recusas, confirmação do resultado, efeitos, destino); `collection-delete.test.ts` 13/13, com mutações dos controles críticos.
 - **Acompanhamento futuro (sem limpeza nesta correção):** linhas de `binder_activity_event`/`binder_activity_item` com `collection_id` sem FK ficam órfãs após a exclusão; o arquivo de capa (`cover_logo_path`) permanece no Storage.
+
+## Pokédex P8 — Meu progresso (2026-11-29, contrato aprovado pelo proprietário)
+
+**Contrato aprovado:** P8-01 (prontos para conquistar), P8-02 (próximo objetivo e marcos), P8-03 (o que falta por situação), P8-04 (entrada no módulo). Entrega incremental: **P8-A = P8-01 + P8-02 + P8-04** (implementada localmente; **aprovada visualmente pelo proprietário**, incluindo a P8-UX-01); **P8-B = P8-03** (exige leitura agregada nova, pacote SQL próprio); **P8-H** = captura histórica do progresso (iniciativa independente; a 5358 hoje só aceita Set padrão e Master Set). P8-05, P8-07 e P8-08 fora do escopo.
+
+**Decisões:** métricas sempre por coleção; só as gerações do escopo; exclusiva do titular (EDITOR/VIEWER não veem disponibilidade no acervo); página própria no módulo Pokédex.
+
+**P8-A — como foi atendida (sem SQL novo):**
+
+- **Entrada (P8-04):** "Meu progresso" no menu, seção "Minha Pokédex" (`/pokedex/meu-progresso`), com o mecanismo da P7 restrito às coleções Pokédex **próprias** e ativas: nenhuma → orientação (quem só participa de coleções compartilhadas é levado a "Minha coleção"); uma → abre direto; várias → a estante aprovada na P7. Acesso contextual "Meu progresso" na cápsula de ações do cabeçalho da coleção Pokédex do titular, logo após Relatórios.
+- **Página da coleção (`/pokedex/meu-progresso/[id]`):** R1 decide a titularidade — não titular, participante ou id inexistente → 404, sem ler acervo. Três blocos:
+  1. **Onde estou** — conquistado (R1, o mesmo do cabeçalho) e, separado e rotulado, o **possível com o acervo** (conquistado + prontos, em hachura); marcos 25/50/75/100 e o próximo marco com quantos faltam e se o acervo já alcança.
+  2. **Onde posso avançar (P8-01)** — prontos para conquistar no escopo e por geração, da **mesma 5211** do "Completar com o acervo" (uma leitura; acima do teto de 500, relida por geração). Cada geração abre o **mesmo diálogo do lote**, já filtrado; ao concluir, a página relê progresso e oportunidades. Gerações sem cartas livres aparecem à parte, com link para os faltantes delas. Falha na leitura → aviso e "Tentar novamente", nunca "0 prontos".
+  3. **Minha próxima conquista (P8-02)** — regra determinística: (1) geração que o acervo completa inteira, a de menos faltantes; (2) senão, a geração com prontos que fica mais perto de completar depois de usá-los; (3) sem prontos, a incompleta mais perto de completar (ação: ver os que faltam). Empate pela ordem nacional; geração completa nunca é recomendada. Sem pontuação, ranking ou recompensa.
+- Arquivada: só o progresso atual e o caminho para reativar.
+- Regras puras em `lib/pokedex/progress.ts` (testes `progress.test.ts`); leitura em `lib/pokedex/progress-queries.ts`.
+- **Cabeçalho (P8-UX-01, aprovado):** mesmo padrão da Collection (palco do acervo: luz, numeral de contorno com o percentual conquistado, barra do topo, título e lede), o mesmo da escolha de coleções da P7, com a lente da Pokédex. A volta à coleção mostra o nome dela (única menção); o lede só explica a página.
+
+**Validação local (2026-11-29, conta do titular):** números da página idênticos às prévias do lote (escopo inteiro e por geração conferidos no diálogo); 1366/768/375, claro e escuro, sem rolagem horizontal, alvos ≥ 44 px no celular, foco visível; 404 para id que não é do titular. Nenhuma conquista confirmada (sem escrita no LIVE). Não exercitados com dados reais: escolha entre várias coleções, estado vazio, coleção arquivada (há uma só coleção Pokédex no LIVE).
 
 ## Product / UX Traceability — Pokédex
 
@@ -2878,3 +2897,5 @@ Frente independente: **ME6 (Delta Reign)** continua bloqueada à espera de varia
 | 2.77 | **Fichário — organização automática na Pokédex (2026-11-09, pedido de Fabrício); homologado.** `5360` CONFIRMADO EXECUTADO no LIVE: a ação "Organizar automaticamente" vale também para a Pokédex; o bolso de cada espécie vazio e livre recebe a representante da espécie (decisão do proprietário: a mesma da grade); cópias extras ficam em Cartas disponíveis (`NOT_REPRESENTATIVE`). Set/Master Set inalterados (plano e token idênticos antes e depois). Textos da interface próprios da Pokédex. Contrato `binder-auto-arrange-contract.md` v1.6. Homologado por Fabrício (2026-11-09). |
 | 3.75 | **Pokédex P7 (2026-11-29, decisão do proprietário).** Seção nova "Pokédex P7 — Minha coleção no módulo Pokédex": contrato P7-01 a P7-08 e onde cada item é atendido, reaproveitando as telas da Collection. |
 | 3.76 | **V1-04 — excluir coleção vazia (2026-11-29, correção da lacuna).** Seção nova "V1-04 — Excluir coleção vazia": Ajustes → "Excluir coleção" sobre a 5039 v1.4, sem SQL novo; elegibilidade, confirmação, destino por origem e acompanhamento de resíduos (histórico do fichário, capa). Homologação pendente. |
+| 3.77 | **Pokédex P8 — Meu progresso (2026-11-29, contrato aprovado).** Seção nova: contrato P8-01–P8-04, entrega P8-A (P8-01 + P8-02 + P8-04) sem SQL novo, P8-B e P8-H reservadas. Homologação pendente. |
+| 3.78 | **Pokédex P8-A — aprovação visual e P8-UX-01 (2026-11-29).** Seção "Pokédex P8": P8-A aprovada visualmente pelo proprietário; cabeçalho no padrão da Collection (P8-UX-01). P8-B e P8-H continuam pendentes; a P8 não está concluída. |
