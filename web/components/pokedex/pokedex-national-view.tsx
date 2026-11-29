@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Heart } from "lucide-react";
+import { ArrowRight, Heart, LibraryBig } from "lucide-react";
 import { Pokeball } from "@/components/icons/pokeball-icon";
 import { Alert } from "@/components/ui/alert";
 import { FavoritesController } from "@/components/pokedex/favorites-controller";
@@ -15,6 +15,7 @@ import { type ChapterTypeCount, type GenerationChapter, buildGenerationChapter, 
 import { pokemonTypeStyle } from "@/lib/pokedex/type-palette";
 import { MAX_TYPE_FILTERS, applyTypeFilter, joinTypeLabels, toggleType, typeLabels } from "@/lib/pokedex/type-filter";
 import { PokedexLens } from "@/components/pokedex/detail/pokedex-lens";
+import { MY_POKEDEX_COLLECTION_PATH } from "@/lib/pokedex/my-collection";
 import {
   POKEDEX_QUERY_MAX_LENGTH,
   type PokedexGeneration,
@@ -187,6 +188,14 @@ export function PokedexNationalView({
               {firstRegion && lastRegion && firstRegion !== lastRegion ? `, de ${firstRegion} a ${lastRegion}` : ""}. Abra
               qualquer uma para ver a ficha completa.
             </p>
+          ) : null}
+          {/* Pokédex P7: acesso à coleção pessoal a partir da Pokédex Nacional (não na Favoritos nem no capítulo). */}
+          {!isFavoritesPage && !chapter ? (
+            <Link href={MY_POKEDEX_COLLECTION_PATH} className={styles.myCollectionLink}>
+              <LibraryBig className="h-4 w-4" aria-hidden="true" />
+              Minha coleção
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           ) : null}
           <div className={styles.search}>
             <PokedexSearch

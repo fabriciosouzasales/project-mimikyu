@@ -271,13 +271,15 @@ export function pokedexHref(
   filter: PokedexFilter,
   generation: string | null,
   focusNumber: number | null = null,
+  /** P7: base da página que mostra a coleção (ex.: `/pokedex/minha-colecao/<id>`); `null` = página da coleção. */
+  basePath: string | null = null,
 ): string {
   const params = new URLSearchParams();
   if (filter !== "todas") params.set("ver", filter);
   if (generation) params.set(GENERATION_PARAM, generation);
   if (focusNumber !== null && Number.isInteger(focusNumber) && focusNumber > 0) params.set(JUMP_PARAM, String(focusNumber));
   const query = params.toString();
-  return `/colecoes/colecoes/${collectionId}${query ? `?${query}` : ""}`;
+  return `${basePath ?? `/colecoes/colecoes/${collectionId}`}${query ? `?${query}` : ""}`;
 }
 
 export function toPokedexRpcFilter(filter: PokedexFilter): "ALL" | "OWNED" | "MISSING" {

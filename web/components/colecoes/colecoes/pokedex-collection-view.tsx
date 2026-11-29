@@ -75,6 +75,8 @@ export function PokedexCollectionView({
   positionPrices = null,
   priceStatus = null,
   priceNow = 0,
+  basePath = null,
+  backLink = null,
 }: {
   collection: CollectionSummary;
   filter: PokedexFilter;
@@ -100,6 +102,10 @@ export function PokedexCollectionView({
   /** Estado da leitura de preços (CORRECTION-01). */
   priceStatus?: VariantPricesStatus | null;
   priceNow?: number;
+  /** P7: a mesma coleção aberta no módulo Pokédex — filtros e busca ficam nesta base. `null` = página da coleção. */
+  basePath?: string | null;
+  /** P7: link de volta do topo; `null` = "Minhas coleções". */
+  backLink?: { href: string; label: string } | null;
 }) {
   const active = collection.lifecycleStatus === "ACTIVE";
   const canManage = COLLECTION_MANAGE_ENABLED && active;
@@ -157,9 +163,9 @@ export function PokedexCollectionView({
         <div className={acervoStyles.stageGlow} aria-hidden="true" />
         <PokedexHeroBackdrop lineup={heroLineup} />
         <div className={manageStyles.heroBar}>
-          <Link href={COLECOES_PATH} className={styles.backLink}>
+          <Link href={backLink?.href ?? COLECOES_PATH} className={styles.backLink}>
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            Minhas coleções
+            {backLink?.label ?? "Minhas coleções"}
           </Link>
           {canManage ? (
             <div className={manageStyles.heroBarActions}>
@@ -186,6 +192,7 @@ export function PokedexCollectionView({
                   labelClassName={capsuleStyles.label}
                 />
                 <CollectionSettingsButton
+                  deleteOrigin={basePath ? "pokedex" : "library"}
                   className={capsuleStyles.item}
                   labelClassName={capsuleStyles.label}
                   collectionId={collection.id}
@@ -288,6 +295,7 @@ export function PokedexCollectionView({
             {options && selected.length > 0 ? (
               <PokedexJump
                 collectionId={collection.id}
+                basePath={basePath}
                 ranges={selected.map((option) => ({
                   code: option.code,
                   firstNumber: option.firstNumber,
@@ -313,7 +321,7 @@ export function PokedexCollectionView({
               {segments.map((item) => (
                 <Link
                   key={item.key}
-                  href={pokedexHref(collection.id, item.key, generationOption?.code ?? null)}
+                  href={pokedexHref(collection.id, item.key, generationOption?.code ?? null, null, basePath)}
                   scroll={false}
                   className={styles.filterTab}
                   aria-current={item.key === filter ? "page" : undefined}
@@ -331,7 +339,7 @@ export function PokedexCollectionView({
         {selected.length > 1 ? (
           <nav className={pkxStyles.genRail} aria-label="Filtrar por geração">
             <Link
-              href={pokedexHref(collection.id, filter, null)}
+              href={pokedexHref(collection.id, filter, null, null, basePath)}
               scroll={false}
               className={pkxStyles.genChip}
               aria-current={generationOption === null ? "page" : undefined}
@@ -344,7 +352,7 @@ export function PokedexCollectionView({
               return (
                 <Link
                   key={option.code}
-                  href={pokedexHref(collection.id, filter, option.code)}
+                  href={pokedexHref(collection.id, filter, option.code, null, basePath)}
                   scroll={false}
                   className={pkxStyles.genChip}
                   aria-current={generationOption?.code === option.code ? "page" : undefined}
@@ -370,9 +378,9 @@ export function PokedexCollectionView({
         ) : null}
 
         {positions === null ? (
-          <ReadError retryHref={pokedexHref(collection.id, filter, generation)} />
+          <ReadError retryHref={pokedexHref(collection.id, filter, generation, null, basePath)} />
         ) : positions.items.length === 0 ? (
-          <Empty filter={filter} collection={collection} hasGeneration={generation !== null} collectionId={collection.id} />
+          <Empty filter={filter} collection={collection} hasGeneration={generation !== null} collectionId={collection.id} basePath={basePath} />
         ) : (
           <PokedexGrid
             collectionId={collection.id}
@@ -427,11 +435,13 @@ function Empty({
   collection,
   hasGeneration,
   collectionId,
+  basePath,
 }: {
   filter: PokedexFilter;
   collection: CollectionSummary;
   hasGeneration: boolean;
   collectionId: string;
+  basePath: string | null;
 }) {
   if (filter === "faltam") {
     return (
@@ -462,7 +472,7 @@ function Empty({
           você já tem ao alcance.
         </p>
         <Button asChild variant="outline" className={acervoStyles.stateAction}>
-          <Link href={pokedexHref(collectionId, "todas", null)}>Ver todos os Pokémon</Link>
+          <Link href={pokedexHref(collectionId, "todas", null, null, basePath)}>Ver todos os Pokémon</Link>
         </Button>
       </section>
     );
@@ -474,7 +484,7 @@ function Empty({
       </h2>
       <p className={acervoStyles.stateText}>As gerações desta Pokédex podem ter mudado. Volte ao início da coleção.</p>
       <Button asChild variant="outline" className={acervoStyles.stateAction}>
-        <Link href={pokedexHref(collectionId, "todas", null)}>Ver a coleção</Link>
+        <Link href={pokedexHref(collectionId, "todas", null, null, basePath)}>Ver a coleção</Link>
       </Button>
     </section>
   );

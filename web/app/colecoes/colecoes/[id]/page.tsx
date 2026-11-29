@@ -4,7 +4,7 @@ import { LibraryBig } from "lucide-react";
 import { AppShell } from "@/components/app-shell/app-shell";
 import { CollectionView, type MasterSetView } from "@/components/colecoes/colecoes/collection-view";
 import { FreeCollectionView } from "@/components/colecoes/colecoes/free-collection-view";
-import { PokedexCollectionView } from "@/components/colecoes/colecoes/pokedex-collection-view";
+import { PokedexCollectionScreen } from "@/components/colecoes/colecoes/pokedex-collection-screen";
 import { getAcervoItems } from "@/lib/colecoes/acervo-queries";
 import { getMyBinderIdentity, getMyCollectionBinder } from "@/lib/colecoes/binder-queries";
 import { collectionHref, isCollectionId, parsePositionFilter } from "@/lib/colecoes/colecoes";
@@ -19,20 +19,11 @@ import {
   getMyCollectionPositions,
   getMyMasterSetHeroPositions,
   getMyMasterSetPositions,
-  getMyPokedexPositions,
-  getPokedexGenerationOptions,
   getSetLogoUrls,
 } from "@/lib/colecoes/colecoes-queries";
 import { isFreeCollection, parseFreePage, wantsPicker } from "@/lib/colecoes/free-collection";
 import { wantsRegister } from "@/lib/colecoes/collection-add";
-import {
-  isPokedexCollection,
-  parseGenerationFilter,
-  parseJumpNumber,
-  pokedexHeroLineup,
-  pokedexHeroPicks,
-} from "@/lib/colecoes/pokedex";
-import { getMyPokedexFavorites, getPokedexSpeciesByNumbers } from "@/lib/pokedex/queries";
+import { isPokedexCollection } from "@/lib/colecoes/pokedex";
 import {
   MASTER_SET_ADD_FROM_ACERVO_ENABLED,
   masterSetHeroOffset,
@@ -40,7 +31,7 @@ import {
   parseMasterSetPage,
 } from "@/lib/colecoes/master-set";
 import { readVariantPrices } from "@/lib/pricing/variant-pricing-queries";
-import { getMasterSetPositionPrices, getPokedexPositionPrices, getSetPositionPrices } from "@/lib/pricing/position-pricing-queries";
+import { getMasterSetPositionPrices, getSetPositionPrices } from "@/lib/pricing/position-pricing-queries";
 import { createClient } from "@/lib/supabase/server";
 import { getCachedUser, getCachedUserProfile } from "@/lib/supabase/request-auth-cache";
 import { getMyWishedByCard, getMyWishedPositionKeys } from "@/lib/wishlist/wishlist-queries";
@@ -146,50 +137,12 @@ export default async function ColecaoPage({
     );
   }
 
-  // Completar a Pokédex (PKX-02): grade da 5204 (uma página, ordem nacional)
-  // e gerações da 5201 em paralelo. R2/R3 acima devolvem zero linhas para esta
-  // política e são descartadas.
+  // Completar a Pokédex (PKX-02): composição em `PokedexCollectionScreen` (P7: a mesma tela abre
+  // também no módulo Pokédex). R2/R3 acima devolvem zero linhas para esta política e são descartadas.
   if (summary !== null && isPokedexCollection(summary)) {
-    const generation = parseGenerationFilter(query);
-    // UX-07: palco do hero — a equipe de 6 (favoritos do colecionador,
-    // sorteados, completados pelos iniciais da geração). Favoritos em paralelo;
-    // depois uma leitura curta só dos 6 números (sem SQL novo).
-    const [positionsPage, options, [withCover], favorites] = await Promise.all([
-      getMyPokedexPositions(supabase, collectionId, filter, generation),
-      getPokedexGenerationOptions(supabase, collectionId),
-      attachCoverLogos(supabase, [summary]),
-      getMyPokedexFavorites(supabase),
-    ]);
-    const heroPicks = pokedexHeroPicks(favorites, options, generation);
-    const pokedexSummary = withCover ?? summary;
-    const coverPath = pokedexSummary.coverLogoPath;
-    // AUDIT CORRECTION-01 (C2): a equipe do palco e a URL da capa dependem só
-    // da primeira rodada — saem juntas, sem uma ida-e-volta extra em série.
-    // V1-09 Fase B: preço do exemplar representante (5334 + 3983) sai junto, sem nova rodada em série.
-    const [heroSpecies, pokedexCoverUrl, pokedexPrices] = await Promise.all([
-      getPokedexSpeciesByNumbers(supabase, heroPicks),
-      coverPath ? getCoverLogoUrls(supabase, [coverPath]).then((urls) => urls.get(coverPath) ?? null) : Promise.resolve(null),
-      positionsPage ? getPokedexPositionPrices(supabase, collectionId, positionsPage.items) : Promise.resolve(null),
-    ]);
-    const heroLineup = pokedexHeroLineup(heroSpecies, heroPicks);
     return (
       <AppShell title={summary.name} icon={LibraryBig}>
-        <PokedexCollectionView
-          collection={pokedexSummary}
-          coverLogoUrl={pokedexCoverUrl}
-          userId={user.id}
-          filter={filter}
-          generation={generation}
-          focusNumber={parseJumpNumber(query)}
-          positions={positionsPage}
-          options={options}
-          heroLineup={heroLineup}
-          binder={binder}
-          registerMode={wantsRegister(query)}
-          positionPrices={pokedexPrices?.prices ?? null}
-          priceStatus={pokedexPrices?.status ?? null}
-          priceNow={Date.now()}
-        />
+        <PokedexCollectionScreen collectionId={collectionId} summary={summary} binder={binder} query={query} userId={user.id} />
       </AppShell>
     );
   }

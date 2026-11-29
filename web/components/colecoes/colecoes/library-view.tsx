@@ -358,14 +358,18 @@ function shelfDetail(collection: CollectionSummary): string | null {
   return sameText(detail, collection.name) ? null : detail;
 }
 
-function Shelf({
+/** Fichário da estante (modo Cards). Exportado para a P7 (escolha da coleção no módulo Pokédex), com `href` próprio. */
+export function Shelf({
   collection,
   logoUrl,
   priority,
+  href = null,
 }: {
   collection: CollectionSummary;
   logoUrl: string | null;
   priority: boolean;
+  /** P7: destino do card; `null` = página da coleção (ou a compartilhada). */
+  href?: string | null;
 }) {
   const view = collectionProgressView(collection);
   const label =
@@ -379,7 +383,7 @@ function Shelf({
 
   return (
     <Link
-      href={libraryItemHref(collection)}
+      href={href ?? libraryItemHref(collection)}
       className={`${styles.shelfItem} ${coverStyles.trigger}`}
       aria-label={`${collection.name}, ${subtitle}${owner ? `, compartilhada ${owner}${role ? `, ${role.toLowerCase()}` : ""}` : ""}, ${label}${collection.isComplete ? ", completa" : ""}${collection.lifecycleStatus === "ARCHIVED" ? ", arquivada" : ""}`}
     >

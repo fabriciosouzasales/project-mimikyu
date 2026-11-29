@@ -34,7 +34,8 @@ import { MASTER_SET_OBJECTIVE_ENABLED } from "@/lib/colecoes/master-set";
 import { CardArt } from "../acervo/card-art";
 import { SharedBinderSettingsSection } from "../fichario/binder-share-settings";
 import { IdentityCoverImage, IdentityNameForm } from "./collection-identity-settings";
-import { ArchiveCollectionSection } from "./collection-lifecycle";
+import { ArchiveCollectionSection, DeleteCollectionSection } from "./collection-lifecycle";
+import type { DeleteOrigin } from "@/lib/colecoes/collection-lifecycle";
 import { CoverFinishPicker } from "./cover-finish-picker";
 import { CollectionObjectiveSection } from "./collection-objective";
 import { OrganizeStorageFlow } from "./collection-organize";
@@ -406,6 +407,7 @@ export function CollectionSettingsButton({
   identity,
   className,
   labelClassName,
+  deleteOrigin = "library",
 }: {
   collectionId: string;
   collectionName: string;
@@ -414,6 +416,8 @@ export function CollectionSettingsButton({
   /** Apresentação do gatilho (ex.: ação da cápsula do cabeçalho); o painel não muda. */
   className?: string;
   labelClassName?: string;
+  /** Para onde seguir depois de excluir a coleção (P7: aberta pela Pokédex → "Minha coleção"). */
+  deleteOrigin?: DeleteOrigin;
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -428,6 +432,7 @@ export function CollectionSettingsButton({
           collectionName={collectionName}
           kind={kind}
           identity={identity}
+          deleteOrigin={deleteOrigin}
           onClose={() => setOpen(false)}
         />
       ) : null}
@@ -445,12 +450,14 @@ function SettingsPanel({
   collectionName,
   kind,
   identity,
+  deleteOrigin,
   onClose,
 }: {
   collectionId: string;
   collectionName: string;
   kind: CollectionKind;
   identity: Identity;
+  deleteOrigin: DeleteOrigin;
   onClose: () => void;
 }) {
   const restoreFocus = useRestoreFocus();
@@ -477,6 +484,8 @@ function SettingsPanel({
   const [shareBusy, setShareBusy] = useState(false);
   // V1-04: arquivar a coleção (última seção; o painel some quando a página volta arquivada).
   const [lifecycleBusy, setLifecycleBusy] = useState(false);
+  // V1-04 (correção): excluir coleção vazia, logo abaixo de "Arquivar".
+  const [deleteBusy, setDeleteBusy] = useState(false);
   const [, startRefresh] = useTransition();
 
   const load = useCallback(() => setAttempt((n) => n + 1), []);
@@ -531,7 +540,7 @@ function SettingsPanel({
   const isFree = kind === "free";
   const isPokedex = kind === "pokedex";
   // Fechar o painel no meio de uma gravação deixaria o resultado sem feedback.
-  const locked = saving || objectiveBusy || nameBusy || imageBusy || finishBusy || organizeBusy || shareBusy || lifecycleBusy;
+  const locked = saving || objectiveBusy || nameBusy || imageBusy || finishBusy || organizeBusy || shareBusy || lifecycleBusy || deleteBusy;
 
   return (
     <DialogPrimitive.Root open onOpenChange={(open) => !open && !locked && onClose()}>
@@ -704,6 +713,13 @@ function SettingsPanel({
             )}
 
             <ArchiveCollectionSection collectionId={collectionId} collectionName={collectionName} onBusyChange={setLifecycleBusy} />
+
+            <DeleteCollectionSection
+              collectionId={collectionId}
+              collectionName={collectionName}
+              origin={deleteOrigin}
+              onBusyChange={setDeleteBusy}
+            />
           </div>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>

@@ -4,7 +4,7 @@
 |--------|-------|
 | **Documento** | Roadmap |
 | **Arquivo** | `docs/ROADMAP.md` |
-| **Versão** | 4.34 |
+| **Versão** | 4.36 |
 | **Status** | Aprovado |
 | **Objetivo** | Consolidar, em uma única fonte de verdade, a trajetória macro do Project Mimikyu — o que já foi concluído, o que está em andamento e o que é direção futura provável, mas ainda não comprometida. |
 | **Escopo** | Marcos de alto nível (Fases/Sub-Fases/Blocos). Não substitui `docs/README.md` (estado atual detalhado), `05-modelo-de-dados.md` (execução física) nem `06-pipeline-importacao.md` (estratégia de importação). |
@@ -38,7 +38,7 @@ Criado em 2026-07-24, junto com a reativação da manutenção de `adr/ADR-INDEX
 > | V1-01 | Acervo: registrar cartas e Set inteiro, cópias, remover, busca e filtros, locais | C-03, C-47/48, NS Fluxos 2/5 | Entregue |
 > | V1-02 | Coleções de Set, livre e Pokédex; Master Set; Biblioteca; renomear e capa; vincular exemplares | C-01–C-37, C-187–C-190, NS-16/17 | Entregue |
 > | V1-03 | Fichário Digital atual (montagem, bolsos, imagens, identidade, compartilhado entre coleções do mesmo dono, referências, novidades, histórico) | C-38–C-46, C-191–C-209 | Entregue; publicação da S7 (P3-B) a confirmar. **Valor do Fichário (`BINDER-VALUE`): implementado e homologado (2026-11-08, `05d` v2.75), publicação pendente** — seção "Valor do Fichário" no Centro de Controle, só do titular; leitura agregada `5357` aplicada no LIVE e canônica; cálculo da R2-E |
-> | V1-04 | Arquivar, reativar e excluir coleção | C-06, C-13, C-30, C-37; N26 | **Concluído e homologado** (confirmação do proprietário, 2026-10-31). Backend no LIVE (`5037`–`5039`) |
+> | V1-04 | Arquivar, reativar e excluir coleção | C-06, C-13, C-30, C-37; N26 | **Concluído e homologado** (confirmação do proprietário, 2026-10-31). Backend no LIVE (`5037`–`5039`). **Lacuna corrigida em 2026-11-29:** a exclusão não tinha interface; agora em Ajustes → "Excluir coleção" (só coleção vazia, sobre a 5039 sem mudança; `05d` 3.76) — homologação pendente |
 > | V1-05 | Desmontar e excluir fichário; transferir a âncora (E19/E19b/E20) | C-194, C-197 | **Concluído e homologado** (confirmação do proprietário, 2026-10-31). Backend no LIVE (`5242`/`5294`, `5293`, `5254`/`5292`); interface em "Gerenciar fichário" (Centro de Controle e fichário sem páginas) |
 > | V1-06 | Adicionar cartas e Set inteiro **a partir da coleção** e continuidade após a criação (Fluxos 1.6, 2 e 5) | NS §2 (normativo) | **Concluído e homologado** (confirmação do proprietário, 2026-10-31). Envelopes `5150`/`5157` com alocação; "Cartas novas" na coleção + continuidade na criação |
 > | V1-07 | Reserva de bolso vazio para uma carta específica | C-42 | **Implementado e homologado localmente pelo proprietário (2026-11-11; funcional e visual, Lint e Build PASS no Windows); commit de publicação nesta rodada — publicação pendente de confirmação do push; conferência pós-deploy (Vercel/iPhone) separada.** Limitações aceitas: L1 troca só dentro da coleção original; L2 aviso de duplicidade só nas páginas carregadas e na mesma coleção; L3 Pokédex sem reserva por carta (5349 a estudar no futuro); L4 organização automática usa só reservas da proprietária. Antes: só era possível reservar o bolso para a carta presente (ação distinta da fixação/trava). Agora: "Reservar este bolso para uma carta…" no bolso vazio e "Trocar carta reservada…" no reservado, no fichário do dono aberto pela proprietária — Set padrão e Master Set pelas posições do objetivo (Master Set com acabamento), coleção livre pela busca no catálogo; Pokédex sem a ação (sem leitura de catálogo por espécie). Reserva também para coleções convidadas do fichário, com escolha da coleção (D3 revisada, `05d` v2.93). Mesma 5128/5129; sem SQL. Ver `05d` v2.92–v2.93 |
@@ -72,7 +72,7 @@ Criado em 2026-07-24, junto com a reativação da manutenção de `adr/ADR-INDEX
 >
 > **Fora de qualquer versão comprometida:** marketplace, pagamentos e intermediação comercial continuam como oportunidades futuras, fora do escopo inicial da Conexão Inteligente e sem versão comprometida — não fazem parte do backlog V2.0.
 >
-> **Pokédex P7–P9.** A funcionalidade publicada "Completar a Pokédex" (PKX-01/02/03, 2026-10-19) precisa ser reconciliada com o escopo originalmente previsto para a P7, com análise de cobertura antes de declarar a P7 concluída e sem reconstruir o que já existe. P8 e P9 seguem a sequência estratégica.
+> **Pokédex P7–P9.** ~~Reconciliar a "Completar a Pokédex" publicada (PKX-01/02/03) com o escopo da P7.~~ **Resolvido em 2026-11-29:** o diagnóstico mostrou o modelo da coleção Pokédex implementado; o proprietário definiu a P7 como **"Minha coleção" no módulo Pokédex** (contrato P7-01 a P7-08 em `05d`, seção "Pokédex P7"): a mesma coleção, aberta dentro do módulo Pokédex, sem segunda implementação. **Implementada localmente; homologação pendente.** P8 (Meu Progresso) e P9 (Integração Pokédex × Collection) seguem a sequência estratégica.
 >
 > **Encerramento da Collection V1.0:** critérios B1–B8 na interpretação operacional NS-19 (`north-star-2026-10-16.md`): jornadas principais funcionando, segurança e integridade demonstradas, desempenho satisfatório em cenários representativos, visual homologado em desktop e mobile e nenhum defeito crítico conhecido, reaproveitando as evidências existentes.
 >
@@ -1042,3 +1042,5 @@ Itens reais, já identificados em auditoria ou por decisão explícita de adiame
 | 4.32 | **V1-15 concluída (2026-11-28).** Linha V1-15: B1–B8 aprovados, correções e decisões registradas; próximo marco V1-UX-01. |
 | 4.33 | **V1-UX-01 concluída (2026-11-29).** Revisão de UX aprovada (UX-01 a UX-09); próximo marco: encerramento formal da Collection V1.0 (commit autorizado e aceite). |
 | 4.34 | **Collection V1.0 encerrada (2026-11-29).** Aprovada em produção pelo proprietário (commit `53b9418`); V1-13, V1-15 e V1-UX-01 concluídas; pendências não bloqueantes em acompanhamento; Etapa 1 concluída e Etapa 2 (Pokédex P7 → P8 → P9) vigente. |
+| 4.35 | **Pokédex P7 definida e implementada localmente (2026-11-29).** "Minha coleção" no módulo Pokédex (P7-01 a P7-08, `05d` 3.75); homologação pendente. |
+| 4.36 | **V1-04 — lacuna da exclusão corrigida localmente (2026-11-29).** "Excluir coleção" nos Ajustes, só para coleção vazia, sobre a 5039 sem SQL novo (`05d` 3.76); homologação pendente. |

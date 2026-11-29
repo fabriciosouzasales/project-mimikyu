@@ -88,6 +88,100 @@
   color: hsl(var(--muted-foreground));
 }
 
+/* ---- seção "Excluir coleção" nos Ajustes (V1-04, correção da lacuna) ----
+ * Logo abaixo de "Arquivar", mesma estrutura de card. Sinal destrutivo discreto:
+ * borda e ícone no token --destructive (no escuro, o claro de --destructive-foreground,
+ * como InlineFeedback/ConfirmDeleteBar); o vermelho cheio fica só no botão que exclui. */
+.zoneDanger {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.zoneCardDanger {
+  border-color: hsl(var(--destructive) / 0.45);
+}
+
+:global(.dark) .zoneCardDanger {
+  /* --destructive no escuro é quase preto (20%); misturado ao claro vira um rosado discreto. */
+  border-color: color-mix(in srgb, hsl(var(--destructive)) 70%, hsl(var(--destructive-foreground)) 30%);
+}
+
+.zoneIconDanger {
+  color: hsl(var(--destructive));
+  background: hsl(var(--destructive) / 0.08);
+  border-color: hsl(var(--destructive) / 0.25);
+}
+
+:global(.dark) .zoneIconDanger {
+  color: hsl(var(--destructive-foreground));
+  background: hsl(var(--destructive) / 0.3);
+  border-color: hsl(var(--destructive-foreground) / 0.2);
+}
+
+.dangerButton {
+  color: hsl(var(--destructive));
+  border-color: hsl(var(--destructive) / 0.45);
+}
+
+.dangerButton:hover:not(:disabled) {
+  color: hsl(var(--destructive));
+  background: hsl(var(--destructive) / 0.08);
+}
+
+:global(.dark) .dangerButton,
+:global(.dark) .dangerButton:hover:not(:disabled) {
+  color: hsl(var(--destructive-foreground));
+  border-color: hsl(var(--destructive-foreground) / 0.3);
+}
+
+:global(.dark) .dangerButton:hover:not(:disabled) {
+  background: hsl(var(--destructive) / 0.35);
+}
+
+.blockers {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.blockers li {
+  display: grid;
+  grid-template-columns: 1rem minmax(0, 1fr);
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: hsl(var(--foreground));
+}
+
+.blockers svg {
+  margin-top: 0.15rem;
+  color: hsl(var(--warning));
+}
+
+.effectsDanger svg {
+  color: hsl(var(--destructive));
+}
+
+:global(.dark) .effectsDanger svg {
+  color: hsl(var(--destructive-foreground));
+}
+
+.effectsDanger li[data-kept] svg {
+  color: hsl(var(--success));
+}
+
+.checking {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: hsl(var(--muted-foreground));
+}
+
 @media (max-width: 420px) {
   .zoneCard {
     grid-template-columns: minmax(0, 1fr);

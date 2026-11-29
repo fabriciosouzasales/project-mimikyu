@@ -23,8 +23,19 @@ export type SharedModality =
  * desejos, "No seu acervo" ou quantidade de exemplares.
  */
 /** `editPokedex` (F3-2): configuração D1 + EDITOR + coleção ativa, decidido no servidor; só mostra o painel — não autoriza. */
-export function SharedModalityGallery({ collection, modality, editPokedex = false }: { collection: SharedCollection; modality: SharedModality; editPokedex?: boolean }) {
-  const base = sharedCollectionHref(collection.collectionId);
+export function SharedModalityGallery({
+  collection,
+  modality,
+  editPokedex = false,
+  basePath = null,
+}: {
+  collection: SharedCollection;
+  modality: SharedModality;
+  editPokedex?: boolean;
+  /** P7: base da página no módulo Pokédex; `null` = página compartilhada. */
+  basePath?: string | null;
+}) {
+  const base = basePath ?? sharedCollectionHref(collection.collectionId);
   const total = collection.progress?.total ?? 0;
   const owned = collection.progress?.satisfied ?? 0;
   const master = modality.kind === "MASTER_SET";

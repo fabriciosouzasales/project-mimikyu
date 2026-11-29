@@ -51,7 +51,17 @@ import {
   normalizeCopyIds,
 } from "@/lib/colecoes/free-collection";
 import { LIBRARY_REORDER_ENABLED } from "@/lib/colecoes/library-order";
-import { type LifecycleFailure, type LifecycleStatus, classifyLifecycleFailure, isLifecycleStatus } from "@/lib/colecoes/collection-lifecycle";
+import {
+  type DeleteFailure,
+  type DeletionCheck,
+  type LifecycleFailure,
+  type LifecycleStatus,
+  classifyDeleteFailure,
+  classifyLifecycleFailure,
+  deleteConfirmed,
+  isLifecycleStatus,
+} from "@/lib/colecoes/collection-lifecycle";
+import { activeOrPending, parseSharing } from "@/lib/colecoes/sharing";
 import {
   type CompletionObjective,
   MASTER_SET_ADD_FROM_ACERVO_ENABLED,
@@ -1973,4 +1983,72 @@ export async function archiveCollection(input: { collectionId: string }): Promis
 
 export async function reactivateCollection(input: { collectionId: string }): Promise<LifecycleResult> {
   return changeLifecycle("reactivate_collection", input?.collectionId);
+}
+
+// ---------------------------------------------------------------------------
+// Excluir coleção vazia (V1-04, correção da lacuna; 5039 `delete_collection` v1.4 no LIVE)
+// ---------------------------------------------------------------------------
+
+/**
+ * Prévia de elegibilidade para os Ajustes (somente leitura, RLS do titular).
+ * Conta exemplares vinculados e verifica fichário próprio e fichário compartilhado
+ * em uso — os mesmos bloqueios que a 5039 aplica — e lê o compartilhamento (5308)
+ * só para dizer, na confirmação, quem perde o acesso. Não decide nada: a exclusão
+ * continua sujeita às recusas do banco.
+ */
+export async function readCollectionDeletion(input: {
+  collectionId: string;
+}): Promise<{ ok: true; check: DeletionCheck } | { ok: false; reason: LifecycleFailure }> {
+  if (!isCollectionId(input?.collectionId)) return { ok: false, reason: "invalid" };
+  const startedAt = Date.now();
+  const supabase = await createClient();
+  const id = input.collectionId;
+  const [owned, cards, binder, guest, sharing] = await Promise.all([
+    supabase.from("collection").select("id").eq("id", id).maybeSingle(),
+    supabase.from("collection_allocation").select("id", { count: "exact", head: true }).eq("collection_id", id),
+    supabase.from("collection_layout").select("id").eq("collection_id", id).limit(1),
+    supabase.from("collection_layout_guest").select("collection_id").eq("collection_id", id).limit(1),
+    supabase.rpc("get_my_collection_sharing", { p_collection_id: id }),
+  ]);
+  const error = owned.error ?? cards.error ?? binder.error ?? guest.error;
+  if (error || cards.count === null) {
+    console.error(JSON.stringify({ scope: "colecoes.delete", fn: "read_check", ms: Date.now() - startedAt, code: error?.code ?? "BAD_SHAPE" }));
+    return { ok: false, reason: error ? classifyLifecycleFailure(error.code, error.message) : "unavailable" };
+  }
+  if (!owned.data) return { ok: false, reason: "not_found" };
+  // Compartilhamento é só informativo: sem a leitura, a confirmação fala de forma genérica.
+  const state = sharing.error ? null : parseSharing(sharing.data);
+  return {
+    ok: true,
+    check: {
+      cards: cards.count,
+      binder: (binder.data ?? []).length > 0,
+      guestBinder: (guest.data ?? []).length > 0,
+      participants: state ? activeOrPending(state.members) : 0,
+      publicShowcase: state?.visibility === "PUBLIC",
+    },
+  };
+}
+
+/**
+ * Exclui a coleção do usuário da sessão — `5039 delete_collection` (sem mudança).
+ * O banco confere sessão, titularidade (com trava da linha) e os bloqueios
+ * (cartas, fichário, fichário compartilhado, demais dependências RESTRICT). Só
+ * devolve sucesso quando o banco confirma a linha apagada desta coleção.
+ * Repetir depois de excluída recebe `not_found` — nada é apagado duas vezes.
+ */
+export async function deleteCollection(input: { collectionId: string }): Promise<{ ok: true } | { ok: false; reason: DeleteFailure }> {
+  if (!isCollectionId(input?.collectionId)) return { ok: false, reason: "invalid" };
+  const startedAt = Date.now();
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("delete_collection", { p_collection_id: input.collectionId });
+  if (error || !deleteConfirmed(data, input.collectionId)) {
+    const reason = error ? classifyDeleteFailure(error.code, error.message, error.hint) : "unavailable";
+    console.error(JSON.stringify({ scope: "colecoes.delete", fn: "delete_collection", ms: Date.now() - startedAt, code: error?.code ?? "BAD_SHAPE", reason }));
+    return { ok: false, reason };
+  }
+  console.info(JSON.stringify({ scope: "colecoes.delete", fn: "delete_collection", ms: Date.now() - startedAt, deleted: 1 }));
+  revalidatePath(COLECOES_PATH, "layout");
+  revalidatePath("/pokedex/minha-colecao", "layout");
+  return { ok: true };
 }

@@ -85,11 +85,20 @@ export function CreateCollectionLauncher({
   locations,
   ownedSets,
   layout,
+  kind = null,
+  label = null,
+  openHref = null,
 }: {
   /** `null` = falha ao ler os locais: criar fica indisponível (não daria para aplicar D-A). */
   locations: StorageOption[] | null;
   ownedSets: OwnedSet[];
   layout: "hero" | "empty";
+  /** P7: criação já num tipo (sem o passo de escolha). `null` = os tipos disponíveis, como sempre. */
+  kind?: CollectionKind | null;
+  /** P7: rótulo do botão; `null` = rótulo de sempre. */
+  label?: string | null;
+  /** P7: para onde "Abrir" leva depois de criar; `null` = página da coleção. */
+  openHref?: string | null;
 }) {
   const [open, setOpen] = useState(false);
   if (locations === null) return null;
@@ -98,10 +107,10 @@ export function CreateCollectionLauncher({
       <div className={layout === "hero" ? addStyles.launcherHero : addStyles.launcherEmpty}>
         <Button onClick={() => setOpen(true)} className={addStyles.launchPrimary}>
           <Plus className="h-4 w-4" aria-hidden="true" />
-          {layout === "empty" ? "Criar minha primeira coleção" : "Nova coleção"}
+          {label ?? (layout === "empty" ? "Criar minha primeira coleção" : "Nova coleção")}
         </Button>
       </div>
-      {open ? <CreatePanel locations={locations} ownedSets={ownedSets} onClose={() => setOpen(false)} /> : null}
+      {open ? <CreatePanel locations={locations} ownedSets={ownedSets} fixedKind={kind} openHref={openHref} onClose={() => setOpen(false)} /> : null}
     </>
   );
 }
@@ -165,7 +174,19 @@ type GenerationsLoad =
   | { status: "error" }
   | { status: "ready"; options: GenerationOption[] };
 
-function CreatePanel({ locations, ownedSets, onClose }: { locations: StorageOption[]; ownedSets: OwnedSet[]; onClose: () => void }) {
+function CreatePanel({
+  locations,
+  ownedSets,
+  fixedKind = null,
+  openHref = null,
+  onClose,
+}: {
+  locations: StorageOption[];
+  ownedSets: OwnedSet[];
+  fixedKind?: CollectionKind | null;
+  openHref?: string | null;
+  onClose: () => void;
+}) {
   const restoreFocus = useRestoreFocus();
   const router = useRouter();
   const filterId = useId();
@@ -174,7 +195,9 @@ function CreatePanel({ locations, ownedSets, onClose }: { locations: StorageOpti
   const storageId = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
 
-  const kinds = availableCreationKinds();
+  // P7: tipo fixo (se disponível) = um só tipo, sem o passo de escolha.
+  const allKinds = availableCreationKinds();
+  const kinds = fixedKind && allKinds.includes(fixedKind) ? [fixedKind] : allKinds;
   // Um só tipo disponível: sem passo de escolha — abre direto nele.
   const [kind, setKind] = useState<CollectionKind | null>(() => initialCreationKind(kinds));
   const [step, setStep] = useState<CreationStep>(
@@ -184,7 +207,8 @@ function CreatePanel({ locations, ownedSets, onClose }: { locations: StorageOpti
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [filter, setFilter] = useState("");
   const [setCode, setSetCode] = useState<string | null>(null);
-  const [name, setName] = useState("");
+  // P7: tipo fixo na Pokédex já chega com o nome sugerido (o mesmo de quando se escolhe o tipo).
+  const [name, setName] = useState(() => (fixedKind === "pokedex" && kinds.length === 1 ? SUGGESTED_POKEDEX_NAME : ""));
   const [nameTouched, setNameTouched] = useState(false);
   // Código opcional da Coleção livre (5179/5180): vazio = sem código.
   const [coverCode, setCoverCode] = useState("");
@@ -410,7 +434,7 @@ function CreatePanel({ locations, ownedSets, onClose }: { locations: StorageOpti
               codeSaved={submit.codeSaved}
               master={submit.master}
               onRetryMaster={() => void retryMaster()}
-              onOpen={() => router.push(submit.kind === "free" ? `${submit.href}?${ADD_PARAM}=1` : submit.href)}
+              onOpen={() => router.push(openHref ?? (submit.kind === "free" ? `${submit.href}?${ADD_PARAM}=1` : submit.href))}
               onRegister={(mode) => router.push(registerHref(submit.href, mode))}
               onClose={onClose}
             />

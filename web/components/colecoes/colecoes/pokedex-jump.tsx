@@ -39,7 +39,16 @@ type IndexStatus = "idle" | "loading" | "ready" | "error";
  *   Enter escolhe, Esc limpa/fecha. Se o índice falhar, o número continua
  *   funcionando (busca só por número).
  */
-export function PokedexJump({ collectionId, ranges }: { collectionId: string; ranges: readonly Range[] }) {
+export function PokedexJump({
+  collectionId,
+  ranges,
+  basePath = null,
+}: {
+  collectionId: string;
+  ranges: readonly Range[];
+  /** P7: base da página no módulo Pokédex; `null` = página da coleção. */
+  basePath?: string | null;
+}) {
   const router = useRouter();
   const inputId = useId();
   const listboxId = useId();
@@ -86,7 +95,7 @@ export function PokedexJump({ collectionId, ranges }: { collectionId: string; ra
     setOpen(false);
     setQuery("");
     inputRef.current?.blur();
-    router.push(pokedexHref(collectionId, "todas", option.plan.generation, option.nationalDexNumber), { scroll: false });
+    router.push(pokedexHref(collectionId, "todas", option.plan.generation, option.nationalDexNumber, basePath), { scroll: false });
   };
 
   const showList = open && query.trim().length > 0;

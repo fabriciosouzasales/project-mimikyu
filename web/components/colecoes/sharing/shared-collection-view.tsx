@@ -77,7 +77,13 @@ export function SharedCollectionView({
   activity = false,
   modality = null,
   pokedexLineup = null,
+  basePath = null,
+  backLink = null,
 }: {
+  /** P7: base da página quando aberta no módulo Pokédex (`/pokedex/minha-colecao/<id>`); `null` = página compartilhada. */
+  basePath?: string | null;
+  /** P7: link de volta do topo; `null` = "Minhas coleções". */
+  backLink?: { href: string; label: string } | null;
   collection: SharedCollection;
   cards: { items: SharedCard[]; total: number } | null;
   page: number;
@@ -145,9 +151,9 @@ export function SharedCollectionView({
         {pokedexStage ? <PokedexHeroBackdrop lineup={pokedexStage} /> : <CollectionHeroBackdrop selection={hero} />}
         <div className={`${manageStyles.heroBar} ${shareStyles.heroBarRaised}`}>
           {signedIn ? (
-            <Link href={COLECOES_PATH} className={styles.backLink}>
+            <Link href={backLink?.href ?? COLECOES_PATH} className={styles.backLink}>
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              Minhas coleções
+              {backLink?.label ?? "Minhas coleções"}
             </Link>
           ) : (
             <span />
@@ -278,7 +284,7 @@ export function SharedCollectionView({
       </header>
 
       {modality ? (
-        <SharedModalityGallery collection={collection} modality={modality} editPokedex={editPokedex} />
+        <SharedModalityGallery collection={collection} modality={modality} editPokedex={editPokedex} basePath={basePath} />
       ) : positions ? (
         <PositionsGallery collection={collection} positions={positions} />
       ) : (
@@ -318,7 +324,7 @@ export function SharedCollectionView({
             {pages > 1 ? (
               <nav className="mt-8 flex items-center justify-center gap-3 text-sm" aria-label="Páginas da coleção">
                 {page > 1 ? (
-                  <Link href={sharedCollectionHref(collection.collectionId, page - 1)} className={styles.backLink} aria-label="Página anterior">
+                  <Link href={basePath ? `${basePath}${page - 1 > 1 ? `?pagina=${page - 1}` : ""}` : sharedCollectionHref(collection.collectionId, page - 1)} className={styles.backLink} aria-label="Página anterior">
                     <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                     Anterior
                   </Link>
@@ -327,7 +333,7 @@ export function SharedCollectionView({
                   Página {page} de {pages}
                 </span>
                 {page < pages ? (
-                  <Link href={sharedCollectionHref(collection.collectionId, page + 1)} className={styles.backLink} aria-label="Próxima página">
+                  <Link href={basePath ? `${basePath}?pagina=${page + 1}` : sharedCollectionHref(collection.collectionId, page + 1)} className={styles.backLink} aria-label="Próxima página">
                     Próxima
                     <ChevronRight className="h-4 w-4" aria-hidden="true" />
                   </Link>

@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Header } from "@/components/app-shell/header";
 import { Sidebar } from "@/components/app-shell/sidebar";
+import { DeletedCollectionNotice } from "@/components/colecoes/colecoes/collection-lifecycle";
 import { getCachedIsAdmin } from "@/lib/supabase/request-auth-cache";
 
 /**
@@ -52,7 +53,11 @@ export async function AppShell({
             posicionado (ex.: os `.sr-only` dos títulos de capítulo da Pokédex). Sem isso, o
             bloco de contenção deles é o documento: ficam fora do recorte do <main>, aumentam a
             altura do <html> e criam uma segunda barra de rolagem que arrasta a navegação lateral. */}
-        <main className="relative flex-1 overflow-y-auto p-6 print:overflow-visible print:p-0">{children}</main>
+        <main className="relative flex-1 overflow-y-auto p-6 print:overflow-visible print:p-0">
+          {/* V1-04: confirma, uma vez, a exclusão de uma coleção na página para onde a tela seguiu. */}
+          <DeletedCollectionNotice />
+          {children}
+        </main>
       </div>
     </div>
   );
