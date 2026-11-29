@@ -49,7 +49,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         type={type}
         aria-invalid={invalid || undefined}
         className={cn(
-          "flex h-9 w-full rounded-control border border-control-border bg-control-surface px-3 py-1 text-sm shadow-subtle transition-colors",
+          "flex h-11 w-full rounded-control border border-control-border bg-control-surface px-3 py-1 text-base shadow-subtle transition-colors md:h-9 md:text-sm",
           "placeholder:text-control-muted-foreground",
           "focus-visible:outline-none focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/15",
           "disabled:cursor-not-allowed disabled:opacity-50",

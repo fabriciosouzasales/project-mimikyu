@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState, type RefObject } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type RefObject } from "react";
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 import { useDndContext, useDraggable, useDroppable, type DraggableSyntheticListeners } from "@dnd-kit/core";
 import {
@@ -80,7 +80,13 @@ export const BinderPortalContext = createContext<RefObject<HTMLElement | null> |
 export type SlotDragData = { kind: "slot" | "tray" | "available"; slotId: string };
 
 export type SlotHandlers = {
-  onActivate: (slot: BinderSlot, additive: boolean) => void;
+  /**
+   * Clique, toque ou Enter/Espaço na carta. `open` (UX-03A): o gesto pede a
+   * ampliação — clique de mouse, teclado, ou toque num bolso cujas ações já
+   * estavam à mostra. No primeiro toque (celular/tablet) é falso: o toque só
+   * revela as ações do bolso, como antes (E4 · D-E4-7).
+   */
+  onActivate: (slot: BinderSlot, additive: boolean, open?: boolean) => void;
   onToggleSelect: (slot: BinderSlot) => void;
   onToggleLock: (slot: BinderSlot) => void;
   onToTray: (slot: BinderSlot) => void;
@@ -240,7 +246,7 @@ export function BinderSlotView({
   const favorited = favShown && favCtx !== null && favCardId !== null && favCtx.favorites.has(favCardId);
   // Spike binder-nav-01 (EmptySlotQuickActions): bolso vazio e solto convida a "Adicionar carta".
   const addable = editable && !occupied && !image && !slot.locked && !selectionActive && !placing && !inTray;
-  const label = [slotDescription(slot), projected ? "prévia: receberia uma carta na organização automática" : null, priceShown && priceCtx ? priceAccessibleText(price, priceCtx.now) : null, speciesRef ? speciesReferenceLabel(speciesRef) : null, addable ? "Enter para adicionar carta" : null, !editable && handlers.onViewCard && canViewCard(slot) ? "Enter para ver a carta" : null, dimmed ? "de outra coleção" : null, slot.locked ? "bolso fixado" : null, inTray ? "carta na Bandeja" : null, selected ? "selecionada" : null]
+  const label = [slotDescription(slot), projected ? "prévia: receberia uma carta na organização automática" : null, priceShown && priceCtx ? priceAccessibleText(price, priceCtx.now) : null, speciesRef ? speciesReferenceLabel(speciesRef) : null, addable ? "Enter para adicionar carta" : null, handlers.onViewCard && canViewCard(slot) && (!editable || occupied) ? "Enter para ver a carta" : null, dimmed ? "de outra coleção" : null, slot.locked ? "bolso fixado" : null, inTray ? "carta na Bandeja" : null, selected ? "selecionada" : null]
     .filter(Boolean)
     .join(", ");
   const validDrop = drop.isOver && canDrop && !isSource;
@@ -258,9 +264,13 @@ export function BinderSlotView({
   // V1-08: morph bolso → lupa (só enquanto o fichário marca este bolso).
   const viewTransitionSource = useContext(CardViewTransitionContext) === slot.slotId;
 
-  const activate = (event: React.MouseEvent | React.KeyboardEvent) => {
+  // UX-03A: toque que só revela as ações do bolso (o grupo ainda não tinha o foco).
+  const touchReveal = useRef(false);
+  const activate = (event: React.MouseEvent | React.KeyboardEvent, viaKeyboard = false) => {
     const additive = "ctrlKey" in event && (event.ctrlKey || event.metaKey || event.shiftKey);
-    handlers.onActivate(slot, additive);
+    const open = viaKeyboard || !touchReveal.current;
+    touchReveal.current = false;
+    handlers.onActivate(slot, additive, open);
   };
 
   return (
@@ -290,12 +300,19 @@ export function BinderSlotView({
         role="button"
         tabIndex={0}
         aria-label={label}
-        aria-pressed={occupied ? selected : undefined}
-        onClick={activate}
+        // UX-03A: "pressionado" só no modo de seleção — fora dele, Enter/Espaço amplia a carta.
+        aria-pressed={occupied && selectionActive ? selected : undefined}
+        // Captura (não é sobrescrita pelos listeners do arraste): no toque, se as ações
+        // do bolso ainda não estavam à mostra, este toque só as revela.
+        onPointerDownCapture={(event) => {
+          const group = event.currentTarget.parentElement;
+          touchReveal.current = event.pointerType === "touch" && !(group?.contains(document.activeElement) ?? false);
+        }}
+        onClick={(event) => activate(event)}
         onKeyDown={(event) => {
           if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
-            activate(event);
+            activate(event, true);
           }
         }}
         className={cn(
@@ -1004,7 +1021,8 @@ function QuickActions({
           style={{ background: "hsl(0 0% 0% / 0.62)", boxShadow: "0 2px 8px rgba(0,0,0,0.5), inset 0 1px 0 hsl(0 0% 100% / 0.06)" }}
         >
           {canInsertGap ? <QuickButton icon={BetweenVerticalStart} label="Abrir espaço antes deste bolso" onClick={() => handlers.onInsertGap(slot)} size={size} /> : null}
-          {handlers.onViewCard && canViewCard(slot) ? <QuickButton icon={ZoomIn} label="Ver carta" onClick={() => handlers.onViewCard?.(slot)} size={size} /> : null}
+          {/* UX-03A: a carta presente amplia ao clicar/tocar nela; a lupa fica só no bolso reservado, cujo clique é "Adicionar carta". */}
+          {handlers.onViewCard && !occupied && canViewCard(slot) ? <QuickButton icon={ZoomIn} label="Ver carta" onClick={() => handlers.onViewCard?.(slot)} size={size} /> : null}
           {occupied ? (
             inTray ? (
               <QuickButton icon={Undo2} label="Devolver da Bandeja a este bolso" onClick={() => handlers.onReturnFromTray(slot)} size={size} active tone="tray" />
@@ -1106,7 +1124,8 @@ function EditorQuickActions({
           className="flex max-w-full flex-wrap items-center justify-center gap-px rounded-[10px] px-0.5 py-0.5"
           style={{ background: "hsl(0 0% 0% / 0.62)", boxShadow: "0 2px 8px rgba(0,0,0,0.5), inset 0 1px 0 hsl(0 0% 100% / 0.06)" }}
         >
-          {handlers.onViewCard && canViewCard(slot) ? <QuickButton icon={ZoomIn} label="Ver carta" onClick={() => handlers.onViewCard?.(slot)} size={size} /> : null}
+          {/* UX-03A: a carta presente amplia ao clicar/tocar nela; a lupa fica só no bolso reservado, cujo clique é "Adicionar carta". */}
+          {handlers.onViewCard && !occupied && canViewCard(slot) ? <QuickButton icon={ZoomIn} label="Ver carta" onClick={() => handlers.onViewCard?.(slot)} size={size} /> : null}
           {occupied ? (
             inTray ? (
               <QuickButton icon={Undo2} label="Devolver da Bandeja a este bolso" onClick={() => handlers.onReturnFromTray(slot)} size={size} active tone="tray" />

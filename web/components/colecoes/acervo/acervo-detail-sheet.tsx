@@ -105,7 +105,7 @@ export function AcervoDetailSheet({
             <DialogPrimitive.Close
               aria-disabled={locked || undefined}
               onClick={(event) => locked && event.preventDefault()}
-              className="aria-disabled:opacity-40 flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="aria-disabled:opacity-40 flex h-11 w-11 md:h-9 md:w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label="Fechar"
             >
               <X className="h-4 w-4" aria-hidden="true" />

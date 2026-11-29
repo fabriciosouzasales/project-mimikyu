@@ -55,7 +55,8 @@ import styles from "./library-carousel.module.css";
  * instantânea, sem inclinação.
  */
 
-const VISIBLE_RANGE = 4.5;
+// UX-01 (Biblioteca): até 3 vizinhos de cada lado — com 4 a fita virava uma parede de sombras.
+const VISIBLE_RANGE = 3.6;
 /** Passo horizontal = fração da largura do fichário (vizinhos parcialmente encobertos). */
 const SPACING_RATIO = 0.64;
 const DRAG_THRESHOLD = 6;
@@ -93,7 +94,9 @@ function poseFor(delta: number, tiltX: number, tiltY: number): Pose {
   const turn = Math.min(1, distance / 0.6) * (14 + Math.min(distance, 3) * 5);
   const rotateY = -sign * turn + tiltX * focus * 4;
   const rotateZ = delta * 0.7;
-  const opacity = Math.max(0.13, side * 0.76 + focus * 0.24);
+  // UX-01: vizinhos legíveis (0,86 → 0,70 → 0,46); a profundidade vem da escala, do recuo e do giro,
+  // não de escurecer até virar sombra. A frente continua plena.
+  const opacity = Math.max(0.3, 1 - distance * 0.14 - Math.max(0, distance - 2) * 0.1);
   const transform =
     `translate(-50%, -50%) translate3d(calc(var(--lib-card-w) * ${(delta * SPACING_RATIO).toFixed(4)}), ` +
     `${y.toFixed(2)}px, ${z.toFixed(2)}px) rotateY(${rotateY.toFixed(2)}deg) rotateZ(${rotateZ.toFixed(2)}deg) ` +
@@ -129,16 +132,19 @@ function FocusDetails({
   collection,
   compact,
   identityOnly = false,
+  hideName = false,
 }: {
   collection: CollectionSummary;
   compact?: boolean;
+  /** UX-01.1: na fita o nome sobe para a linha das setas, junto da posição. */
+  hideName?: boolean;
   /** Fita (ajuste final): só nome e tipo — progresso fica no nome acessível e na coleção. */
   identityOnly?: boolean;
 }) {
   const progress = collectionProgressView(collection);
   return (
     <>
-      <p className={styles.focusName}>{collection.name}</p>
+      {hideName ? null : <p className={styles.focusName}>{collection.name}</p>}
       <p className={styles.focusKind}>
         <CollectionKindLine collection={collection} />
       </p>
@@ -522,19 +528,12 @@ function LibraryFilmstrip({
 
   return (
     <section className={styles.carousel} aria-roledescription="carrossel" aria-label="Suas coleções">
-      {/* Setas nas laterais da fita (ajuste final da Biblioteca): o painel abaixo fica só com nome e tipo. */}
-      <div className={styles.stageWrap}>
-      <Button
-        type="button"
-        variant="outline"
-        className={`${styles.stepButton} ${styles.stepPrev}`}
-        onClick={() => shift(-1, false)}
-        disabled={!canPrev}
-        data-hidden={!canPrev || undefined}
-        aria-label="Coleção anterior"
-      >
-        <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-      </Button>
+      {/* UX-01: a fita ocupa a largura toda; a navegação fica logo abaixo do fichário da frente,
+          junto da posição, do nome, do progresso e da ação de abrir — tudo no mesmo lugar. */}
+      <div className={styles.stageArea}>
+      {/* UX-01.1: a luz fica FORA da fita (que recorta os vizinhos nas bordas): dissolve-se no fundo
+          da página, sem cortes horizontais. */}
+      <span className={styles.stageGlow} aria-hidden="true" />
       <div
         ref={stageRef}
         className={styles.stage}
@@ -551,7 +550,6 @@ function LibraryFilmstrip({
           }
         }}
       >
-        <span className={styles.stageGlow} aria-hidden="true" />
         <span className={styles.stageFloor} aria-hidden="true" />
         <ul className={styles.deck}>
           {items.map((collection, index) => {
@@ -600,23 +598,44 @@ function LibraryFilmstrip({
           })}
         </ul>
       </div>
-
-      <Button
-        type="button"
-        variant="outline"
-        className={`${styles.stepButton} ${styles.stepNext}`}
-        onClick={() => shift(1, false)}
-        disabled={!canNext}
-        data-hidden={!canNext || undefined}
-        aria-label="Próxima coleção"
-      >
-        <ChevronRight className="h-5 w-5" aria-hidden="true" />
-      </Button>
       </div>
 
       <div className={styles.focusPanel}>
+        <div className={styles.navRow}>
+          <Button
+            type="button"
+            variant="outline"
+            className={styles.stepButton}
+            onClick={() => shift(-1, false)}
+            disabled={!canPrev}
+            aria-label="Coleção anterior"
+          >
+            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+          </Button>
+          <p className={styles.position} aria-hidden="true">
+            <strong>{formatCount(active + 1)}</strong> de {formatCount(count)} {count === 1 ? "coleção" : "coleções"}
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            className={styles.stepButton}
+            onClick={() => shift(1, false)}
+            disabled={!canNext}
+            aria-label="Próxima coleção"
+          >
+            <ChevronRight className="h-5 w-5" aria-hidden="true" />
+          </Button>
+        </div>
         <div className={styles.focusInfo}>
-          <FocusDetails collection={current} compact identityOnly />
+          <FocusDetails collection={current} compact />
+          <div className={styles.focusActions}>
+            <Button asChild variant="outline-primary" className="h-11 px-5 md:h-9 md:px-4">
+              <Link href={libraryItemHref(current)} aria-label={`Abrir ${current.name}`}>
+                Abrir coleção
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </Button>
+          </div>
         </div>
       </div>
 

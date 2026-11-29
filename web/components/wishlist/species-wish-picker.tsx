@@ -91,7 +91,7 @@ export function SpeciesWishPicker({ speciesId, speciesName }: { speciesId: strin
         <h3 id={headingId} className="sr-only">
           Lista de desejos
         </h3>
-        <Button variant="outline" className="min-h-11 self-start" onClick={() => void loadFirst()}>
+        <Button variant="outline" className="min-h-11 md:min-h-9 self-start" onClick={() => void loadFirst()}>
           <Bookmark className="mr-1.5 h-4 w-4" aria-hidden="true" />
           Desejar uma carta de {speciesName}
         </Button>
@@ -148,7 +148,7 @@ export function SpeciesWishPicker({ speciesId, speciesName }: { speciesId: strin
           {nextSpeciesCardsOffset(state.items.length, state.total) !== null ? (
             <Button
               variant="outline"
-              className="min-h-11 self-start"
+              className="min-h-11 md:min-h-9 self-start"
               onClick={() => void loadMore()}
               disabled={state.loadingMore}
               aria-busy={state.loadingMore || undefined}

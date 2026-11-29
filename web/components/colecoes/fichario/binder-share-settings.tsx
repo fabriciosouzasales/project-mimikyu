@@ -79,7 +79,7 @@ export function SharedBinderSettingsSection({ collectionId, onBusyChange }: { co
         </h3>
         <div className="flex flex-col items-start gap-3" role="alert">
           <InlineFeedback tone="error">Não conseguimos verificar se esta coleção usa um fichário compartilhado.</InlineFeedback>
-          <Button variant="outline" className="min-h-11" onClick={reload}>
+          <Button variant="outline" className="min-h-11 md:min-h-9" onClick={reload}>
             Tentar novamente
           </Button>
         </div>
@@ -138,7 +138,7 @@ export function SharedBinderSettingsSection({ collectionId, onBusyChange }: { co
       {!confirming ? (
         <Button
           variant="outline"
-          className="min-h-11 self-start"
+          className="min-h-11 md:min-h-9 self-start"
           onClick={() => {
             setFailure(null);
             setConfirming(true);
@@ -179,7 +179,7 @@ export function SharedBinderSettingsSection({ collectionId, onBusyChange }: { co
           <div className="flex flex-wrap justify-end gap-2">
             <Button
               variant="outline"
-              className="min-h-11"
+              className="min-h-11 md:min-h-9"
               onClick={() => {
                 setConfirming(false);
                 setReleaseLocks(false);
@@ -189,7 +189,7 @@ export function SharedBinderSettingsSection({ collectionId, onBusyChange }: { co
             >
               Cancelar
             </Button>
-            <Button variant="destructive" className="min-h-11" onClick={() => void detach()} disabled={busy || (p.lockedCount > 0 && !releaseLocks)}>
+            <Button variant="destructive" className="min-h-11 md:min-h-9" onClick={() => void detach()} disabled={busy || (p.lockedCount > 0 && !releaseLocks)}>
               {busy ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden="true" /> : <Unlink className="mr-1.5 h-4 w-4" aria-hidden="true" />}
               {busy ? "Saindo…" : "Sair do fichário"}
             </Button>

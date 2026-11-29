@@ -373,27 +373,63 @@
 
 /* Conquistado: sobre a carta real o contorno não teria leitura — o mesmo número
    num selo compacto no canto inferior esquerdo, sobre o rodapé impresso
-   (ilustrador/numeração), para não cobrir o nome da carta no topo. */
+   (ilustrador/numeração), para não cobrir o nome da carta no topo.
+   UX-05.1: mesmo sistema da etiqueta de preço (à direita) — mesma altura fixa,
+   raio, recuo, fundo escuro translúcido e filete; o número mantém o peso de
+   título (hierarquia), o preço o texto corrido. */
 .dexBadge {
   position: absolute;
   z-index: 1;
-  bottom: 0.4375rem;
-  left: 0.4375rem;
-  padding: 0.1875rem 0.4375rem;
-  border-radius: 999px;
-  background: hsl(var(--surface) / 0.92);
-  box-shadow: 0 1px 3px hsl(var(--foreground) / 0.2);
+  bottom: 0.5rem;
+  left: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  height: 1.125rem;
+  padding: 0 0.375rem;
+  border-radius: 4px;
+  background: hsl(0 0% 4% / 0.78);
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 0.45),
+    inset 0 0 0 1px hsl(0 0% 100% / 0.08);
   font: 700 0.6875rem/1 var(--font-heading);
   letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
-  color: hsl(var(--foreground));
+  color: hsl(0 0% 100% / 0.95);
   pointer-events: none;
 }
 
-/* V1-09 Fase B: com a etiqueta de preço no canto inferior esquerdo (padrão único da
-   Collection), o número nacional sobe para logo acima dela — os dois continuam no
-   rodapé impresso, sem cobrir o nome da carta no topo. */
-[data-priced] .dexBadge {
+/* UX-05 (decisão do proprietário): na Pokédex o número nacional fica no rodapé à
+   esquerda, mesmo com preço; a etiqueta de preço vai para o canto inferior direito
+   (só nesta grade — o Acervo e as demais coleções seguem com o preço à esquerda).
+   UX-05.1: mesma altura fixa e mesmo recuo do selo do número — as duas bases na
+   mesma linha. */
+.priceTagRight.priceTagRight {
+  left: auto;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  height: 1.125rem;
+  padding: 0 0.375rem;
+  /* nunca encosta no número à esquerda (selo de ~2,5rem + respiro) */
+  max-width: calc(100% - 4rem);
+}
+
+/* UX-05.1: no hover a carta (com o número) sobe; o preço, irmão do botão, acompanha
+   para os dois continuarem na mesma linha. */
+@media (hover: hover) {
+  .tileLink:hover ~ .priceTagRight {
+    transform: translateY(-4px) rotate(-0.4deg);
+    transition: transform 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: reduce) {
+  .tileLink:hover ~ .priceTagRight {
+    transform: none;
+  }
+}
+
+/* Com preço à direita, a quantidade (×N) sobe um degrau no mesmo canto. */
+[data-priced] .qtyFooter.qtyFooter {
   bottom: 2.125rem;
 }
 
@@ -1671,5 +1707,19 @@
   .monFloat,
   .monArt {
     animation: none;
+  }
+}
+
+/* UX-08 — padrão de botões da Collection: 44 px no celular (toque), 36 px a partir de md
+   (mesma altura do Button padrão do Design System). */
+@media (min-width: 768px) {
+  .segmentButton,
+  .confirmActions > button {
+    min-height: 2.25rem;
+  }
+
+  .firstRunDismiss {
+    width: 2.25rem;
+    height: 2.25rem;
   }
 }

@@ -1763,7 +1763,7 @@ export function BinderWorkspace({
 
   const handlers = useMemo<SlotHandlers>(
     () => ({
-      onActivate: (slot, additive) => {
+      onActivate: (slot, additive, open = false) => {
         if (justDragged.current) return;
         if (armedCard) {
           void placeAvailable(armedCard, slot.slotId);
@@ -1781,6 +1781,12 @@ export function BinderWorkspace({
         // Bolso com imagem personalizada: abre a imagem (ver; ajustar/substituir/remover se editável).
         if (slot.image) {
           setImageTarget({ slotId: slot.slotId, mode: "view" });
+          return;
+        }
+        // UX-03A: clicar, tocar (com as ações já à mostra) ou Enter/Espaço na carta presente abre a ampliação.
+        // Mão ocupada, seleção e imagem já saíram acima; bolso vazio/reservado segue para "Adicionar carta".
+        if (open && isOccupied(slot) && canViewCard(slot)) {
+          openCardView(slot.slotId);
           return;
         }
         // V1-08 D1: fichário somente leitura (arquivado) — tocar/clicar na carta abre a lupa (só consulta).
@@ -2026,7 +2032,7 @@ export function BinderWorkspace({
         <header className={ws.top}>
           <div className={ws.identity}>
             {variant === "page" ? (
-              <Link href={backHref} className={cn(ws.iconButton, FOCUS_RING)} aria-label="Voltar à coleção">
+              <Link href={backHref} className={cn(ws.iconButton, "touch-target", FOCUS_RING)} aria-label="Voltar à coleção">
                 <ArrowLeft className="h-4 w-4" aria-hidden />
               </Link>
             ) : null}
@@ -2050,7 +2056,7 @@ export function BinderWorkspace({
             <button
               ref={controlButtonRef}
               type="button"
-              className={cn(ws.iconButton, FOCUS_RING)}
+              className={cn(ws.iconButton, "touch-target", FOCUS_RING)}
               data-active={controlOpen || undefined}
               onClick={() => setControl(!controlOpen)}
               aria-expanded={controlOpen}
@@ -2061,7 +2067,7 @@ export function BinderWorkspace({
               <PanelRight className="h-4 w-4" aria-hidden />
             </button>
             {onClose ? (
-              <button type="button" className={cn(ws.iconButton, FOCUS_RING)} onClick={onClose} aria-label="Fechar o fichário (Esc)" title="Fechar (Esc)">
+              <button type="button" className={cn(ws.iconButton, "touch-target", FOCUS_RING)} onClick={onClose} aria-label="Fechar o fichário (Esc)" title="Fechar (Esc)">
                 <X className="h-4 w-4" aria-hidden />
               </button>
             ) : null}

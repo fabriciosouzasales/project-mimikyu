@@ -193,10 +193,10 @@ export function OrganizeStorageFlow({
         <div className="flex flex-col gap-3" role="alert">
           <InlineFeedback tone="error">{planFailureMessage(step.reason, origin)}</InlineFeedback>
           <div className={objectiveStyles.reviewActions}>
-            <Button className="min-h-11" onClick={() => void loadPlan({ explain: refreshed })}>
+            <Button className="min-h-11 md:min-h-9" onClick={() => void loadPlan({ explain: refreshed })}>
               Tentar novamente
             </Button>
-            <Button variant="outline" className="min-h-11" onClick={onDismiss}>
+            <Button variant="outline" className="min-h-11 md:min-h-9" onClick={onDismiss}>
               Agora não
             </Button>
           </div>
@@ -237,7 +237,7 @@ export function OrganizeStorageFlow({
           </div>
           <p className={objectiveStyles.reassure}>{atTargetSentence(step.atTarget, step.total)}</p>
           <div className={objectiveStyles.reviewActions}>
-            <Button variant="outline" className="min-h-11" onClick={onDismiss}>
+            <Button variant="outline" className="min-h-11 md:min-h-9" onClick={onDismiss}>
               Concluir
             </Button>
           </div>
@@ -343,10 +343,10 @@ function ChooseBody({
       </fieldset>
       {mode === null ? <p className={objectiveStyles.inlineHint}>Escolha o que organizar para continuar.</p> : null}
       <div className={objectiveStyles.reviewActions}>
-        <Button className="min-h-11" onClick={onContinue} disabled={mode === null}>
+        <Button className="min-h-11 md:min-h-9" onClick={onContinue} disabled={mode === null}>
           Continuar
         </Button>
-        <Button variant="outline" className="min-h-11" onClick={onDismiss}>
+        <Button variant="outline" className="min-h-11 md:min-h-9" onClick={onDismiss}>
           Agora não
         </Button>
       </div>
@@ -413,12 +413,12 @@ function ConfirmBody({
       <div aria-live="polite">{error ? <InlineFeedback tone="error">{organizeFailureMessage(error)}</InlineFeedback> : null}</div>
       <div className={objectiveStyles.reviewActions}>
         {blocked ? null : (
-          <Button className="min-h-11" onClick={onConfirm} disabled={running} aria-disabled={running}>
+          <Button className="min-h-11 md:min-h-9" onClick={onConfirm} disabled={running} aria-disabled={running}>
             {running ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden="true" /> : null}
             {running ? "Organizando…" : retry ? "Tentar novamente" : "Confirmar organização"}
           </Button>
         )}
-        <Button variant="outline" className="min-h-11" onClick={onBack} disabled={running}>
+        <Button variant="outline" className="min-h-11 md:min-h-9" onClick={onBack} disabled={running}>
           Voltar
         </Button>
       </div>
@@ -441,7 +441,7 @@ function InfoBody({ plan, notice, onDismiss }: { plan: OrganizePlan; notice: str
         <p className={objectiveStyles.reassure}>{atTargetSentence(plan.atTargetCount, plan.totalCount)}</p>
       ) : null}
       <div className={objectiveStyles.reviewActions}>
-        <Button variant="outline" className="min-h-11" onClick={onDismiss}>
+        <Button variant="outline" className="min-h-11 md:min-h-9" onClick={onDismiss}>
           Fechar
         </Button>
       </div>

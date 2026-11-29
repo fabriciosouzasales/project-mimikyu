@@ -84,7 +84,7 @@ export function ArchiveCollectionSection({
             <div className={styles.zoneActions}>
               <Button
                 ref={askRef}
-                className="min-h-11"
+                className="min-h-11 md:min-h-9"
                 onClick={() => {
                   setFailure(null);
                   setConfirming(true);
@@ -111,7 +111,7 @@ export function ArchiveCollectionSection({
                 {failure ? <InlineFeedback tone="error">{lifecycleFailureMessage(failure, "archive")}</InlineFeedback> : null}
               </div>
               <div className={styles.zoneActions}>
-                <Button ref={confirmRef} className="min-h-11" onClick={() => void archive()} disabled={busy} aria-busy={busy || undefined}>
+                <Button ref={confirmRef} className="min-h-11 md:min-h-9" onClick={() => void archive()} disabled={busy} aria-busy={busy || undefined}>
                   {busy ? (
                     <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden="true" />
                   ) : (
@@ -121,7 +121,7 @@ export function ArchiveCollectionSection({
                 </Button>
                 <Button
                   variant="ghost"
-                  className="min-h-11"
+                  className="min-h-11 md:min-h-9"
                   onClick={() => {
                     setConfirming(false);
                     setFailure(null);
@@ -185,7 +185,7 @@ export function ReactivateCollectionButton({ collectionId, collectionName }: { c
       ) : null}
       <Button
         variant="outline"
-        className="min-h-11"
+        className="min-h-11 md:min-h-9"
         onClick={() => void reactivate()}
         disabled={working}
         aria-busy={working || undefined}

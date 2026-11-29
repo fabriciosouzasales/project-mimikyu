@@ -123,7 +123,7 @@ export function OutOfScopeSection({ collectionId, total }: { collectionId: strin
                 </InlineFeedback>
                 <Button
                   variant="outline"
-                  className="min-h-11 self-start"
+                  className="min-h-11 md:min-h-9 self-start"
                   onClick={() => void fetchPage(load.items.length, load.items)}
                 >
                   Tentar novamente
@@ -132,7 +132,7 @@ export function OutOfScopeSection({ collectionId, total }: { collectionId: strin
             ) : null}
           </div>
           {hasMore ? (
-            <Button variant="outline" className="min-h-11 self-start" onClick={() => void fetchPage(items.length, items)}>
+            <Button variant="outline" className="min-h-11 md:min-h-9 self-start" onClick={() => void fetchPage(items.length, items)}>
               Ver mais {formatCount(Math.min(OUT_OF_SCOPE_PAGE_SIZE, known - items.length))}
             </Button>
           ) : null}
@@ -263,7 +263,7 @@ function AddFromAcervoPanel({
             </div>
             <DialogPrimitive.Close
               disabled={locked}
-              className="flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
+              className="flex h-11 w-11 md:h-9 md:w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
               aria-label="Fechar"
             >
               <X className="h-4 w-4" aria-hidden="true" />
@@ -294,7 +294,7 @@ function AddFromAcervoPanel({
             </div>
 
             {done ? (
-              <Button variant="outline" className="min-h-11 self-start" onClick={onClose}>
+              <Button variant="outline" className="min-h-11 md:min-h-9 self-start" onClick={onClose}>
                 Fechar
               </Button>
             ) : load.status === "loading" ? (
@@ -309,7 +309,7 @@ function AddFromAcervoPanel({
                     ? collectionFailureMessage(load.reason)
                     : "Não conseguimos carregar os exemplares agora. Nada foi alterado — tente novamente."}
                 </InlineFeedback>
-                <Button variant="outline" className="min-h-11 self-start" onClick={() => setAttempt((n) => n + 1)}>
+                <Button variant="outline" className="min-h-11 md:min-h-9 self-start" onClick={() => setAttempt((n) => n + 1)}>
                   Tentar novamente
                 </Button>
               </div>
@@ -330,7 +330,7 @@ function AddFromAcervoPanel({
                         </p>
                       </div>
                       <Button
-                        className="min-h-11 shrink-0"
+                        className="min-h-11 md:min-h-9 shrink-0"
                         onClick={() => void link(copy)}
                         disabled={locked}
                         aria-label={`Adicionar ${positionCopyLabel(copy)} à coleção`}

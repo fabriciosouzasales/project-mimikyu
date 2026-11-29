@@ -85,14 +85,16 @@
   flex: none;
   margin-left: auto;
   align-items: center;
-  gap: 0.45rem;
-  min-height: 2.5rem;
-  padding: 0 0.95rem;
-  border-radius: 999px;
+  /* UX-08: mesma forma do Button primário (36 px no desktop, 44 no celular; raio, corpo e
+     espaçamento do Design System) — antes pílula de 40 px em 13 px/700. */
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: calc(var(--radius) - 2px);
   background: hsl(var(--primary));
   color: hsl(var(--primary-foreground));
-  font-size: 0.8125rem;
-  font-weight: 700;
+  font-size: 0.875rem;
+  font-weight: 500;
   white-space: nowrap;
   transition: background-color 160ms ease;
 }
@@ -203,5 +205,13 @@
   .entry:hover,
   .coverLink:hover {
     transform: none;
+  }
+}
+
+/* UX-08 — padrão de botões da Collection: 44 px no celular (toque), 36 px a partir de md
+   (mesma altura do Button padrão do Design System). */
+@media (min-width: 768px) {
+  .cta {
+    min-height: 2.25rem;
   }
 }

@@ -266,7 +266,7 @@ export function PokedexPositionPanel({
             <span className={styles.panelEyebrow}>Pokédex Nacional</span>
             <DialogPrimitive.Close
               disabled={busy}
-              className="flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
+              className="flex h-11 w-11 md:h-9 md:w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
               aria-label="Fechar"
             >
               <X className="h-4 w-4" aria-hidden="true" />
@@ -449,11 +449,11 @@ export function PokedexPositionPanel({
           </div>
 
           <div className={addStyles.footer}>
-            <Link href={`/pokedex/${position.number}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-muted-foreground underline-offset-4 hover:underline" prefetch={false}>
+            <Link href={`/pokedex/${position.number}`} className="inline-flex min-h-11 md:min-h-9 items-center text-sm font-semibold text-muted-foreground underline-offset-4 hover:underline" prefetch={false}>
               Ver {position.speciesName} na Pokédex
             </Link>
             <div className={addStyles.footerActions}>
-              <Button variant="outline" className="min-h-11" onClick={onClose} disabled={busy}>
+              <Button variant="outline" className="min-h-11 md:min-h-9" onClick={onClose} disabled={busy}>
                 Fechar
               </Button>
             </div>
@@ -631,9 +631,8 @@ function CandidateList({
                 {!confirming ? (
                   <span className={styles.copyActions}>
                     <Button
-                      size="sm"
                       variant={candidate.speciesMatch ? "default" : "outline"}
-                      className="h-11 gap-1.5"
+                      className="gap-1.5"
                       onClick={() => onChoose(candidate)}
                       disabled={anyBusy}
                       aria-busy={busyHere}
@@ -652,7 +651,7 @@ function CandidateList({
       </ul>
       {state.items.length < state.total ? (
         <div className={styles.listMore}>
-          <Button variant="ghost" size="sm" className="min-h-11" onClick={onLoadMore} disabled={state.loadingMore || anyBusy} aria-busy={state.loadingMore}>
+          <Button variant="ghost" onClick={onLoadMore} disabled={state.loadingMore || anyBusy} aria-busy={state.loadingMore}>
             {state.loadingMore ? "Carregando…" : `Mostrar mais (${formatCount(state.total - state.items.length)})`}
           </Button>
         </div>

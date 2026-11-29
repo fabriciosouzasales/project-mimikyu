@@ -27,6 +27,10 @@ import {
 } from "@/lib/colecoes/storage-locations-queries";
 import { issuedAtLabel } from "@/lib/reports/collection-checklist";
 import { createClient } from "@/lib/supabase/server";
+import type { BinderHeader } from "@/lib/colecoes/binder";
+import type { BinderFinish } from "@/lib/colecoes/binder-finish";
+import { getMyBinderIdentity, getMyCollectionBinder } from "@/lib/colecoes/binder-queries";
+import { getMyCollection } from "@/lib/colecoes/colecoes-queries";
 
 /**
  * "Meus locais" — ações de gravação (WHERE-02 FRONTEND IMPLEMENTATION-01).
@@ -264,6 +268,50 @@ export async function readBinderOccupancy(): Promise<{ ok: true; data: BinderOcc
     return data ? { ok: true, data, issuedAt: issuedAtLabel(new Date()) } : { ok: false };
   } catch {
     console.error(JSON.stringify({ scope: "colecoes.read", fn: "readBinderOccupancy", code: "THROWN" }));
+    return { ok: false };
+  }
+}
+
+/**
+ * UX-09 — Fichário digital aberto SOBRE Meus locais (sem sair da página). SOMENTE LEITURA:
+ * as mesmas três leituras que a página da coleção faz para a entrada do fichário
+ * (R1 `get_my_collection`, 5223 `get_my_collection_binder`, 5245 identidade), com a sessão
+ * do usuário; o banco limita ao próprio acervo. Fichário ainda não montado ou falha de
+ * leitura → `ok: false` (o painel segue para a página do fichário, como antes).
+ */
+export type LocationBinder = {
+  collectionId: string;
+  collectionName: string;
+  finish: BinderFinish;
+  cardSet: { code: string; name: string } | null;
+  header: BinderHeader;
+};
+
+export async function readLocationBinder(input: { collectionId: string }): Promise<{ ok: true; binder: LocationBinder } | { ok: false }> {
+  if (!isUuid(input?.collectionId)) return { ok: false };
+  const collectionId = input.collectionId.toLowerCase();
+  const supabase = await createClient();
+  try {
+    const [summary, header, identity] = await Promise.all([
+      getMyCollection(supabase, collectionId),
+      getMyCollectionBinder(supabase, collectionId),
+      getMyBinderIdentity(supabase, collectionId),
+    ]);
+    if (!summary || !header) return { ok: false };
+    const ready = header.hasBinder && Boolean(header.columns && header.rows) && header.pageCount > 0;
+    if (!ready) return { ok: false };
+    // Mesma referência de Set que a entrada do fichário recebe em cada tipo de coleção.
+    const cardSet = summary.cardSetCode
+      ? { code: summary.cardSetCode, name: summary.cardSetName ?? summary.cardSetCode.toUpperCase() }
+      : summary.coverCode
+        ? { code: summary.coverCode, name: summary.coverCode.toUpperCase() }
+        : null;
+    return {
+      ok: true,
+      binder: { collectionId, collectionName: summary.name, finish: summary.finish, cardSet, header: { ...header, identity } },
+    };
+  } catch {
+    console.error(JSON.stringify({ scope: "colecoes.read", fn: "readLocationBinder", code: "THROWN" }));
     return { ok: false };
   }
 }

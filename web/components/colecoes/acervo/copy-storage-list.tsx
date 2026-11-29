@@ -519,7 +519,7 @@ export function CopyStorageList({
                   </Select>
                 </div>
                 <Button
-                  className={`min-h-11 px-5 ${ARIA_DISABLED_BUTTON}`}
+                  className={`min-h-11 md:min-h-9 ${ARIA_DISABLED_BUTTON}`}
                   aria-disabled={!canProceed || undefined}
                   onClick={() => {
                     if (!canProceed) return;
@@ -555,7 +555,7 @@ export function CopyStorageList({
               ) : null}
               <div className={local.barRow}>
                 <Button
-                  className={`min-h-11 px-5 ${ARIA_DISABLED_BUTTON}`}
+                  className={`min-h-11 md:min-h-9 ${ARIA_DISABLED_BUTTON}`}
                   variant={target === null ? "outline" : "default"}
                   aria-disabled={pending || undefined}
                   onClick={() => void save()}
@@ -565,7 +565,7 @@ export function CopyStorageList({
                 </Button>
                 <Button
                   variant="outline"
-                  className={`min-h-11 ${ARIA_DISABLED_BUTTON}`}
+                  className={`min-h-11 md:min-h-9 ${ARIA_DISABLED_BUTTON}`}
                   aria-disabled={pending || undefined}
                   onClick={() => {
                     if (pending) return;

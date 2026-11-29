@@ -17,7 +17,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(({ classN
     <textarea
       aria-invalid={invalid || undefined}
       className={cn(
-        "flex min-h-20 w-full resize-y rounded-control border border-control-border bg-control-surface px-3 py-2 text-sm shadow-subtle transition-colors",
+        "flex min-h-20 w-full resize-y rounded-control border border-control-border bg-control-surface px-3 py-2 text-base shadow-subtle transition-colors md:text-sm",
         "placeholder:text-control-muted-foreground",
         "focus-visible:outline-none focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/15",
         "disabled:cursor-not-allowed disabled:opacity-50",

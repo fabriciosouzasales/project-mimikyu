@@ -263,7 +263,7 @@ export function IdentityNameForm({
       ) : null}
 
       <div className={styles.identityActions}>
-        <Button type="submit" className={`min-h-11 ${ARIA_DISABLED_BUTTON}`} aria-disabled={!canSave || undefined} aria-busy={pending}>
+        <Button type="submit" className={`min-h-11 md:min-h-9 ${ARIA_DISABLED_BUTTON}`} aria-disabled={!canSave || undefined} aria-busy={pending}>
           {pending ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : null}
           {pending ? "Salvando…" : "Salvar"}
         </Button>
@@ -322,7 +322,7 @@ export function IdentityCoverImage({
           ref={triggerRef}
           type="button"
           variant="outline"
-          className={`min-h-11 gap-1.5 ${ARIA_DISABLED_BUTTON}`}
+          className={`min-h-11 md:min-h-9 gap-1.5 ${ARIA_DISABLED_BUTTON}`}
           onClick={() => {
             if (!busy) inputRef.current?.click();
           }}
@@ -339,7 +339,7 @@ export function IdentityCoverImage({
           <Button
             type="button"
             variant="outline"
-            className="min-h-11 gap-1.5"
+            className="min-h-11 md:min-h-9 gap-1.5"
             onClick={() => {
               // "Remover" some durante e depois da remoção: o foco passa antes ao
               // botão principal, que permanece (com o estado "Removendo imagem…").

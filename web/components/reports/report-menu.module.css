@@ -234,7 +234,13 @@
 
   /* Sobre o véu escuro do celular, um pouco mais de tinta mantém a folha clara e legível. */
   :global(html:not(.dark)) .panel {
-    background: hsl(0 0% 100% / 0.74);
+    background: hsl(0 0% 100% / 0.9);
+  }
+
+  /* V1-UX-01: no escuro, a folha ficava quase transparente sobre o hero (texto do menu sobre
+     os números da página). Folha praticamente opaca no celular — legibilidade antes do vidro. */
+  :global(.dark) .panel {
+    background: hsl(var(--surface) / 0.96);
   }
 
   .notch {

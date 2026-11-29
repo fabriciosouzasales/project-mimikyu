@@ -106,7 +106,7 @@ export function FreePickerButton({ available, showCount = true }: { available: n
   const context = useContext(PickerContext);
   if (!context) return null;
   return (
-    <Button onClick={context.open} className="min-h-11">
+    <Button onClick={context.open} className="min-h-11 md:min-h-9">
       <Plus className="h-4 w-4" aria-hidden="true" />
       Adicionar cartas do meu acervo
       {showCount && available !== null && available > 0 ? <span className="tabular-nums opacity-80">({formatCount(available)})</span> : null}
@@ -433,7 +433,7 @@ function PickerPanel({
             </div>
             <DialogPrimitive.Close
               disabled={busy}
-              className="flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
+              className="flex h-11 w-11 md:h-9 md:w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
               aria-label="Fechar"
             >
               <X className="h-4 w-4" aria-hidden="true" />

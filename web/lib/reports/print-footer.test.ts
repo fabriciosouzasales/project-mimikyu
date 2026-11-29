@@ -24,7 +24,10 @@ import {
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 const css = read("../../app/globals.css");
 const pageRule = css.slice(css.indexOf(`@page ${PRINT_PAGE_NAME} {`), css.indexOf("@media print", css.indexOf(`@page ${PRINT_PAGE_NAME} {`)));
-const footerPrintBlock = css.slice(css.indexOf("@media print", css.indexOf(`@page ${PRINT_PAGE_NAME} {`)));
+const footerPrintStart = css.indexOf("@media print", css.indexOf(`@page ${PRINT_PAGE_NAME} {`));
+// O bloco do rodapé vai até o fim do arquivo ou até a próxima camada (V1-15: `@layer components` do `touch-target`).
+const footerPrintEnd = css.indexOf("@layer components", footerPrintStart);
+const footerPrintBlock = css.slice(footerPrintStart, footerPrintEnd > 0 ? footerPrintEnd : undefined);
 
 test("1. data/hora: dd/MM/yyyy HH:mm no horário local, 24 h e zeros à esquerda", () => {
   assert.equal(formatPrintStamp(new Date(2026, 10, 6, 9, 5)), "06/11/2026 09:05");

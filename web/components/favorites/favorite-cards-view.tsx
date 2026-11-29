@@ -231,7 +231,7 @@ export function FavoriteCardsView({
             {totalPages > 1 ? (
               <nav className={acervoStyles.pagination} aria-label="Páginas de favoritos">
                 {page > 1 ? (
-                  <Button asChild variant="outline" size="sm">
+                  <Button asChild variant="outline" className="h-11 min-w-11 md:h-9 md:min-w-9">
                     <Link href={`/colecoes/favoritos?pagina=${page - 1}`}>Anterior</Link>
                   </Button>
                 ) : null}
@@ -239,7 +239,7 @@ export function FavoriteCardsView({
                   Página {page} de {totalPages}
                 </span>
                 {page < totalPages ? (
-                  <Button asChild variant="outline" size="sm">
+                  <Button asChild variant="outline" className="h-11 min-w-11 md:h-9 md:min-w-9">
                     <Link href={`/colecoes/favoritos?pagina=${page + 1}`}>Próxima</Link>
                   </Button>
                 ) : null}

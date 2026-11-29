@@ -113,17 +113,31 @@ test("estrutura: morph do Catálogo (alvo antes do snapshot; nome solto com a lu
   assert.ok(slotSrc.includes("useContext(CardViewTransitionContext) === slot.slotId"));
 });
 
-test("estrutura: gatilhos — 'Ver carta' na cápsula (editável); toque na carta só em somente leitura; teclado do fichário pausado", () => {
+test("estrutura: gatilhos (UX-03A) — clicar/tocar/Enter na carta amplia; lupa só no bolso reservado; teclado do fichário pausado", () => {
   const slotSrc = code(read("components/colecoes/fichario/binder-slot.tsx"));
-  assert.ok(slotSrc.includes('handlers.onViewCard && canViewCard(slot) ? <QuickButton icon={ZoomIn} label="Ver carta"'));
+  // A carta presente não tem mais lupa na cápsula; o bolso reservado (cujo clique é "Adicionar carta") mantém.
+  assert.ok(slotSrc.includes('handlers.onViewCard && !occupied && canViewCard(slot) ? <QuickButton icon={ZoomIn} label="Ver carta"'));
+  assert.ok(!slotSrc.includes('handlers.onViewCard && canViewCard(slot) ? <QuickButton icon={ZoomIn}'), "lupa da carta presente removida");
   assert.ok(slotSrc.includes("onViewCard?: (slot: BinderSlot) => void;"), "opcional");
+  assert.ok(slotSrc.includes("onActivate: (slot: BinderSlot, additive: boolean, open?: boolean) => void;"));
+  // Primeiro toque só revela as ações (E4 · D-E4-7); teclado sempre amplia.
+  assert.ok(slotSrc.includes('touchReveal.current = event.pointerType === "touch" && !(group?.contains(document.activeElement) ?? false);'));
+  assert.ok(slotSrc.includes("const open = viaKeyboard || !touchReveal.current;"));
+  assert.ok(slotSrc.includes("activate(event, true);"), "Enter/Espaço ampliam");
   const ws = code(read("components/colecoes/fichario/binder-workspace.tsx"));
-  const activate = ws.slice(ws.indexOf("onActivate: (slot, additive) => {"), ws.indexOf("onToggleSelect: toggleSelect"));
-  assert.ok(activate.indexOf("if (armedCard)") < activate.indexOf("if (!editable && canViewCard(slot))"), "carta da mão vem antes");
-  assert.ok(activate.indexOf("if (selectionActive || additive)") < activate.indexOf("if (!editable && canViewCard(slot))"), "seleção vem antes");
+  const activate = ws.slice(ws.indexOf("onActivate: (slot, additive, open = false) => {"), ws.indexOf("onToggleSelect: toggleSelect"));
+  const view = activate.indexOf("if (open && isOccupied(slot) && canViewCard(slot))");
+  assert.ok(view > 0, "clique na carta presente amplia");
+  assert.ok(activate.indexOf("if (justDragged.current) return;") < view, "arrasto não abre a lupa");
+  assert.ok(activate.indexOf("if (armedCard)") < view && activate.indexOf("if (armed)") < view, "carta da mão vem antes");
+  assert.ok(activate.indexOf("if (selectionActive || additive)") < view, "seleção vem antes");
+  assert.ok(activate.indexOf("if (slot.image)") < view, "imagem do bolso vem antes");
+  assert.ok(activate.indexOf("if (!editable && canViewCard(slot))") > view, "somente leitura continua abrindo");
   assert.ok(ws.includes("if (overviewOpen || registerFor || cardViewSlotId) return;"), "Esc fecha só a lupa; setas não viram a página");
   assert.ok(ws.includes("<BinderCardView slot={cardViewSlot} container={rootRef.current}"));
   assert.ok(/onViewCard: \(slot\) => \{\s*if \(justDragged\.current/.test(ws), "arrasto não abre a lupa");
+  const editor = code(read("components/colecoes/sharing/shared-binder-editor.tsx"));
+  assert.ok(editor.includes("if (open) base.onViewCard?.(slot);"), "EDITOR: clique amplia, primeiro toque só revela");
   const shared = code(read("components/colecoes/sharing/shared-binder-workspace.tsx"));
   assert.ok(shared.includes("onActivate: (slot) => (canViewCard(slot) ? openCardView(slot.slotId) : undefined)"), "compartilhado/vitrine: toque na carta");
   assert.ok(shared.includes("if (cardViewSlotId) return;"), "teclado pausado");

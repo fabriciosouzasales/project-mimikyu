@@ -134,11 +134,10 @@ export function sheetHeaderText(sheet: PlaceholderSheet, total: number): string 
 
 /**
  * Endereço PÚBLICO do MMKYU Collector na página de orientações (texto + QR Code, `qr-code.ts`).
- * PROVISÓRIO, aprovado pelo proprietário em 2026-11-09 (`PUBLIC URL & QR ACTIVATION-01`, D7 §4q) —
- * não é o domínio definitivo. Exatamente este valor vai no QR (sem parâmetros). `null` = a página
- * mostra só a marca, sem URL nem QR.
+ * Domínio oficial (UX-04, 2026-11-28; antes, o provisório `mmkyu.vercel.app` de 2026-11-09).
+ * Exatamente este valor vai no QR (sem parâmetros). `null` = a página mostra só a marca, sem URL nem QR.
  */
-export const MMKYU_PUBLIC_URL: string | null = "https://mmkyu.vercel.app/";
+export const MMKYU_PUBLIC_URL: string | null = "https://www.mmkyu.com.br/";
 
 /** Espécies do leque da capa: os iniciais de Kanto (#0001, #0004, #0007), decisão do proprietário. */
 export const COVER_FAN_NUMBERS: readonly number[] = [1, 4, 7];
@@ -179,9 +178,9 @@ export function printRangeExample(kit: Pick<PlaceholderKit, "sheets">): { pages:
   return { pages: `${pdfPageOfSheet(1)}–${pdfPageOfSheet(n)}`, sheets: n === 2 ? "as Folhas 1 e 2" : `as Folhas 1 a ${n}` };
 }
 
-/** Texto curto do endereço ("mmkyu.app/colecoes"), sem protocolo nem barra final. */
+/** Texto do endereço ("www.mmkyu.com.br"), sem protocolo nem barra final; o "www." fica, como no endereço oficial (UX-04). */
 export function displayUrl(url: string): string {
-  return url.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "");
+  return url.replace(/^https?:\/\//, "").replace(/\/$/, "");
 }
 
 /** Host público do produto para a assinatura (nunca localhost). */

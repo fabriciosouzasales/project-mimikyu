@@ -336,9 +336,13 @@ test("E5 acessibilidade: uma única região viva (sem anúncio duplicado nos blo
 test("E5 visual: fechar indisponível tem aparência de indisponível; alvos de toque ≥ 44 px", () => {
   const css = readFileSync(new URL("../../components/colecoes/fichario/binder-auto-arrange.module.css", import.meta.url), "utf8");
   assert.match(css, /\.close\[aria-disabled="true"\] \{[^}]*opacity: 0\.35;[^}]*cursor: not-allowed;/s);
-  const minHeights = [...css.matchAll(/\.(close|action|linkButton|page|primary)\s*\{[^}]*min-height: ([\d.]+)rem/gs)].map((m) => [m[1], Number(m[2])] as const);
+  // UX-08: 44 px é a regra base (celular); o único ajuste permitido é o bloco de desktop (≥ 768 px, 36 px).
+  const desktop = css.indexOf("@media (min-width: 768px)");
+  const base = desktop >= 0 ? css.slice(0, desktop) : css;
+  assert.ok(desktop < 0 || /@media \(min-width: 768px\) \{\s*\.primary \{\s*min-height: 2\.25rem;/.test(css.slice(desktop)), "desktop: Button padrão (36 px)");
+  const minHeights = [...base.matchAll(/\.(close|action|linkButton|page|primary)\s*\{[^}]*min-height: ([\d.]+)rem/gs)].map((m) => [m[1], Number(m[2])] as const);
   for (const [cls, rem] of minHeights) assert.ok(rem >= 2.75, `${cls}: ${rem}rem < 2.75rem`);
   assert.ok(minHeights.some(([c]) => c === "linkButton"), "linkButton medido");
   // .close usa height fixa de 2.75rem.
-  assert.match(css, /\.close \{[^}]*width: 2\.75rem;[^}]*height: 2\.75rem;/s);
+  assert.match(base, /\.close \{[^}]*width: 2\.75rem;[^}]*height: 2\.75rem;/s);
 });

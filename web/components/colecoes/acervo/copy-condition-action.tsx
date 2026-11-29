@@ -113,7 +113,7 @@ export function CopyConditionAction({
             ))}
           </Select>
         </div>
-        <Button className={`min-h-11 px-5 ${ARIA_DISABLED_BUTTON}`} aria-disabled={!canApply || undefined} onClick={() => void apply()}>
+        <Button className={`min-h-11 md:min-h-9 ${ARIA_DISABLED_BUTTON}`} aria-disabled={!canApply || undefined} onClick={() => void apply()}>
           {pending ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : null}
           {pending ? "Aplicando…" : target ? `Aplicar ${targetShort}` : "Aplicar"}
         </Button>

@@ -605,7 +605,7 @@ export function WishlistView({
             {totalPages > 1 ? (
               <nav className={acervoStyles.pagination} aria-label="Páginas da lista de desejos">
                 {page > 1 ? (
-                  <Button asChild variant="outline" size="sm">
+                  <Button asChild variant="outline" className="h-11 min-w-11 md:h-9 md:min-w-9">
                     <Link href={wishlistHref(filters, page - 1)}>Anterior</Link>
                   </Button>
                 ) : null}
@@ -613,7 +613,7 @@ export function WishlistView({
                   Página {page} de {totalPages}
                 </span>
                 {page < totalPages ? (
-                  <Button asChild variant="outline" size="sm">
+                  <Button asChild variant="outline" className="h-11 min-w-11 md:h-9 md:min-w-9">
                     <Link href={wishlistHref(filters, page + 1)}>Próxima</Link>
                   </Button>
                 ) : null}

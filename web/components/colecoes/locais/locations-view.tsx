@@ -43,7 +43,7 @@ export function LocationsView({ overview }: { overview: StorageOverview | null }
           <InlineFeedback tone="error">
             Não conseguimos carregar seus locais agora. Nada foi alterado — tente novamente em instantes.
           </InlineFeedback>
-          <Button asChild variant="outline" className="min-h-11">
+          <Button asChild variant="outline" className="min-h-11 md:min-h-9">
             <a href={LOCAIS_PATH}>Tentar novamente</a>
           </Button>
         </div>
@@ -194,7 +194,7 @@ function Organization({ summary }: { summary: StorageSummary }) {
         ))}
       </dl>
       {summary.unlocatedCards > 0 ? (
-        <Button asChild variant="outline" className="mt-3 min-h-11 w-full justify-between gap-1.5">
+        <Button asChild variant="outline" className="mt-3 min-h-11 md:min-h-9 w-full justify-between gap-1.5">
           <Link href={UNLOCATED_ACERVO_HREF}>
             {organizeLabel(summary.unlocatedCards)}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />

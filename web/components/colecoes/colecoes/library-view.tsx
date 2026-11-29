@@ -17,6 +17,7 @@ import {
   progressLabel,
   progressBarPercent,
   progressPercentText,
+  collectionKindDetail,
 } from "@/lib/colecoes/colecoes";
 import type { CollectionSummary, CollectionsPage } from "@/lib/colecoes/colecoes-queries";
 import { plateCode, plateLogoKey } from "@/lib/colecoes/free-collection";
@@ -26,7 +27,7 @@ import { isPokedexCollection } from "@/lib/colecoes/pokedex";
 import coverStyles from "./binder-cover.module.css";
 import { CreateCollectionLauncher, type OwnedSet } from "./create-collection";
 import { LibraryModes } from "./library-modes";
-import { CollectionKindLine, SharedCollectionBadge } from "./collection-kind-badge";
+import { CollectionKindBadge, SharedCollectionBadge } from "./collection-kind-badge";
 import styles from "./colecoes.module.css";
 import lifecycleStyles from "./collection-lifecycle.module.css";
 import { archivedLibraryHref } from "@/lib/colecoes/collection-lifecycle";
@@ -337,6 +338,26 @@ function HeroShelf() {
   );
 }
 
+function sameText(a: string, b: string): boolean {
+  const norm = (value: string) => value.normalize("NFC").replace(/\s+/g, " ").trim().toLocaleLowerCase("pt-BR");
+  return norm(a) === norm(b);
+}
+
+/**
+ * UX-02.1 (modo Cards): só a identificação essencial da expansão. A capa já
+ * traz o logo e o nome do Set, então fica o código ("ME5.5CC"); Pokédex com o
+ * escopo ("Nacional", ao lado do selo "Pokédex"); livre com o código da capa, se houver. O nome
+ * completo segue na Lista, no Carrossel e no nome acessível do card.
+ */
+function shelfDetail(collection: CollectionSummary): string | null {
+  // O selo já diz "Pokédex": ao lado dele, "Nacional" completa "Pokédex Nacional".
+  if (isPokedexCollection(collection)) return "Nacional";
+  const code = collection.cardSetCode?.toUpperCase() ?? collection.coverCode ?? null;
+  if (code) return code;
+  const detail = collectionKindDetail(collection);
+  return sameText(detail, collection.name) ? null : detail;
+}
+
 function Shelf({
   collection,
   logoUrl,
@@ -354,6 +375,7 @@ function Shelf({
   const subtitle = collectionSpokenSubtitle(collection);
   const owner = sharedOwnerText(collection);
   const role = sharedRoleText(collection);
+  const detail = shelfDetail(collection);
 
   return (
     <Link
@@ -374,7 +396,8 @@ function Shelf({
       <div className={styles.shelfMeta} aria-hidden="true">
         <span className={styles.shelfName}>{collection.name}</span>
         <span className={styles.shelfKind}>
-          <CollectionKindLine collection={collection} />
+          <CollectionKindBadge policy={collection.completionPolicy} />
+          {detail ? <span className={styles.shelfDetail}>{detail}</span> : null}
         </span>
         {owner ? <SharedCollectionBadge owner={owner} role={role} /> : null}
         {collection.lifecycleStatus === "ARCHIVED" ? (
@@ -391,17 +414,25 @@ function Shelf({
             </span>
           </div>
         ) : (
-          <div className={styles.shelfProgress}>
+          // UX-02: quantidade/meta à esquerda e percentual à direita, em linha
+          // própria; a barra vem logo abaixo, na largura toda.
+          <div className={styles.shelfProgress} data-complete={collection.isComplete ? "true" : undefined}>
+            <div className={styles.shelfStats}>
+              <span className={styles.shelfCount}>
+                <strong>{formatCount(collection.satisfiedPositions)}</strong> de {formatCount(collection.totalPositions)}
+              </span>
+              <span className={styles.shelfPercent}>
+                {collection.isComplete
+                  ? "Completa"
+                  : progressPercentText(collection.satisfiedPositions, collection.totalPositions)}
+              </span>
+            </div>
             <div className={styles.shelfTrack}>
               <div
                 className={collection.isComplete ? `${styles.fill} ${styles.fillComplete}` : styles.fill}
                 style={{ width: `${progressBarPercent(collection.satisfiedPositions, collection.totalPositions)}%` }}
               />
             </div>
-            <span className={styles.shelfCount}>
-              <strong>{label}</strong>
-              {collection.isComplete ? " · completa" : ` · ${progressPercentText(collection.satisfiedPositions, collection.totalPositions)}`}
-            </span>
           </div>
         )}
       </div>
@@ -513,7 +544,7 @@ function Pagination({
   return (
     <nav className={acervoStyles.pagination} aria-label={label}>
       {pageNumber > 1 ? (
-        <Button asChild variant="outline" className="h-11 min-w-11">
+        <Button asChild variant="outline" className="h-11 min-w-11 md:h-9 md:min-w-9">
           <Link href={href(pageNumber - 1)}>Anterior</Link>
         </Button>
       ) : null}
@@ -521,7 +552,7 @@ function Pagination({
         Página {formatCount(Math.min(pageNumber, pages))} de {formatCount(pages)}
       </span>
       {pageNumber < pages ? (
-        <Button asChild variant="outline" className="h-11 min-w-11">
+        <Button asChild variant="outline" className="h-11 min-w-11 md:h-9 md:min-w-9">
           <Link href={href(pageNumber + 1)}>Próxima</Link>
         </Button>
       ) : null}

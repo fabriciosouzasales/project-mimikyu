@@ -97,7 +97,7 @@ export function CollectionAddLauncher({
           disabled={loading}
           aria-busy={loading || undefined}
           aria-label="Cadastrar cartas novas nesta coleção"
-          className={cn(layout === "bar" ? "h-8 gap-1.5 rounded-full px-3.5 text-[0.8125rem]" : "min-h-11")}
+          className={cn(layout === "bar" ? "h-8 gap-1.5 rounded-full px-3.5 text-[0.8125rem]" : "min-h-11 md:min-h-9")}
         >
           {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <PackagePlus className="h-3.5 w-3.5" aria-hidden="true" />}
           Cartas novas

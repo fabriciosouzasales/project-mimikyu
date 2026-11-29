@@ -403,7 +403,7 @@ export function useSharedBinderEditor({
       return {
         ...base,
         editorCore: true,
-        onActivate: (slot, additive) => {
+        onActivate: (slot, additive, open = false) => {
           const entry = slotById(slot.slotId);
           if (!entry) return;
           if (armed) {
@@ -423,8 +423,12 @@ export function useSharedBinderEditor({
           // E4 (D-E4-7): igual ao titular — tocar uma carta desta coleção só dá foco e revela as ações do
           // bolso (retirar, fixar, Bandeja e "Ver carta"); antes o toque abria a ampliação e, no celular,
           // as ações ficavam inalcançáveis.
-          if (isOccupied(slot) && editorCanTarget(slot)) return;
-          base.onActivate(slot, additive);
+          // UX-03A: o primeiro toque continua só revelando as ações; clique, Enter/Espaço ou novo toque amplia.
+          if (isOccupied(slot) && editorCanTarget(slot)) {
+            if (open) base.onViewCard?.(slot);
+            return;
+          }
+          base.onActivate(slot, additive, open);
         },
         onAddCard: (slot) => {
           const entry = slotById(slot.slotId);

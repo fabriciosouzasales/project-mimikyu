@@ -346,8 +346,10 @@
   color: var(--ph-ink);
 }
 
+/* UX-04: respiros verticais um pouco menores (10 → 5,5 mm aqui; 3,4 → 2,6 mm entre os itens) para a
+ * lista inteira terminar acima da linha dourada da chamada final (antes "Relatórios" passava 1,6 mm dela). */
 .discover {
-  margin-top: calc(var(--mm) * 10);
+  margin-top: calc(var(--mm) * 5.5);
   display: grid;
   grid-template-columns: calc(var(--mm) * 62) minmax(0, 1fr);
   gap: calc(var(--mm) * 9);
@@ -374,7 +376,7 @@
   padding: 0;
   list-style: none;
   display: grid;
-  gap: calc(var(--mm) * 3.4);
+  gap: calc(var(--mm) * 2.6);
 }
 
 .feature {

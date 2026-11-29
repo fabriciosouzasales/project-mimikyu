@@ -108,7 +108,7 @@ export function ManageCopiesButton({ target }: { target: CardTarget }) {
   return (
     <button
       type="button"
-      className={styles.tileAction}
+      className={`${styles.tileAction} touch-target`}
       onClick={() => manage.openCard(target)}
       aria-label={`Exemplares de ${target.cardName} nesta coleção`}
       title="Exemplares nesta coleção"
@@ -252,7 +252,7 @@ function CopiesPanel({
             ) : state.status === "error" ? (
               <div className="flex flex-col gap-3" role="alert">
                 <InlineFeedback tone="error">{readFailureText(state.reason)}</InlineFeedback>
-                <Button variant="outline" className="min-h-11 self-start" onClick={() => setAttempt((n) => n + 1)}>
+                <Button variant="outline" className="min-h-11 md:min-h-9 self-start" onClick={() => setAttempt((n) => n + 1)}>
                   Tentar novamente
                 </Button>
               </div>
@@ -263,7 +263,7 @@ function CopiesPanel({
                     ? "Não restou nenhum exemplar desta carta nesta coleção."
                     : "Nenhum exemplar desta carta está nesta coleção agora."}
                 </p>
-                <Button variant="outline" className="min-h-11 self-start" onClick={onClose}>
+                <Button variant="outline" className="min-h-11 md:min-h-9 self-start" onClick={onClose}>
                   Fechar
                 </Button>
               </div>
@@ -348,7 +348,7 @@ function CopyItem({
           </p>
         </div>
         {!confirming ? (
-          <Button ref={askRef} variant="outline" className="min-h-11 shrink-0" onClick={onAsk} disabled={disabled}>
+          <Button ref={askRef} variant="outline" className="min-h-11 md:min-h-9 shrink-0" onClick={onAsk} disabled={disabled}>
             Tirar da coleção
           </Button>
         ) : null}
@@ -362,11 +362,11 @@ function CopyItem({
             <p className={styles.confirmWarn}>É o único exemplar desta carta na coleção: ela volta a aparecer em “Faltam”.</p>
           ) : null}
           <div className={styles.confirmActions}>
-            <Button ref={confirmRef} className="min-h-11" onClick={onConfirm} disabled={busy}>
+            <Button ref={confirmRef} className="min-h-11 md:min-h-9" onClick={onConfirm} disabled={busy}>
               {busy ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden="true" /> : null}
               {busy ? "Tirando…" : "Tirar da coleção"}
             </Button>
-            <Button variant="outline" className="min-h-11" onClick={onCancel} disabled={busy}>
+            <Button variant="outline" className="min-h-11 md:min-h-9" onClick={onCancel} disabled={busy}>
               Cancelar
             </Button>
           </div>
@@ -599,7 +599,7 @@ function SettingsPanel({
               ) : storage.status === "error" ? (
                 <div className="flex flex-col gap-3" role="alert">
                   <InlineFeedback tone="error">{readFailureText(storage.reason)}</InlineFeedback>
-                  <Button variant="outline" className="min-h-11 self-start" onClick={load}>
+                  <Button variant="outline" className="min-h-11 md:min-h-9 self-start" onClick={load}>
                     Tentar novamente
                   </Button>
                 </div>
@@ -637,7 +637,7 @@ function SettingsPanel({
                         </option>
                       ))}
                     </Select>
-                    <Button type="submit" className="min-h-11" disabled={!dirty || saving || organizeBusy}>
+                    <Button type="submit" className="min-h-11 md:min-h-9" disabled={!dirty || saving || organizeBusy}>
                       {saving ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden="true" /> : null}
                       {saving ? "Salvando…" : "Salvar"}
                     </Button>
@@ -679,7 +679,7 @@ function SettingsPanel({
                 ) : (
                   <Button
                     variant="outline"
-                    className="min-h-11 self-start"
+                    className="min-h-11 md:min-h-9 self-start"
                     onClick={() => {
                       setDestinationNotice(null);
                       setOrganize({ origin: "later", key: Date.now() });
@@ -730,7 +730,7 @@ function PanelHeader({ title, subtitle, disabled }: { title: string; subtitle: s
       </div>
       <DialogPrimitive.Close
         disabled={disabled}
-        className="flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
+        className="flex h-11 w-11 md:h-9 md:w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
         aria-label="Fechar"
       >
         <X className="h-4 w-4" aria-hidden="true" />

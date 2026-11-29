@@ -266,3 +266,12 @@
     flex: 1 1 100%;
   }
 }
+
+/* UX-08 — padrão de botões da Collection: 44 px no celular (toque), 36 px a partir de md
+   (mesma altura do Button padrão do Design System). */
+@media (min-width: 768px) {
+  .modeButton,
+  .selectAll {
+    min-height: 2.25rem;
+  }
+}

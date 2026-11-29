@@ -560,7 +560,7 @@ function Pagination({ state, pages }: { state: AcervoState; pages: number }) {
   return (
     <nav className={styles.pagination} aria-label="Páginas do acervo">
       {current > 1 ? (
-        <Button asChild variant="outline" className="h-11 min-w-11">
+        <Button asChild variant="outline" className="h-11 min-w-11 md:h-9 md:min-w-9">
           <Link href={acervoHref({ ...state, page: current - 1, detail: null })}>Anterior</Link>
         </Button>
       ) : null}
@@ -568,7 +568,7 @@ function Pagination({ state, pages }: { state: AcervoState; pages: number }) {
         Página {formatCount(current)} de {formatCount(pages)}
       </span>
       {current < pages ? (
-        <Button asChild variant="outline" className="h-11 min-w-11">
+        <Button asChild variant="outline" className="h-11 min-w-11 md:h-9 md:min-w-9">
           <Link href={acervoHref({ ...state, page: current + 1, detail: null })}>Próxima</Link>
         </Button>
       ) : null}

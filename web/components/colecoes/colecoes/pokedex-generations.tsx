@@ -198,7 +198,7 @@ export function PokedexGenerationsSection({
               ? pokedexFailureMessage(load.reason)
               : "Não conseguimos carregar as gerações agora. Nada foi alterado — tente novamente."}
           </InlineFeedback>
-          <Button variant="outline" className="min-h-11 self-start" onClick={reload}>
+          <Button variant="outline" className="min-h-11 md:min-h-9 self-start" onClick={reload}>
             Tentar novamente
           </Button>
         </div>
@@ -287,7 +287,7 @@ export function PokedexGenerationsSection({
       </div>
 
       {!editable ? null : !reviewing ? (
-        <Button className="min-h-11 self-start" disabled={plan.kind !== "change"} onClick={startReview}>
+        <Button className="min-h-11 md:min-h-9 self-start" disabled={plan.kind !== "change"} onClick={startReview}>
           Revisar mudança
           <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden="true" />
         </Button>
@@ -295,10 +295,10 @@ export function PokedexGenerationsSection({
         <section className={styles.review} role="alert">
           <InlineFeedback tone="error">{pokedexFailureMessage(review.reason)}</InlineFeedback>
           <div className={styles.reviewActions}>
-            <Button className="min-h-11" onClick={startReview} disabled={plan.kind !== "change"}>
+            <Button className="min-h-11 md:min-h-9" onClick={startReview} disabled={plan.kind !== "change"}>
               Revisar de novo
             </Button>
-            <Button variant="outline" className="min-h-11" onClick={() => setReview({ status: "idle" })}>
+            <Button variant="outline" className="min-h-11 md:min-h-9" onClick={() => setReview({ status: "idle" })}>
               Voltar
             </Button>
           </div>
@@ -340,11 +340,11 @@ export function PokedexGenerationsSection({
             <p className={styles.reassure}>Nenhuma carta sai da coleção, muda de lugar ou é apagada.</p>
           </div>
           <div className={styles.reviewActions}>
-            <Button className="min-h-11" onClick={() => void confirm()} disabled={saving} aria-busy={saving}>
+            <Button className="min-h-11 md:min-h-9" onClick={() => void confirm()} disabled={saving} aria-busy={saving}>
               {saving ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden="true" /> : null}
               {saving ? "Salvando…" : "Confirmar"}
             </Button>
-            <Button variant="outline" className="min-h-11" onClick={() => setReview({ status: "idle" })} disabled={saving}>
+            <Button variant="outline" className="min-h-11 md:min-h-9" onClick={() => setReview({ status: "idle" })} disabled={saving}>
               Voltar
             </Button>
           </div>

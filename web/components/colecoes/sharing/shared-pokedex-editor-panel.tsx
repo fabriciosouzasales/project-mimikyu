@@ -303,7 +303,7 @@ export function SharedPokedexEditorPanel({
             <span className={styles.panelEyebrow}>Organizar a Pokédex</span>
             <DialogPrimitive.Close
               disabled={writing}
-              className="flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
+              className="flex h-11 w-11 md:h-9 md:w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
               aria-label="Fechar"
             >
               <X className="h-4 w-4" aria-hidden="true" />
@@ -341,7 +341,7 @@ export function SharedPokedexEditorPanel({
               ) : null}
               {blocked && feedback?.text !== blocked ? <Notice title="Ação indisponível">{blocked} As ações desta posição ficam desligadas.</Notice> : null}
               {blockedSignIn ? (
-                <Button asChild variant="outline" size="sm" className="mt-2 min-h-11">
+                <Button asChild variant="outline" className="mt-2">
                   <Link href={SIGN_IN_PATH}>Entrar de novo</Link>
                 </Button>
               ) : null}
@@ -352,7 +352,7 @@ export function SharedPokedexEditorPanel({
                 <div>
                   <p className={addStyles.noticeTitle}>{sync === "confirmed_stale" ? "Alteração confirmada" : "Visualização desatualizada"}</p>
                   <div className={addStyles.noticeText}>{syncText}</div>
-                  <Button variant="outline" size="sm" className="mt-2 min-h-11" onClick={() => void resync()} disabled={isBusy(busy) || here.status === "loading"}>
+                  <Button variant="outline" className="mt-2" onClick={() => void resync()} disabled={isBusy(busy) || here.status === "loading"}>
                     <RefreshCw className="mr-1.5 h-4 w-4" aria-hidden="true" />
                     Atualizar
                   </Button>
@@ -432,7 +432,7 @@ export function SharedPokedexEditorPanel({
                 )}
               </ListBody>
               {restore ? (
-                <Button variant="outline" size="sm" className="mt-3 min-h-11" onClick={() => void run(restore)} disabled={actionsOff} aria-busy={busy.kind === "writing" && busy.intent === "restore"}>
+                <Button variant="outline" className="mt-3" onClick={() => void run(restore)} disabled={actionsOff} aria-busy={busy.kind === "writing" && busy.intent === "restore"}>
                   {busy.kind === "writing" && busy.intent === "restore" ? <Loader2 className={`mr-1.5 h-4 w-4 ${addStyles.spin}`} aria-hidden="true" /> : null}
                   Voltar à escolha automática
                 </Button>
@@ -518,7 +518,7 @@ export function SharedPokedexEditorPanel({
                         <span>
                           Mostrando {formatCount(items.length)} de {formatCount(assignPage.total)}
                         </span>
-                        <Button variant="outline" className="min-h-11" onClick={() => void loadMore()} disabled={(assignable.status === "ready" && assignable.loadingMore) || writing} aria-busy={assignable.status === "ready" && assignable.loadingMore}>
+                        <Button variant="outline" className="min-h-11 md:min-h-9" onClick={() => void loadMore()} disabled={(assignable.status === "ready" && assignable.loadingMore) || writing} aria-busy={assignable.status === "ready" && assignable.loadingMore}>
                           {assignable.status === "ready" && assignable.loadingMore ? "Carregando…" : "Mostrar mais cartas"}
                         </Button>
                       </div>
@@ -561,7 +561,7 @@ function ListBody({
       <Notice title="Não conseguimos ler as cartas agora">
         {list.message}
         {list.retry ? (
-          <Button variant="outline" size="sm" className="mt-2 min-h-11" onClick={onRetry} disabled={retryDisabled}>
+          <Button variant="outline" className="mt-2" onClick={onRetry} disabled={retryDisabled}>
             <RefreshCw className="mr-1.5 h-4 w-4" aria-hidden="true" />
             Tentar de novo
           </Button>

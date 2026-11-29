@@ -160,7 +160,7 @@ function RailButton({
           type="button"
           id={id}
           aria-controls={controls}
-          className={styles.button}
+          className={`${styles.button} touch-target`}
           onClick={disabled ? undefined : onClick}
           aria-label={label}
           aria-disabled={disabled || undefined}

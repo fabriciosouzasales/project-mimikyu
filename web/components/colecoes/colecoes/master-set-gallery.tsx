@@ -299,7 +299,7 @@ function Pager({ href, filter, page, pages }: { href: (filter: PositionFilter, p
   return (
     <nav className={acervoStyles.pagination} aria-label="Páginas do Master Set">
       {current > 1 ? (
-        <Button asChild variant="outline" className="h-11 min-w-11">
+        <Button asChild variant="outline" className="h-11 min-w-11 md:h-9 md:min-w-9">
           <Link href={href(filter, current - 1)} scroll={false}>
             Anterior
           </Link>
@@ -309,7 +309,7 @@ function Pager({ href, filter, page, pages }: { href: (filter: PositionFilter, p
         Página {formatCount(current)} de {formatCount(pages)}
       </span>
       {current < pages ? (
-        <Button asChild variant="outline" className="h-11 min-w-11">
+        <Button asChild variant="outline" className="h-11 min-w-11 md:h-9 md:min-w-9">
           <Link href={href(filter, current + 1)} scroll={false}>
             Próxima
           </Link>

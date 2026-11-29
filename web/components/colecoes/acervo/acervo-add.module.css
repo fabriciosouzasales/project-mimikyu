@@ -26,19 +26,17 @@
 .launchPrimary,
 .launchSecondary {
   min-height: 2.75rem;
-  padding-inline: 1.125rem;
+  /* UX-08: mesmo espaçamento do Button padrão. */
+  padding-inline: 1rem;
 }
 
-/* No cabeçalho, ao lado dos números, as ações são secundárias à galeria:
-   mesma altura dos controles da barra (36 px), texto menor. O estado vazio
-   mantém o tamanho cheio — lá a ação é o protagonista. */
+/* No cabeçalho, ao lado dos números: mesma altura dos controles da barra (36 px)
+   já no desktop; no celular, 44 px (bloco abaixo). */
 .launcherHero .launchPrimary,
 .launcherHero .launchSecondary {
+  /* UX-08: corpo, espaçamento e ícone do Button padrão (antes 13 px e respiros menores). */
   min-height: 2.25rem;
   height: 2.25rem;
-  padding-inline: 0.875rem;
-  font-size: 0.8125rem;
-  gap: 0.375rem;
 }
 
 /* ---- painel ---- */
@@ -626,8 +624,29 @@
     padding: 1rem;
   }
 
+  /* V1-UX-01: no celular a contagem vai para a linha de cima e as ações ficam lado a lado, na
+     largura toda — antes Cancelar e Revisar empilhavam e roubavam a área das cartas em 320–375 px. */
   .footer {
-    padding-inline: 1rem;
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+    padding: 0.625rem 1rem calc(0.625rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .footerLead {
+    flex: 1 1 100%;
+  }
+
+  .footerLead:empty {
+    display: none;
+  }
+
+  .footerActions {
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+  }
+
+  .footerActions > button {
+    flex: 1 1 0;
   }
 
   /* No celular as ações ocupam a linha inteira, abaixo dos números. */
@@ -822,4 +841,24 @@
 
 .followNote[data-tone="warning"] svg {
   color: hsl(var(--destructive));
+}
+
+/* UX-08 — padrão de botões da Collection: 44 px no celular (toque), 36 px a partir de md
+   (mesma altura do Button padrão do Design System). */
+@media (min-width: 768px) {
+  .launchPrimary,
+  .launchSecondary,
+  .footerActions > button {
+    min-height: 2.25rem;
+  }
+
+  .modeTab {
+    min-height: 2.25rem;
+  }
+
+  .iconButton {
+    width: 2.25rem;
+    height: 2.25rem;
+    margin: -0.25rem -0.25rem 0 0;
+  }
 }

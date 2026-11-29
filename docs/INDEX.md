@@ -4,7 +4,7 @@
 |--------|-------|
 | **Documento** | Índice |
 | **Arquivo** | `docs/INDEX.md` |
-| **Versão** | 3.66 |
+| **Versão** | 3.68 |
 | **Status** | Aprovado |
 | **Objetivo** | Catálogo único de tudo que existe na documentação do projeto — um resumo de uma linha por documento, para orientar uma sessão nova sem precisar ler cada arquivo. |
 | **Manutenção** | Atualizar sempre que um documento for criado, removido ou tiver título/resumo alterado de forma relevante (mesma disciplina de `adr/ADR-INDEX.md`/`standards/STD-INDEX.md`). |
@@ -147,6 +147,7 @@ Catálogo completo com status em [`standards/STD-INDEX.md`](standards/STD-INDEX.
 | [`operations/import-card-assets.md`](operations/import-card-assets.md) | Guia operacional passo a passo da importação manual de imagens de carta. |
 | [`operations/v1-13-e4-homologation.md`](operations/v1-13-e4-homologation.md) | Matriz da E4 da V1-13: titular, EDITOR e VIEWER, convites, fichário, Pokédex, tokens, privacidade, concorrência, histórico, mobile e regressões (obrigatório × não bloqueante). EXECUTADA — PASS (2026-11-27), com resultado por bloco e pendências. |
 | [`operations/v1-15-ns19-closeout.md`](operations/v1-15-ns19-closeout.md) | V1-15 — matriz B1–B8 na interpretação NS-19 (estado, ação, evidência), medições em produção e roteiro de homologação do proprietário para o encerramento da Collection V1.0. EM EXECUÇÃO. |
+| [`operations/v1-ux-01-audit.md`](operations/v1-ux-01-audit.md) | V1-UX-01 — auditoria prática de UX e responsividade da Collection: método, cobertura por viewport e tema, achados P1–P3 com correções e reteste no navegador; ajustes UX-01 a UX-09. Concluída e aprovada (2026-11-29); commit pendente. |
 | [`operations/master-set-homologation.md`](operations/master-set-homologation.md) | Roteiro de homologação do Master Set (ligar só na máquina local, coleção de homologação, H1–H14, foto antes/depois, restauração). |
 
 ## History
@@ -509,3 +510,5 @@ Catálogo completo com status em [`standards/STD-INDEX.md`](standards/STD-INDEX.
 | 3.64 | **Etapa 7 — publicada (2026-11-27).** Linha do pacote G5 atualizada (EXECUTADA, barreira OPEN). |
 | 3.65 | **V1-15 iniciada (2026-11-28).** Linha nova para `operations/v1-15-ns19-closeout.md`. |
 | 3.66 | **V1-15 concluída (2026-11-28).** Handoff vigente trocado para `HANDOFF-2026-11-28.md` (anterior movido para `history/`); linha da V1-15 atualizada. |
+| 3.67 | **V1-UX-01 iniciada (2026-11-28).** Linha nova para `operations/v1-ux-01-audit.md`. |
+| 3.68 | **V1-UX-01 concluída (2026-11-29).** Resumo de `operations/v1-ux-01-audit.md` atualizado. |

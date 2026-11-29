@@ -179,7 +179,7 @@ export function AcervoMovePanel({
             <DialogPrimitive.Close
               aria-disabled={busy || undefined}
               onClick={(event) => busy && event.preventDefault()}
-              className="aria-disabled:opacity-40 flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="aria-disabled:opacity-40 flex h-11 w-11 md:h-9 md:w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label="Fechar"
             >
               <X className="h-4 w-4" aria-hidden="true" />
@@ -237,7 +237,7 @@ export function AcervoMovePanel({
                   ) : null}
                   <div className={review.reviewActions}>
                     <Button
-                      className={`min-h-11 px-5 ${ARIA_DISABLED}`}
+                      className={`min-h-11 md:min-h-9 ${ARIA_DISABLED}`}
                       aria-disabled={target === undefined || busy || undefined}
                       onClick={() => void runPreview(selection.items.map((item) => item.key))}
                     >
@@ -269,7 +269,7 @@ export function AcervoMovePanel({
                 <div className={review.review}>
                   <InlineFeedback tone="warning">{moveFailureMessage("unknown")}</InlineFeedback>
                   <div className={review.reviewActions}>
-                    <Button className="min-h-11 px-5" onClick={() => void runPreview(selection.items.map((item) => item.key))}>
+                    <Button className="min-h-11 md:min-h-9" onClick={() => void runPreview(selection.items.map((item) => item.key))}>
                       <RotateCcw className="mr-1.5 h-4 w-4" aria-hidden="true" />
                       Refazer a prévia
                     </Button>
@@ -281,7 +281,7 @@ export function AcervoMovePanel({
                 <div className={review.review}>
                   <InlineFeedback tone="success">{phase.text}</InlineFeedback>
                   <div className={review.reviewActions}>
-                    <Button className="min-h-11 px-5" onClick={onClose}>
+                    <Button className="min-h-11 md:min-h-9" onClick={onClose}>
                       Fechar
                     </Button>
                   </div>
@@ -338,10 +338,10 @@ function PreviewBlock({
             : `Todos esses exemplares já estão em ${destination}. Nada a mover.`}
         </InlineFeedback>
         <div className={review.reviewActions}>
-          <Button className="min-h-11 px-5" onClick={onClose}>
+          <Button className="min-h-11 md:min-h-9" onClick={onClose}>
             Fechar
           </Button>
-          <Button variant="outline" className="min-h-11" onClick={onBack}>
+          <Button variant="outline" className="min-h-11 md:min-h-9" onClick={onBack}>
             Escolher outro destino
           </Button>
         </div>
@@ -418,7 +418,7 @@ function PreviewBlock({
             {unresolved.length > 20 ? <li>e mais {formatCount(unresolved.length - 20)}</li> : null}
           </ul>
           <div className={review.reviewActions}>
-            <Button className="min-h-11 px-5" onClick={onRemoveUnresolved}>
+            <Button className="min-h-11 md:min-h-9" onClick={onRemoveUnresolved}>
               Tirar da seleção e refazer a prévia
             </Button>
           </div>
@@ -442,7 +442,7 @@ function PreviewBlock({
       {!blocked ? (
         <div className={review.reviewActions}>
           <Button
-            className={`min-h-11 px-5 ${ARIA_DISABLED}`}
+            className={`min-h-11 md:min-h-9 ${ARIA_DISABLED}`}
             variant={preview.targetName === null ? "outline" : "default"}
             aria-disabled={saving || undefined}
             onClick={() => !saving && onConfirm()}
@@ -450,7 +450,7 @@ function PreviewBlock({
             {saving ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : null}
             {saving ? "Movendo…" : moveConfirmAction(preview.toMove, preview.targetName)}
           </Button>
-          <Button variant="outline" className={`min-h-11 ${ARIA_DISABLED}`} aria-disabled={saving || undefined} onClick={() => !saving && onBack()}>
+          <Button variant="outline" className={`min-h-11 md:min-h-9 ${ARIA_DISABLED}`} aria-disabled={saving || undefined} onClick={() => !saving && onBack()}>
             Voltar
           </Button>
         </div>

@@ -468,7 +468,7 @@ function Pagination({ collectionId, page, pages }: { collectionId: string; page:
   return (
     <nav className={freeStyles.pagination} aria-label="Páginas da coleção">
       {current > 1 ? (
-        <Button asChild variant="outline" className="h-11 min-w-11">
+        <Button asChild variant="outline" className="h-11 min-w-11 md:h-9 md:min-w-9">
           <Link href={freeCollectionHref(collectionId, { page: current - 1 })}>Anterior</Link>
         </Button>
       ) : null}
@@ -476,7 +476,7 @@ function Pagination({ collectionId, page, pages }: { collectionId: string; page:
         Página {formatCount(current)} de {formatCount(pages)}
       </span>
       {current < pages ? (
-        <Button asChild variant="outline" className="h-11 min-w-11">
+        <Button asChild variant="outline" className="h-11 min-w-11 md:h-9 md:min-w-9">
           <Link href={freeCollectionHref(collectionId, { page: current + 1 })}>Próxima</Link>
         </Button>
       ) : null}

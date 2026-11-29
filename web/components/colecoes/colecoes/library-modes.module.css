@@ -159,6 +159,15 @@
   margin-top: 0;
 }
 
+/* UX-01.1 (só no modo Carrossel): a fita começa logo abaixo do título — a luz dela já separa. */
+.panel[data-mode="carrossel"] {
+  padding-top: 0.5rem;
+}
+
+.region:has(> .panel[data-mode="carrossel"]) {
+  margin-top: 1.75rem;
+}
+
 /* ---- Barra de progresso (mesmo desenho do modo Cards) ---- */
 
 .track {

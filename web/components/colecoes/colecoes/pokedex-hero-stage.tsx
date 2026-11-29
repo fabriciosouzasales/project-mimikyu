@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { Pokeball } from "@/components/icons/pokeball-icon";
+import { ScribbleMark } from "@/components/reports/booklet-brand";
 import type { PokedexHeroPokemon } from "@/lib/colecoes/pokedex";
 import { speciesArtworkUrl } from "@/lib/pokedex/artwork";
 import heroStyles from "./collection-hero.module.css";
@@ -9,7 +9,8 @@ import styles from "./pokedex.module.css";
  * Palco do hero da Pokédex (UX-07): o Mimikyu — que dá nome ao MMKYU — ao
  * centro, para todos, e ao redor a equipe de 6: favoritos do colecionador
  * (sorteados a cada visita), completados pelos iniciais da geração em destaque.
- * Formação em arco sobre um disco de Pokébola; a arte do Mimikyu,
+ * Formação em arco sobre o rabisco dos "olhos" da marca MMKYU (UX-06; antes um disco
+ * de Pokébola); a arte do Mimikyu,
  * desfocada, tinge o palco. O palco celebra; a régua ao lado mede.
  *
  * Server Component, sem JS no cliente. Mesmas URLs WebP 320 da grade (cache).
@@ -34,7 +35,7 @@ export function PokedexHeroStage({ lineup, label }: { lineup: readonly PokedexHe
   return (
     <figure className={`${heroStyles.fan} ${styles.stage}`} aria-label={`${label}: ${names}`}>
       <div className={styles.stageFloor}>
-        <Pokeball className={styles.stageDisc} strokeWidth={0.5} aria-hidden="true" />
+        <ScribbleMark className={styles.stageDisc} />
         {lineup.map((pokemon, index) => {
           const src = speciesArtworkUrl(pokemon.artworkPath);
           if (!src) return null;

@@ -59,7 +59,7 @@ export function LinkCardsLauncher({
         disabled={empty}
         title={empty ? "Nenhuma carta deste Set no seu acervo está disponível para adicionar agora" : undefined}
         size={layout === "hero" ? "sm" : "default"}
-        className={layout === "empty" ? "mt-5 min-h-11" : layout === "hero" ? "h-8 gap-1.5 rounded-full px-3.5 text-[0.8125rem]" : "min-h-11"}
+        className={layout === "empty" ? "mt-5 min-h-11 md:min-h-9" : layout === "hero" ? "h-8 gap-1.5 rounded-full px-3.5 text-[0.8125rem]" : "min-h-11 md:min-h-9"}
         aria-label={
           empty
             ? "Adicionar cartas — nenhuma carta disponível no seu acervo agora"
@@ -153,7 +153,7 @@ function LinkPanel({ collectionId, setCode, onClose }: { collectionId: string; s
             <DialogPrimitive.Title className={addStyles.panelTitle}>Adicionar cartas</DialogPrimitive.Title>
             <DialogPrimitive.Close
               disabled={busy}
-              className="flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
+              className="flex h-11 w-11 md:h-9 md:w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
               aria-label="Fechar"
             >
               <X className="h-4 w-4" aria-hidden="true" />

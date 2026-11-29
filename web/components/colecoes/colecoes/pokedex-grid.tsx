@@ -282,7 +282,7 @@ export function PokedexGrid({
           {error ? (
             <InlineFeedback tone="error">Não conseguimos carregar mais Pokémon agora. Nada foi perdido — tente de novo.</InlineFeedback>
           ) : null}
-          <Button variant="outline" className="min-h-11" onClick={loadMore} disabled={pending || offset === null} aria-busy={pending}>
+          <Button variant="outline" className="min-h-11 md:min-h-9" onClick={loadMore} disabled={pending || offset === null} aria-busy={pending}>
             {pending ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden="true" /> : null}
             {pending ? "Carregando…" : error ? "Tentar novamente" : "Mostrar mais Pokémon"}
           </Button>
@@ -386,8 +386,8 @@ function PokedexTile({
           </Link>
         )}
         {shownPrice && representative ? (
-          // V1-09 Fase B: etiqueta no canto inferior esquerdo (padrão da Fase A); irmã do
-          // botão/zoom, nunca aninhada. O número nacional sobe um degrau (pokedex.module.css).
+          // V1-09 Fase B: etiqueta irmã do botão/zoom, nunca aninhada. UX-05: na Pokédex fica no
+          // canto inferior direito; o número nacional ocupa o rodapé à esquerda (pokedex.module.css).
           <VariantPriceSummary
             price={shownPrice.price}
             cardName={representative.cardName}
@@ -396,7 +396,7 @@ function PokedexTile({
             now={priceNow}
             interactive
             appearance="overlay"
-            className={`${acervoStyles.priceTag} ${freeStyles.priceTagButton}`}
+            className={`${acervoStyles.priceTag} ${freeStyles.priceTagButton} ${styles.priceTagRight}`}
             glyphClassName={acervoStyles.priceTagGlyph}
           />
         ) : null}

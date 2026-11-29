@@ -92,9 +92,9 @@ export function PokedexFirstRun({ collectionId }: { collectionId: string }) {
       </div>
       <div className={styles.firstRunActions}>
         {available !== null && available > 0 ? (
-          <PokedexBulkLauncher collectionId={collectionId} generation={null} label="Revisar e adicionar" className="min-h-11 gap-1.5" />
+          <PokedexBulkLauncher collectionId={collectionId} generation={null} label="Revisar e adicionar" className="min-h-11 md:min-h-9 gap-1.5" />
         ) : available === 0 ? (
-          <Button asChild variant="outline" className="min-h-11">
+          <Button asChild variant="outline" className="min-h-11 md:min-h-9">
             <Link href={ACERVO_PATH}>Ir para o Meu acervo</Link>
           </Button>
         ) : null}

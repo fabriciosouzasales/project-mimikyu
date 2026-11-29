@@ -31,7 +31,7 @@ export function MobileNav({ isAdmin }: { isAdmin: boolean }) {
   return (
     <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
       <DialogPrimitive.Trigger asChild>
-        <Button variant="ghost" size="icon" className="touch-target md:hidden" aria-label="Abrir menu">
+        <Button variant="ghost" size="icon" className="shrink-0 lg:hidden" aria-label="Abrir menu">
           <Menu className="h-5 w-5" />
         </Button>
       </DialogPrimitive.Trigger>

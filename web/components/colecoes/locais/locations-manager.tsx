@@ -16,7 +16,17 @@ import {
 } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, ChevronRight, ClipboardList, Loader2, Lock, MapPin, MoreHorizontal, Pencil, Plus, ScanSearch, Search, Star, Trash2, X } from "lucide-react";
 import Link from "next/link";
-import { createStorageLocation, deleteStorageLocation, readCardLocations, readCardSearch, readLocationContents, updateStorageLocation } from "@/app/colecoes/locais/actions";
+import {
+  type LocationBinder,
+  createStorageLocation,
+  deleteStorageLocation,
+  readCardLocations,
+  readCardSearch,
+  readLocationBinder,
+  readLocationContents,
+  updateStorageLocation,
+} from "@/app/colecoes/locais/actions";
+import { BinderOverlay } from "@/components/colecoes/fichario/binder-overlay";
 import { LocationInventoryOverlay } from "@/components/reports/location-inventory-overlay";
 import { useRestoreFocus } from "@/hooks/use-restore-focus";
 import { Button } from "@/components/ui/button";
@@ -460,7 +470,7 @@ export function LocationsExplorer({
             </p>
             <Button
               variant="outline"
-              className="mt-3 min-h-11"
+              className="mt-3 min-h-11 md:min-h-9"
               onClick={() => {
                 setQuery("");
                 setKind("all");
@@ -682,10 +692,34 @@ function LocationContentPanel({
   onReport: (location: StorageLocation) => void;
 }) {
   const restoreFocus = useRestoreFocus();
+  const router = useRouter();
   const [read, setRead] = useState<ContentRead>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const { code, title } = splitLocationCode(location.name);
+  // UX-09: fichário digital aberto SOBRE Meus locais. Enquanto ele está aberto, este painel
+  // sai de cena (o fichário cobre a tela e tem foco e Esc próprios) sem perder estado — a
+  // leitura, o filtro e a rolagem continuam aqui e voltam ao fechar o fichário.
+  const [binder, setBinder] = useState<LocationBinder | null>(null);
+  const [binderPending, setBinderPending] = useState<string | null>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const savedScroll = useRef(0);
+  const openBinder = async (event: React.MouseEvent<HTMLAnchorElement>, collectionId: string) => {
+    // Ctrl/⌘/Shift/botão do meio: o link continua levando à página do fichário (nova aba).
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (binderPending) return;
+    setBinderPending(collectionId);
+    const result = await readLocationBinder({ collectionId }).catch(() => ({ ok: false as const }));
+    setBinderPending(null);
+    // Sem fichário pronto ou leitura indisponível: a abertura tradicional, como antes.
+    if (!result.ok) {
+      router.push(binderHref(collectionId));
+      return;
+    }
+    savedScroll.current = bodyRef.current?.scrollTop ?? 0;
+    setBinder(result.binder);
+  };
 
   useEffect(() => {
     let alive = true;
@@ -717,7 +751,8 @@ function LocationContentPanel({
   const rarityOf = (item: AcervoItem) => previewRarityLabel(item.rarityCode, ready?.rarityNames ?? null);
 
   return (
-    <DialogPrimitive.Root open onOpenChange={(value) => !value && onClose()}>
+    <>
+    <DialogPrimitive.Root open={binder === null} onOpenChange={(value) => !value && onClose()}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className={acervoStyles.overlay} />
         <DialogPrimitive.Content
@@ -726,7 +761,10 @@ function LocationContentPanel({
           onCloseAutoFocus={restoreFocus}
           onOpenAutoFocus={(event) => {
             event.preventDefault();
-            titleRef.current?.focus();
+            titleRef.current?.focus({ preventScroll: true });
+            // UX-09: de volta do fichário, a rolagem do painel volta aonde estava.
+            const top = savedScroll.current;
+            if (top > 0) window.requestAnimationFrame(() => bodyRef.current?.scrollTo({ top }));
           }}
         >
           <div className={`${acervoStyles.drawerHeader} ${styles.viewHeader}`}>
@@ -743,14 +781,14 @@ function LocationContentPanel({
               </div>
             </div>
             <DialogPrimitive.Close
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex h-11 w-11 md:h-9 md:w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label="Fechar e voltar aos locais"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </DialogPrimitive.Close>
           </div>
 
-          <div className={styles.viewBody}>
+          <div ref={bodyRef} className={styles.viewBody}>
             {filter ? <p className={styles.factsCaption}>Totais do local inteiro</p> : null}
             <dl className={styles.facts}>
               <div className={styles.fact}>
@@ -766,13 +804,24 @@ function LocationContentPanel({
             {ready && (ready.binders.length > 0 || ready.defaultCollections.length > 0) ? (
               <div className={styles.links}>
                 {ready.binders.map((b) => (
-                  <Link key={`b-${b.id}`} href={binderHref(b.id)} className={styles.linkRow}>
+                  <Link
+                    key={`b-${b.id}`}
+                    href={binderHref(b.id)}
+                    className={styles.linkRow}
+                    onClick={(event) => void openBinder(event, b.id)}
+                    aria-haspopup="dialog"
+                    aria-busy={binderPending === b.id || undefined}
+                  >
                     <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span className="min-w-0">
                       <span className={styles.linkTitle}>Fichário digital</span>
                       <span className={styles.linkName}>{b.name}</span>
                     </span>
-                    <ArrowRight className="ml-auto h-4 w-4 shrink-0" aria-hidden="true" />
+                    {binderPending === b.id ? (
+                      <Loader2 className="ml-auto h-4 w-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                    ) : (
+                      <ArrowRight className="ml-auto h-4 w-4 shrink-0" aria-hidden="true" />
+                    )}
                   </Link>
                 ))}
                 {ready.defaultCollections.map((c) => (
@@ -801,7 +850,7 @@ function LocationContentPanel({
               ) : read.status === "error" ? (
                 <div className={styles.contentState} role="alert">
                   <InlineFeedback tone="error">Não conseguimos ler o conteúdo deste local agora. Nada foi alterado.</InlineFeedback>
-                  <Button variant="outline" className="mt-3 min-h-11" onClick={() => setAttempt((n) => n + 1)}>
+                  <Button variant="outline" className="mt-3 min-h-11 md:min-h-9" onClick={() => setAttempt((n) => n + 1)}>
                     Tentar novamente
                   </Button>
                 </div>
@@ -835,7 +884,7 @@ function LocationContentPanel({
                         <p>
                           Mostrando {formatCount(visible)} de {formatCount(read.contents.items.length)} cartas diferentes, em ordem de Set.
                         </p>
-                        <Button variant="outline" className="mt-2 min-h-11" onClick={() => setVisible((n) => n + PANEL_PAGE)}>
+                        <Button variant="outline" className="mt-2 min-h-11 md:min-h-9" onClick={() => setVisible((n) => n + PANEL_PAGE)}>
                           Mostrar mais {formatCount(Math.min(PANEL_PAGE, read.contents.items.length - visible))}
                         </Button>
                       </>
@@ -852,7 +901,7 @@ function LocationContentPanel({
           </div>
 
           <div className={styles.viewFoot}>
-            <Button className="min-h-11 gap-1.5" onClick={() => onReport(location)} aria-haspopup="dialog">
+            <Button className="min-h-11 md:min-h-9 gap-1.5" onClick={() => onReport(location)} aria-haspopup="dialog">
               <ClipboardList className="h-4 w-4" aria-hidden="true" />
               Gerar inventário deste local
             </Button>
@@ -861,6 +910,17 @@ function LocationContentPanel({
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
+    {binder ? (
+      <BinderOverlay
+        collectionId={binder.collectionId}
+        collectionName={binder.collectionName}
+        header={binder.header}
+        finish={binder.finish}
+        cardSet={binder.cardSet}
+        onClose={() => setBinder(null)}
+      />
+    ) : null}
+    </>
   );
 }
 
@@ -943,7 +1003,7 @@ function LocatedCard({
         </div>
       )}
       <p className={styles.locatedNote}>Mostrando só a carta pesquisada.</p>
-      <Button variant="outline" className="min-h-11 w-full gap-1.5 sm:w-auto" onClick={onShowAll}>
+      <Button variant="outline" className="min-h-11 md:min-h-9 w-full gap-1.5 sm:w-auto" onClick={onShowAll}>
         Ver todas as cartas deste local
         <ArrowRight className="h-4 w-4" aria-hidden="true" />
       </Button>
@@ -1031,7 +1091,7 @@ function CardPreview({
               </dl>
             </div>
             <DialogPrimitive.Close asChild>
-              <Button variant="outline" className={`${styles.previewBack} min-h-11 w-full gap-1.5`}>
+              <Button variant="outline" className={`${styles.previewBack} min-h-11 md:min-h-9 w-full gap-1.5`}>
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 Voltar às cartas
               </Button>
@@ -1147,7 +1207,7 @@ function CardFinder({ locations, totalCards }: { locations: StorageLocation[]; t
               </p>
               {located?.status === "ready" ? <ConditionMix tally={located.result.conditions} /> : null}
             </div>
-            <Button variant="ghost" className="min-h-11 shrink-0" onClick={() => { setSelected(null); setLocated(null); }}>
+            <Button variant="ghost" className="min-h-11 md:min-h-9 shrink-0" onClick={() => { setSelected(null); setLocated(null); }}>
               Trocar carta
             </Button>
           </div>
@@ -1161,7 +1221,7 @@ function CardFinder({ locations, totalCards }: { locations: StorageLocation[]; t
           ) : located?.status === "error" ? (
             <div className={styles.contentState} role="alert">
               <InlineFeedback tone="error">Não conseguimos localizar os exemplares agora. Nada foi alterado.</InlineFeedback>
-              <Button variant="outline" className="mt-3 min-h-11" onClick={() => choose(selected)}>
+              <Button variant="outline" className="mt-3 min-h-11 md:min-h-9" onClick={() => choose(selected)}>
                 Tentar novamente
               </Button>
             </div>
@@ -1461,7 +1521,7 @@ function LocationFormPanel({
             <DialogPrimitive.Close
               aria-disabled={pending || undefined}
               onClick={(event) => pending && event.preventDefault()}
-              className="flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-disabled:opacity-40"
+              className="flex h-11 w-11 md:h-9 md:w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-disabled:opacity-40"
               aria-label="Fechar"
             >
               <X className="h-4 w-4" aria-hidden="true" />
@@ -1569,14 +1629,14 @@ function LocationFormPanel({
 
               <div className={styles.formActions}>
                 {gone ? (
-                  <Button type="button" className="min-h-11" onClick={onClose}>
+                  <Button type="button" className="min-h-11 md:min-h-9" onClick={onClose}>
                     Fechar
                   </Button>
                 ) : (
                   <>
                     <Button
                       type="submit"
-                      className={`min-h-11 px-5 ${ARIA_DISABLED_BUTTON}`}
+                      className={`min-h-11 md:min-h-9 ${ARIA_DISABLED_BUTTON}`}
                       aria-disabled={pending || (mode === "edit" && !changed) || undefined}
                     >
                       {pending ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden="true" /> : null}
@@ -1585,7 +1645,7 @@ function LocationFormPanel({
                     <Button
                       type="button"
                       variant="outline"
-                      className={`min-h-11 ${ARIA_DISABLED_BUTTON}`}
+                      className={`min-h-11 md:min-h-9 ${ARIA_DISABLED_BUTTON}`}
                       aria-disabled={pending || undefined}
                       onClick={() => !pending && onClose()}
                     >
@@ -1693,14 +1753,14 @@ function DeleteDialog({
         </DialogBody>
         <DialogFooter>
           {blocked ? (
-            <Button className="min-h-11 px-5" onClick={onClose}>
+            <Button className="min-h-11 md:min-h-9" onClick={onClose}>
               Entendi
             </Button>
           ) : (
             <>
               <Button
                 variant="outline"
-                className={`min-h-11 ${ARIA_DISABLED_BUTTON}`}
+                className={`min-h-11 md:min-h-9 ${ARIA_DISABLED_BUTTON}`}
                 aria-disabled={pending || undefined}
                 onClick={() => !pending && onClose()}
               >
@@ -1708,7 +1768,7 @@ function DeleteDialog({
               </Button>
               <Button
                 variant="destructive"
-                className={`min-h-11 gap-1.5 px-5 ${ARIA_DISABLED_BUTTON}`}
+                className={`min-h-11 md:min-h-9 gap-1.5 ${ARIA_DISABLED_BUTTON}`}
                 aria-disabled={pending || undefined}
                 onClick={confirm}
               >

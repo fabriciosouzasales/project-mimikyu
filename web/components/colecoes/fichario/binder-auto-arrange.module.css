@@ -348,6 +348,12 @@
 
 .action {
   border: 1px solid hsl(0 0% 100% / 0.16);
+  /* UX-08: secundário com a forma do Button outline (raio, corpo, espaçamento). */
+  gap: 0.5rem;
+  padding: 0 1rem;
+  border-radius: calc(var(--radius) - 2px);
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 
 .linkButton {
@@ -408,14 +414,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.375rem;
+  /* UX-08: forma do Button primário (raio, corpo, espaçamento); cor do fichário mantida. */
+  gap: 0.5rem;
   min-height: 2.75rem;
-  padding: 0 1.125rem;
-  border-radius: 999px;
+  padding: 0 1rem;
+  border-radius: calc(var(--radius) - 2px);
   background: hsl(40 70% 62%);
   color: hsl(30 30% 10%);
-  font-size: 0.8125rem;
-  font-weight: 700;
+  font-size: 0.875rem;
+  font-weight: 500;
   transition:
     background-color 140ms ease,
     transform 110ms ease;
@@ -537,5 +544,29 @@
 
   .primary:active {
     transform: none;
+  }
+}
+
+/* UX-08 — padrão de botões da Collection: 44 px no celular (toque), 36 px a partir de md
+   (mesma altura do Button padrão do Design System). */
+@media (min-width: 768px) {
+  .primary {
+    min-height: 2.25rem;
+  }
+
+  .close {
+    width: 2.25rem;
+    height: 2.25rem;
+    margin: -0.125rem 0 0;
+  }
+
+  .action,
+  .linkButton,
+  .page {
+    min-height: 2.25rem;
+  }
+
+  .page {
+    min-width: 2.25rem;
   }
 }

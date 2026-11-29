@@ -190,12 +190,12 @@ test("abertura: capa + orientações antes das folhas; Nacional = 116 páginas; 
   assert.match(sheetHeaderText(kit.sheets[0]!, kit.sheets.length), /^Folha 1 de 114 · /);
 });
 
-test("endereço público provisório aprovado: QR e texto com exatamente https://mmkyu.vercel.app/", () => {
-  assert.equal(MMKYU_PUBLIC_URL, "https://mmkyu.vercel.app/");
-  assert.equal(displayUrl(MMKYU_PUBLIC_URL!), "mmkyu.vercel.app");
+test("endereço público oficial (UX-04): QR com exatamente https://www.mmkyu.com.br/ e texto www.mmkyu.com.br", () => {
+  assert.equal(MMKYU_PUBLIC_URL, "https://www.mmkyu.com.br/");
+  assert.equal(displayUrl(MMKYU_PUBLIC_URL!), "www.mmkyu.com.br");
   const qr = encodeQr(MMKYU_PUBLIC_URL!)!;
   assert.ok(qr.version <= 3, "QR pequeno: módulos grandes a 30 mm");
-  assert.equal(displayUrl("https://www.mmkyu.app/colecoes/"), "mmkyu.app/colecoes");
+  assert.equal(displayUrl("https://www.mmkyu.app/colecoes/"), "www.mmkyu.app/colecoes");
   const sheet = code(read("components/reports/pokedex-placeholders.tsx"));
   assert.ok(sheet.includes("publicUrl = MMKYU_PUBLIC_URL"));
   assert.ok(sheet.includes("{publicUrl && qr ? ("), "QR só com endereço oficial");

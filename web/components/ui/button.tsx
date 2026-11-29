@@ -46,7 +46,8 @@ const buttonVariants = cva(
         link: "text-primary-ink underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-9 px-4 py-2",
+        // V1-UX-01: 44 px de altura no celular (toque); 36 px a partir de md.
+        default: "h-11 px-4 py-2 md:h-9",
         // Dimensões e fonte medidas via DevTools num botão "tiny" de
         // referência do Supabase (2026-07-26, ex.: "Gerenciar membros"):
         // caixa externa 135.1×26px, padding 4px 10px (medição direta do
@@ -57,13 +58,14 @@ const buttonVariants = cva(
         // por coincidência, igual ao `text-xs` que já existia antes desta
         // rodada de ajustes. Cor mantida — só dimensão e borda mudaram de
         // fato, pedido explícito de Fabrício.
-        sm: "h-[26px] rounded-md px-2.5 py-1 text-xs",
-        lg: "h-10 rounded-md px-6",
-        icon: "h-9 w-9",
+        // V1-UX-01: desenho de 26 px mantido; no celular a área de toque cresce para 44 px (`touch-target`).
+        sm: "touch-target h-[26px] rounded-md px-2.5 py-1 text-xs",
+        lg: "h-11 rounded-md px-6 md:h-10",
+        icon: "touch-target h-9 w-9",
         // Ícone isolado (ex.: editar/excluir numa linha de tabela), mesma
         // altura de `sm` — evita um botão-ícone visualmente maior que os
         // botões de texto ao lado dele na mesma linha.
-        "icon-sm": "h-[26px] w-[26px] rounded-md p-0",
+        "icon-sm": "touch-target h-[26px] w-[26px] rounded-md p-0",
       },
     },
     defaultVariants: {

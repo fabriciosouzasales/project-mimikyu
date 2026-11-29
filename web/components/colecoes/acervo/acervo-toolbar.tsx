@@ -135,7 +135,7 @@ export function AcervoToolbar({
               const value = event.target.value;
               timer.current = setTimeout(() => submitQuery(value), DEBOUNCE_MS);
             }}
-            className="h-9 pl-9 pr-9 [&::-webkit-search-cancel-button]:hidden"
+            className="h-11 pl-9 pr-9 md:h-9 [&::-webkit-search-cancel-button]:hidden"
           />
           <div className="absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center">
             {isPending ? (
@@ -161,7 +161,7 @@ export function AcervoToolbar({
           <Button
             type="button"
             variant="outline"
-            className={cn("h-9", styles.filtersButton)}
+            className={cn("h-11 md:h-9", styles.filtersButton)}
             aria-expanded={filtersOpen}
             aria-controls="acervo-filtros"
             onClick={() => setFiltersOpen((open) => !open)}
@@ -243,7 +243,7 @@ export function AcervoToolbar({
               </Select>
             </div>
             <noscript>
-              <Button type="submit" variant="outline" className="h-9">
+              <Button type="submit" variant="outline" className="h-11 md:h-9">
                 Aplicar
               </Button>
             </noscript>

@@ -66,7 +66,7 @@ function NavButton({ label, onClick, disabled, children }: { label: string; onCl
       aria-label={label}
       title={label}
       className={cn(
-        "rounded-full border border-black/20 bg-black/[0.06] p-1.5 text-black/70 transition-colors hover:bg-black/[0.12] hover:text-black/95 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-black/[0.06] disabled:hover:text-black/70 sm:p-2",
+        "touch-target rounded-full border border-black/20 bg-black/[0.06] p-1.5 text-black/70 transition-colors hover:bg-black/[0.12] hover:text-black/95 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-black/[0.06] disabled:hover:text-black/70 sm:p-2",
         "dark:border-white/15 dark:bg-white/5 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white dark:disabled:opacity-30 dark:disabled:hover:bg-white/5 dark:disabled:hover:text-white/70",
         FOCUS_RING,
       )}

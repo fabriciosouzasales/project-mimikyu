@@ -16,7 +16,14 @@
 .carousel {
   /* Container de referência: o fichário acompanha a área útil. */
   container-type: inline-size;
-  --lib-card-w: clamp(9.5rem, 18cqw, 13.5rem);
+  /* UX-01.1: a largura também respeita a altura da janela — capa, navegação, nome, progresso e
+     "Abrir coleção" cabem juntos na tela sempre que houver espaço. */
+  --lib-card-w: clamp(10rem, min(19cqw, calc(30svh - 2rem)), 14rem);
+}
+
+/* Área da fita: posiciona a luz atrás da frente sem recortá-la (a fita tem overflow hidden). */
+.stageArea {
+  position: relative;
 }
 
 /* ---- Fita ---- */
@@ -26,7 +33,9 @@
   /* Fichário da frente (26:33 ≈ 1,27 × largura) já ampliado pela perspectiva.
    * Folga mínima acima/abaixo (a linha da estante, a 0,74 × largura do centro,
    * continua dentro): a Biblioteca em carrossel cabe na tela sem rolagem. */
-  height: calc(var(--lib-card-w) * 1.46 + 0.5rem);
+  /* UX-01.2: a frente (≈ 1,27 × largura, mais o leve deslocamento vertical da pose) cabe INTEIRA,
+     com folga para a sombra de contato — nada de base cortada pela borda da fita. */
+  height: calc(var(--lib-card-w) * 1.5);
   perspective: 1450px;
   overflow: hidden;
   touch-action: pan-y;
@@ -34,8 +43,8 @@
   user-select: none;
   -webkit-user-select: none;
   /* Os vizinhos mais distantes se dissolvem nas bordas: a estante continua. */
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 10%, #000 90%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0, #000 10%, #000 90%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
 }
 
 .stage:active {
@@ -44,29 +53,37 @@
 
 .stageGlow {
   position: absolute;
+  z-index: -1;
   left: 50%;
-  top: 48%;
-  width: calc(var(--lib-card-w) * 2.6);
+  top: 50%;
+  width: calc(var(--lib-card-w) * 3.2);
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
-  background: radial-gradient(closest-side, hsl(var(--primary) / 0.14), transparent);
+  /* Elipse que se dissolve por inteiro antes da borda da própria caixa (sem linhas retas). */
+  background: radial-gradient(closest-side, hsl(var(--primary) / 0.13), hsl(var(--primary) / 0.05) 45%, transparent 100%);
   pointer-events: none;
 }
 
 :global(.dark) .stageGlow {
-  background: radial-gradient(closest-side, hsl(var(--primary) / 0.1), transparent);
+  /* Mais forte no escuro: destaca o fichário escolhido sem virar um bloco. */
+  background: radial-gradient(closest-side, hsl(var(--primary) / 0.17), hsl(var(--primary) / 0.06) 45%, transparent 100%);
 }
 
-/* Linha da estante, logo abaixo da base do fichário da frente. */
+/* UX-01.2: sombra de contato suave sob a frente (antes uma linha de 1 px que coincidia com a base
+   e parecia um corte). Elipse que se dissolve — sem arestas. */
 .stageFloor {
   position: absolute;
   left: 50%;
-  top: calc(50% + var(--lib-card-w) * 0.74);
-  width: min(86%, calc(var(--lib-card-w) * 5.5));
-  height: 1px;
-  transform: translateX(-50%);
-  background: linear-gradient(90deg, transparent, hsl(var(--foreground) / 0.16), transparent);
+  top: calc(50% + var(--lib-card-w) * 0.66);
+  width: calc(var(--lib-card-w) * 1.9);
+  height: calc(var(--lib-card-w) * 0.16);
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, hsl(30 30% 8% / 0.22), transparent);
   pointer-events: none;
+}
+
+:global(.dark) .stageFloor {
+  background: radial-gradient(closest-side, hsl(0 0% 0% / 0.55), transparent);
 }
 
 .deck {
@@ -100,52 +117,76 @@
   outline-offset: 0.5rem;
 }
 
+/* UX-01: vizinhos convidam ao toque (trazem para a frente); a frente abre a coleção. */
+.slide:not([data-active]) .slideLink {
+  cursor: pointer;
+}
+
+/* Contorno de luz nos vizinhos do escuro: fichário ônix sobre fundo escuro não vira sombra. */
+:global(.dark) .slide:not([data-active]) .slideLink {
+  border-radius: 0.875rem;
+  box-shadow: 0 0 0 1px hsl(0 0% 100% / 0.09);
+}
+
 /* ---- Informações da coleção em foco (entre as setas) ---- */
 
-/* Abaixo da fita, só nome e tipo da coleção da frente (sem barra de rolagem). */
+/* UX-01: painel único logo abaixo do fichário da frente — navegação com a posição, nome,
+   tipo e expansão, progresso e a ação de abrir. Nada de setas soltas nas bordas da fita. */
 .focusPanel {
   display: flex;
-  justify-content: center;
-  margin: 0.25rem auto 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.875rem;
+  margin: 0.75rem auto 0;
   max-width: 26rem;
 }
 
-/* Setas nas laterais da fita, centradas na altura dos fichários. */
-.stageWrap {
-  position: relative;
+/* UX-01.2: ‹ posição › — três elementos juntos, abaixo dos fichários, sem tocar nas capas. */
+.navRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
 }
 
 .stepButton {
-  position: absolute;
-  z-index: 2;
-  top: 50%;
   width: 2.75rem;
   height: 2.75rem;
   padding: 0;
   border-radius: 999px;
-  background: hsl(var(--background) / 0.72);
-  backdrop-filter: blur(6px);
-  transform: translateY(-50%);
 }
 
-.stepPrev {
-  left: clamp(0.25rem, 3cqw, 2rem);
+.position {
+  min-width: 8.5rem;
+  margin: 0;
+  text-align: center;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--muted-foreground));
 }
 
-.stepNext {
-  right: clamp(0.25rem, 3cqw, 2rem);
-}
-
-.stepButton[data-hidden] {
-  visibility: hidden;
+.position strong {
+  font-weight: 700;
+  color: hsl(var(--foreground));
 }
 
 .focusInfo {
   display: flex;
   flex-direction: column;
   align-items: center;
+  width: 100%;
   min-width: 0;
   text-align: center;
+}
+
+/* Fita: nome, tipo e expansão, progresso e "Abrir coleção", empilhados com o mesmo respiro. */
+.focusPanel .focusProgress,
+.focusPanel .focusCopies {
+  margin-top: 0.75rem;
+}
+
+.focusPanel .focusActions {
+  margin-top: 0.875rem;
 }
 
 .focusName {
@@ -292,6 +333,10 @@
 @media (max-width: 639px) {
   .carousel {
     --lib-card-w: clamp(8.25rem, 40cqw, 10.5rem);
+  }
+
+  .focusPanel .focusProgress[data-compact] {
+    width: min(100%, 18rem);
   }
 
   .stage {

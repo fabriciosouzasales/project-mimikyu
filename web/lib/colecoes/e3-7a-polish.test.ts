@@ -68,10 +68,10 @@ test("toque: painel do titular com 44 px nas ações por exemplar, confirmaçõe
   assert.match(css, /\.confirmActions > button \{\s*min-height: 2\.75rem;/);
   const owner = read("components/colecoes/colecoes/pokedex-position-panel.tsx");
   assert.doesNotMatch(owner, /className="h-9 gap-1\.5"/);
-  assert.match(owner, /className="h-11 gap-1\.5"/, "Adicionar / Usar nesta posição");
-  assert.match(owner, /variant="ghost" size="sm" className="min-h-11" onClick=\{onLoadMore\}/);
-  assert.match(owner, /variant="outline" className="min-h-11" onClick=\{onClose\}/);
-  assert.match(owner, /inline-flex min-h-11 items-center/, "link da Pokédex");
+  assert.match(owner, /variant=\{candidate\.speciesMatch \? "default" : "outline"\}\s*className="gap-1\.5"/, "Adicionar / Usar nesta posição: Button padrão (44 px no celular, 36 no desktop — UX-08)");
+  assert.match(owner, /<Button variant="ghost" onClick=\{onLoadMore\}/, "Button padrão (UX-08)");
+  assert.match(owner, /variant="outline" className="min-h-11 md:min-h-9" onClick=\{onClose\}/);
+  assert.match(owner, /inline-flex min-h-11 md:min-h-9 items-center/, "link da Pokédex");
   // As classes alteradas só existem nos dois painéis de posição.
   for (const f of readdirSync(join(WEB, "components/colecoes/colecoes")).filter((n) => n.endsWith(".tsx"))) {
     const src = read(`components/colecoes/colecoes/${f}`);

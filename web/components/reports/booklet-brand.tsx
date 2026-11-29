@@ -153,6 +153,19 @@ export function HatchMark({ className }: { className?: string }) {
   );
 }
 
+/**
+ * O rabisco circular (os "olhos" do Mimikyu) isolado — o mesmo traço oficial (`SCRIBBLE_A`) das
+ * capas e páginas, como marca-d'água fora dos relatórios (UX-06: palco do hero da Pokédex). Cor por
+ * `currentColor`; quadro com folga para o traço não encostar na borda.
+ */
+export function ScribbleMark({ className, width = 0.02 }: { className?: string; width?: number }) {
+  return (
+    <svg className={className} viewBox="-1.15 -1.15 2.3 2.3" aria-hidden="true" focusable="false">
+      <Scribble x={0} y={0} size={1} width={width} />
+    </svg>
+  );
+}
+
 /** Fio em zigue-zague (divisor editorial). */
 export function ZigzagRule({ className }: { className?: string }) {
   return (

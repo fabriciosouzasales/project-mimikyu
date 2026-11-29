@@ -111,7 +111,7 @@ export function WishlistToolbar({ filters, options }: { filters: WishlistFilters
               const value = event.target.value;
               timer.current = setTimeout(() => submitQuery(value), DEBOUNCE_MS);
             }}
-            className="h-9 pl-9 pr-9 [&::-webkit-search-cancel-button]:hidden"
+            className="h-11 pl-9 pr-9 md:h-9 [&::-webkit-search-cancel-button]:hidden"
           />
           <div className="absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center">
             {isPending ? (
@@ -136,7 +136,7 @@ export function WishlistToolbar({ filters, options }: { filters: WishlistFilters
         <Button
           type="button"
           variant="outline"
-          className={cn("h-9", acervoStyles.filtersButton)}
+          className={cn("h-11 md:h-9", acervoStyles.filtersButton)}
           aria-expanded={filtersOpen}
           aria-controls="desejos-filtros"
           onClick={() => setFiltersOpen((open) => !open)}
@@ -183,7 +183,7 @@ export function WishlistToolbar({ filters, options }: { filters: WishlistFilters
             onChange={(value) => go({ ownership: (value === "tenho" ? "OWNED" : value === "falta" ? "NOT_OWNED" : null) as WishlistOwnershipFilter | null })}
           />
           <noscript>
-            <Button type="submit" variant="outline" className="h-9">
+            <Button type="submit" variant="outline" className="h-11 md:h-9">
               Aplicar
             </Button>
           </noscript>

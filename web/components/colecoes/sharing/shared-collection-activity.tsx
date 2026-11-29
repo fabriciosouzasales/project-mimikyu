@@ -113,7 +113,7 @@ export function SharedCollectionActivityButton({
                   <p className="truncate text-xs text-muted-foreground">{collectionName}</p>
                 </div>
                 <DialogPrimitive.Close
-                  className="flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex h-11 w-11 md:h-9 md:w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   aria-label="Fechar"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
