@@ -1,0 +1,4 @@
+# Pokédex P8-B / 5399+5400 — manifesto do executor por arquivo (STD-005 §3, v1.4). passo|arquivo|sha256|modo
+1|database\proposals\2026-11-29-p8-b-missing-by-situation\P8B_PRE_readonly.sql|1f708ed32b8f1b7ecec05aa7e5fa166fecfdfd5db95779204789a1ba61112f81|gate
+2|database\proposals\2026-11-29-p8-b-missing-by-situation\5399_5400_create_pokedex_missing_by_situation_reads.sql|58130af53eef8c3c66850cfd3fe38e0076a2428c2bad9f3263fe264ab2ae0621|write
+3|database\proposals\2026-11-29-p8-b-missing-by-situation\P8B_POST_readonly.sql|6bf29ed6f9f9c0eefbe8f87bf7f3caf73a431f5b4361528955852e137cee3f51|gate

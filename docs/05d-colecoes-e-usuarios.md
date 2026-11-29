@@ -4,7 +4,7 @@
 |--------|-------|
 | **Documento** | Modelo de Dados — Coleções e Usuários |
 | **Arquivo** | `docs/05d-colecoes-e-usuarios.md` |
-| **Versão** | 3.78 | **Pokédex P8-A aprovada visualmente, com a P8-UX-01 (2026-11-29).** Anterior (3.77): P8-A implementada. |
+| **Versão** | 3.81 | **Pokédex P8-B: etapa de banco concluída (5399/5400 no LIVE, 5898 v1.3 PASS) (2026-11-29).** Anterior (3.80): D5/D6 aprovadas. |
 | 3.50 | **V1-13 — E3-5, revisão final (2026-11-25, `E3-5 — SHARED ACTIVITY HISTORY | FINAL REVIEW & LOCAL CLOSEOUT-01`).** V1: "Por: Você" removido do histórico do titular (autor não comprovado pela 5269). V2: mensagens de indisponível e de acesso não confirmado sem causa afirmada. Versionada; homologação pendente. |
 | 3.51 | **V1-13 — E3-6, Master Set e Pokédex do participante (2026-11-25, `E3-6 — SHARED MASTER SET & POKÉDEX | LOCAL IMPLEMENTATION-01`).** Seção "E2–E4" registra os contratos conferidos da 5323/5324/5380, as grades do titular reutilizadas para EDITOR e VIEWER (só leitura, sem quantidades), a regra de zero linhas e o impedimento contratual da edição da Pokédex pelo EDITOR (sem id de exemplar nas leituras autorizadas), sem SQL, não homologado. |
 | 3.52 | **V1-13 — E3-6, avaliação contratual (2026-11-25, `E3-6 — FULL COLLABORATIVE EDITING | CONTRACT EVOLUTION ASSESSMENT-01`).** Registra a decisão de edição colaborativa completa, as lacunas L1–L6 e a proposta 5390–5392 (PROPOSTO, sem SQL). |
@@ -1300,6 +1300,18 @@ Sempre visível, inclusive sem a flag (só leitura):
 - **Cabeçalho (P8-UX-01, aprovado):** mesmo padrão da Collection (palco do acervo: luz, numeral de contorno com o percentual conquistado, barra do topo, título e lede), o mesmo da escolha de coleções da P7, com a lente da Pokédex. A volta à coleção mostra o nome dela (única menção); o lede só explica a página.
 
 **Validação local (2026-11-29, conta do titular):** números da página idênticos às prévias do lote (escopo inteiro e por geração conferidos no diálogo); 1366/768/375, claro e escuro, sem rolagem horizontal, alvos ≥ 44 px no celular, foco visível; 404 para id que não é do titular. Nenhuma conquista confirmada (sem escrita no LIVE). Não exercitados com dados reais: escolha entre várias coleções, estado vazio, coleção arquivada (há uma só coleção Pokédex no LIVE).
+
+**P8-B — decisões aprovadas (2026-11-29) e contrato de leitura em rodada A:**
+
+- **D1:** alternativa B — resumo das pendências na P8-A e página complementar de detalhamento, com situação e geração no endereço. A P8-A não vira uma segunda grade.
+- **D2:** três situações — "Pronto no acervo", "Em outra coleção", "Sem carta reconhecida no acervo". A pendência é a espécie do escopo sem posição conquistada, sem variantes, acabamentos ou idiomas. A soma das situações é igual aos faltantes, no escopo e por geração.
+- **D3:** nomes das outras coleções do titular em "Em outra coleção", sem movimentação.
+- **D4:** aviso de cartas Pokémon sem espécie identificada, sem inferência.
+- **D5 (aprovada):** aviso contextual para carta na coleção sem vínculo, sem quarta situação; contagem fora da soma.
+- **D6 (aprovada):** coleções arquivadas identificadas discretamente entre os nomes de "Em outra coleção", sem mudar a regra de disponibilidade.
+- **Banco da P8-B concluído (2026-11-29):** 5399 `get_my_pokedex_missing_summary` (linhas por geração + linha de escopo; três situações cuja soma = faltantes; D5 e D4 informativos) e 5400 `get_my_pokedex_missing_positions` (uma situação, filtro por geração, paginação 1..500, outras coleções com indicador de arquivada, D6). Migration única **CONFIRMADO EXECUTADO** no LIVE (`run-20261129T233331Z`: PRE PASS, exit 0, POST PASS). Validação 5898 v1.3 **PASS funcional** (`run-20261129T234403Z`, sentinela `P8BOK`). Canônica em `database/schema/5399_5400_create_pokedex_missing_by_situation_reads.sql`. 5204 e 5211 inalteradas.
+- **Desempenho no banco (funções reais, chamadas seguintes):** medianas de cerca de 31–36 ms para resumo, "pronto" e "sem carta", e de cerca de 60–65 ms para "em outra coleção".
+- **Pendentes:** a interface da P8-B (resumo na P8-A + página de detalhamento) e a P8-H. A P8-B não está concluída.
 
 ## Product / UX Traceability — Pokédex
 
@@ -2899,3 +2911,6 @@ Frente independente: **ME6 (Delta Reign)** continua bloqueada à espera de varia
 | 3.76 | **V1-04 — excluir coleção vazia (2026-11-29, correção da lacuna).** Seção nova "V1-04 — Excluir coleção vazia": Ajustes → "Excluir coleção" sobre a 5039 v1.4, sem SQL novo; elegibilidade, confirmação, destino por origem e acompanhamento de resíduos (histórico do fichário, capa). Homologação pendente. |
 | 3.77 | **Pokédex P8 — Meu progresso (2026-11-29, contrato aprovado).** Seção nova: contrato P8-01–P8-04, entrega P8-A (P8-01 + P8-02 + P8-04) sem SQL novo, P8-B e P8-H reservadas. Homologação pendente. |
 | 3.78 | **Pokédex P8-A — aprovação visual e P8-UX-01 (2026-11-29).** Seção "Pokédex P8": P8-A aprovada visualmente pelo proprietário; cabeçalho no padrão da Collection (P8-UX-01). P8-B e P8-H continuam pendentes; a P8 não está concluída. |
+| 3.79 | **Pokédex P8-B — decisões e rodada A (2026-11-29).** D1–D4 aprovadas, D5 não aprovada; leituras 5399/5400 e harness 5898 propostos, nada executado. |
+| 3.80 | **Pokédex P8-B — D5 e D6 aprovadas (2026-11-29).** Pacote consolidado em migration única (5399+5400), pendente de execução autorizada. |
+| 3.81 | **Pokédex P8-B — banco concluído (2026-11-29).** 5399/5400 executadas no LIVE e canônicas; 5898 v1.3 PASS funcional; desempenho medido. Interface da P8-B e P8-H pendentes. |

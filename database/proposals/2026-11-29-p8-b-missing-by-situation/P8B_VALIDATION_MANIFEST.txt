@@ -1,0 +1,3 @@
+# Pokédex P8-B / 5898 — validação funcional (transação revertida; autorização própria). passo|arquivo|sha256|modo
+1|database\proposals\2026-11-29-p8-b-missing-by-situation\P8B_POST_readonly.sql|6bf29ed6f9f9c0eefbe8f87bf7f3caf73a431f5b4361528955852e137cee3f51|gate
+2|database\proposals\2026-11-29-p8-b-missing-by-situation\5898_validate_pokedex_missing_by_situation.sql|67f637c46956565a7d9902f3fd3cd20772dfa95e047245ff2195d5e294d579c8|write

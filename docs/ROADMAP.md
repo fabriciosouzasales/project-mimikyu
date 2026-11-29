@@ -4,7 +4,7 @@
 |--------|-------|
 | **Documento** | Roadmap |
 | **Arquivo** | `docs/ROADMAP.md` |
-| **Versão** | 4.38 |
+| **Versão** | 4.39 |
 | **Status** | Aprovado |
 | **Objetivo** | Consolidar, em uma única fonte de verdade, a trajetória macro do Project Mimikyu — o que já foi concluído, o que está em andamento e o que é direção futura provável, mas ainda não comprometida. |
 | **Escopo** | Marcos de alto nível (Fases/Sub-Fases/Blocos). Não substitui `docs/README.md` (estado atual detalhado), `05-modelo-de-dados.md` (execução física) nem `06-pipeline-importacao.md` (estratégia de importação). |
@@ -72,7 +72,7 @@ Criado em 2026-07-24, junto com a reativação da manutenção de `adr/ADR-INDEX
 >
 > **Fora de qualquer versão comprometida:** marketplace, pagamentos e intermediação comercial continuam como oportunidades futuras, fora do escopo inicial da Conexão Inteligente e sem versão comprometida — não fazem parte do backlog V2.0.
 >
-> **Pokédex P7–P9.** ~~Reconciliar a "Completar a Pokédex" publicada (PKX-01/02/03) com o escopo da P7.~~ **Resolvido em 2026-11-29:** o diagnóstico mostrou o modelo da coleção Pokédex implementado; o proprietário definiu a P7 como **"Minha coleção" no módulo Pokédex** (contrato P7-01 a P7-08 em `05d`, seção "Pokédex P7"): a mesma coleção, aberta dentro do módulo Pokédex, sem segunda implementação. **Implementada e publicada (`a68cdea`); homologação final pendente.** **P8 (Meu Progresso): contrato aprovado em 2026-11-29** — P8-A (prontos para conquistar, próximo objetivo e marcos, entrada no módulo) implementada localmente, sem SQL novo, **aprovada visualmente pelo proprietário com a P8-UX-01** (cabeçalho no padrão da Collection); versionamento pendente. P8-B (o que falta por situação) e P8-H (captura histórica) continuam pendentes — a P8 não está concluída (`05d` 3.78). P9 (Integração Pokédex × Collection) segue a sequência estratégica.
+> **Pokédex P7–P9.** ~~Reconciliar a "Completar a Pokédex" publicada (PKX-01/02/03) com o escopo da P7.~~ **Resolvido em 2026-11-29:** o diagnóstico mostrou o modelo da coleção Pokédex implementado; o proprietário definiu a P7 como **"Minha coleção" no módulo Pokédex** (contrato P7-01 a P7-08 em `05d`, seção "Pokédex P7"): a mesma coleção, aberta dentro do módulo Pokédex, sem segunda implementação. **Implementada e publicada (`a68cdea`); homologação final pendente.** **P8 (Meu Progresso): contrato aprovado em 2026-11-29** — P8-A (prontos para conquistar, próximo objetivo e marcos, entrada no módulo) implementada localmente, sem SQL novo, **aprovada visualmente pelo proprietário com a P8-UX-01** (cabeçalho no padrão da Collection); versionamento pendente. P8-B (o que falta por situação): **etapa de banco concluída em 2026-11-29** (5399/5400 no LIVE, validação 5898 PASS); **interface pendente**. P8-H (captura histórica) pendente — a P8 não está concluída (`05d` 3.81). P9 (Integração Pokédex × Collection) segue a sequência estratégica.
 >
 > **Encerramento da Collection V1.0:** critérios B1–B8 na interpretação operacional NS-19 (`north-star-2026-10-16.md`): jornadas principais funcionando, segurança e integridade demonstradas, desempenho satisfatório em cenários representativos, visual homologado em desktop e mobile e nenhum defeito crítico conhecido, reaproveitando as evidências existentes.
 >
@@ -1046,3 +1046,4 @@ Itens reais, já identificados em auditoria ou por decisão explícita de adiame
 | 4.36 | **V1-04 — lacuna da exclusão corrigida localmente (2026-11-29).** "Excluir coleção" nos Ajustes, só para coleção vazia, sobre a 5039 sem SQL novo (`05d` 3.76); homologação pendente. |
 | 4.37 | **Pokédex P8 — contrato aprovado e P8-A implementada localmente (2026-11-29).** "Meu progresso" no módulo Pokédex (`05d` 3.77); P8-B e P8-H reservadas; homologação pendente. |
 | 4.38 | **Pokédex P8-A aprovada visualmente (2026-11-29).** Inclui a P8-UX-01 (cabeçalho no padrão da Collection); pronta para versionamento; P8-B e P8-H pendentes (`05d` 3.78). |
+| 4.39 | **Pokédex P8-B — banco concluído (2026-11-29).** Leituras 5399/5400 no LIVE e validadas; interface da P8-B e P8-H pendentes (`05d` 3.81). |
