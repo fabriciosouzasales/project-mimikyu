@@ -4,7 +4,7 @@
 |--------|-------|
 | **Documento** | Roadmap |
 | **Arquivo** | `docs/ROADMAP.md` |
-| **Versão** | 4.33 |
+| **Versão** | 4.34 |
 | **Status** | Aprovado |
 | **Objetivo** | Consolidar, em uma única fonte de verdade, a trajetória macro do Project Mimikyu — o que já foi concluído, o que está em andamento e o que é direção futura provável, mas ainda não comprometida. |
 | **Escopo** | Marcos de alto nível (Fases/Sub-Fases/Blocos). Não substitui `docs/README.md` (estado atual detalhado), `05-modelo-de-dados.md` (execução física) nem `06-pipeline-importacao.md` (estratégia de importação). |
@@ -24,6 +24,8 @@ Criado em 2026-07-24, junto com a reativação da manutenção de `adr/ADR-INDEX
 # Now — Em Andamento
 
 > # COLLECTION V1.0 — ESCOPO DE LANÇAMENTO (2026-10-29, `COLLECTION-SCOPE-CONSOLIDATION-01`, decisão do proprietário)
+>
+> **ENCERRAMENTO (2026-11-29): COLLECTION V1.0 — CONCLUÍDA E APROVADA EM PRODUÇÃO.** Aceite funcional do proprietário em produção, com a V1-UX-01 publicada na Vercel Production (commit de referência `53b9418`, status Ready). V1-13 (EDITOR), V1-15 (NS-19, B1–B8) e V1-UX-01 (UX-01 a UX-09) concluídas. Ficam pendências não bloqueantes em acompanhamento, sem reabrir a versão — política `collection_cover_insert_own` do Storage, ST1–ST9 e M1–M7, D-E4-4, `pg_net` em `public`, `search_path` de `enforce_user_profile_invariants` e os P3 de `operations/v1-ux-01-audit.md` (§Pendente). **Próxima macroetapa: Pokédex P7 → P8 → P9.**
 >
 > Meta: **V1.0 comercializável em 30 dias a partir de 29/10/2026 (alvo: 28/11/2026)**. Este bloco detalha a Etapa 1 da sequência macro abaixo sem mudar a ordem. Origem: auditoria `domain-modeling/collections/COLLECTION-FUNCTIONAL-COVERAGE-AUDIT-01.md`.
 >
@@ -82,7 +84,7 @@ Criado em 2026-07-24, junto com a reativação da manutenção de `adr/ADR-INDEX
 >
 > **Ordem: Collection → Pokédex → Dashboard → Conexão Inteligente.** Cada macroetapa é concluída antes de a seguinte começar; mudar a ordem exige decisão explícita do proprietário.
 >
-> **ETAPA 1 — COLLECTION (vigente).** Fechar o ecossistema Acervo, Coleções e Fichário Digital *(escopo de lançamento consolidado em 2026-10-29 no bloco "COLLECTION V1.0", acima)*:
+> **ETAPA 1 — COLLECTION (concluída e aprovada em produção em 2026-11-29).** Fechar o ecossistema Acervo, Coleções e Fichário Digital *(escopo de lançamento consolidado em 2026-10-29 no bloco "COLLECTION V1.0", acima)*:
 > - Reserva de bolso vazio para uma carta específica (hoje só existe "fixar" a carta presente no bolso).
 > - Lupa e detalhes da carta no Fichário.
 > - Preços nas cartas em Acervo, Coleções e Fichário (leitura de Pricing já existe; a UI de Collection ainda não exibe preço — respeitar `CARD_FALLBACK`, ver "Débitos Técnicos", Card Variants item 2).
@@ -92,7 +94,7 @@ Criado em 2026-07-24, junto com a reativação da manutenção de `adr/ADR-INDEX
 > - Bloco de Relatórios de Collection — **escopo a definir** *(diretrizes preliminares registradas em 2026-10-29 no bloco "COLLECTION V1.0")*.
 > - Demais pendências funcionais comprometidas identificadas no inventário de Collection *(inventário feito em 2026-10-29 — `COLLECTION-FUNCTIONAL-COVERAGE-AUDIT-01`; resultado incorporado ao bloco "COLLECTION V1.0")*.
 >
-> **ETAPA 2 — POKÉDEX** (após o fechamento de Collection): P7 — Minha Collection Pokédex; P8 — Meu Progresso; P9 — Integração Pokédex × Collection. Decisões, dependências e requisitos já aprovados (ADR-011, North Star B1–B8) são preservados.
+> **ETAPA 2 — POKÉDEX** (vigente a partir de 2026-11-29, após o fechamento de Collection): P7 — Minha Collection Pokédex; P8 — Meu Progresso; P9 — Integração Pokédex × Collection. Decisões, dependências e requisitos já aprovados (ADR-011, North Star B1–B8) são preservados.
 >
 > **ETAPA 3 — DASHBOARD DO COLECIONADOR** (após a homologação da Pokédex): substitui a página inicial provisória e passa a ser a primeira página após o login; KPIs de Acervo, Coleções, Fichários, Pokédex, Wishlist e valores de mercado. Indicadores, experiência visual e critérios de aceite em planejamento próprio. O Dashboard é **sintético e transversal**; os Relatórios de Collection pertencem à Etapa 1.
 >
@@ -1039,3 +1041,4 @@ Itens reais, já identificados em auditoria ou por decisão explícita de adiame
 | 4.31 | **V1-13 / etapa 7 — publicada (2026-11-27).** Barreira OPEN, D1 em Production, conferência em produção PASS; acompanhamentos registrados. |
 | 4.32 | **V1-15 concluída (2026-11-28).** Linha V1-15: B1–B8 aprovados, correções e decisões registradas; próximo marco V1-UX-01. |
 | 4.33 | **V1-UX-01 concluída (2026-11-29).** Revisão de UX aprovada (UX-01 a UX-09); próximo marco: encerramento formal da Collection V1.0 (commit autorizado e aceite). |
+| 4.34 | **Collection V1.0 encerrada (2026-11-29).** Aprovada em produção pelo proprietário (commit `53b9418`); V1-13, V1-15 e V1-UX-01 concluídas; pendências não bloqueantes em acompanhamento; Etapa 1 concluída e Etapa 2 (Pokédex P7 → P8 → P9) vigente. |

@@ -3,8 +3,8 @@
 | Campo | Valor |
 |---|---|
 | **Documento** | Registro da auditoria prática da V1-UX-01 (achados, correções, retestes) |
-| **Versão** | 1.2 (2026-11-29, encerramento) |
-| **Status** | **CONCLUÍDA (2026-11-29): revisão de UX aprovada pelo proprietário** — auditoria (itens 1–7a) e ajustes UX-01 a UX-09, com os refinamentos intermediários. P3 registrados. Falta: lint e build do proprietário e commit autorizado. |
+| **Versão** | 1.3 (2026-11-29, publicação) |
+| **Status** | **CONCLUÍDA (2026-11-29): revisão de UX aprovada pelo proprietário** — auditoria (itens 1–7a) e ajustes UX-01 a UX-09, com os refinamentos intermediários. P3 registrados. Lint e build PASS; commit `53b9418` publicado na Vercel Production e aprovado em produção (2026-11-29). |
 | **Normas** | ROADMAP, atividade transversal V1-UX-01; North Star B3, B5 e B6; decisão do proprietário de 2026-11-28 (alvos de 44 px nos campos, transferidos da V1-15) |
 
 ## Método
@@ -202,8 +202,7 @@ A UX-02 não foi aprovada: fichários grandes demais (265–298 px), poucas cole
 
 ## Pendente
 
-- Lint e build na máquina do proprietário.
-- Commit, mediante autorização (`web/tsconfig.tsbuildinfo` fica fora: artefato de build).
+- Nada bloqueante. Lint e build PASS; commit `53b9418` publicado e aceito em produção (2026-11-29).
 - Não bloqueante, já registrado: P3 desta auditoria (pílula de preço de 17 px, etiquetas de 10,5 px, instrução cortada no rodapé de "Adicionar cartas do acervo" a 375 px); chips de barra com 32 px no celular; foco não volta à carta ao fechar a ampliação; toque real em aparelho e papéis EDITOR/VIEWER não testados nesta revisão; texto "tamanho real" cortado no ícone do passo 1 dos Placeholders.
 
 ## Revision History
@@ -213,3 +212,4 @@ A UX-02 não foi aprovada: fichários grandes demais (265–298 px), poucas cole
 | 1.0 | **Auditoria (2026-11-28).** Varredura em produção; 1 P1 de cabeçalho, 1 P1 de campos (zoom no iOS), 5 P2 corrigidos no código; P3 registrados; reteste pendente. |
 | 1.1 | **Reteste (2026-11-28).** Itens 1–7 confirmados no navegador; item 7a (rodapé dos diálogos de adicionar) encontrado e corrigido; teclado conferido. |
 | 1.2 | **Encerramento (2026-11-29).** Revisão de UX aprovada (UX-01 a UX-09); tabela dos ajustes UX-04 a UX-09; verificações do encerramento; pendências não bloqueantes consolidadas. |
+| 1.3 | **Publicação (2026-11-29).** Lint e build PASS; commit `53b9418` em produção com aceite do proprietário; pendências não bloqueantes mantidas. |
