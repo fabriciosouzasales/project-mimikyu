@@ -1,14 +1,16 @@
-import { ChevronLeft, ChevronRight, CircleCheck, Clock, TriangleAlert } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { StatCard } from "@/components/catalogo/stat-card";
+import acervoStyles from "@/components/colecoes/acervo/acervo.module.css";
+import libraryStyles from "@/components/colecoes/colecoes/colecoes.module.css";
+import galleryStyles from "@/components/colecoes/colecoes/collection-hero.module.css";
+import { PokedexLens } from "@/components/pokedex/detail/pokedex-lens";
+import heroStyles from "@/components/pokedex/pokedex-national.module.css";
 import { ArtworkAdminSearch } from "@/components/pokedex/admin/artwork-admin-search";
 import { ArtworkAdminTable, type ArtworkAdminItem } from "@/components/pokedex/admin/artwork-admin-table";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { PageContainer, PageDescription, PageHeader, PageHeading, PageTitle } from "@/components/ui/page";
 import { ARTWORK_ADMIN_PAGE_SIZE, type ArtworkAdminRow, type ArtworkCoverage } from "@/lib/pokedex/admin-artwork";
 import {
   STATUS_LABEL,
@@ -24,9 +26,11 @@ import { speciesArtworkUrl } from "@/lib/pokedex/artwork";
 import { formatCount, formatDexNumber } from "@/lib/pokedex/format";
 import { POKEDEX_QUERY_MAX_LENGTH } from "@/lib/pokedex/queries";
 import { cn } from "@/lib/utils";
+import styles from "./artwork-admin.module.css";
 
 /**
- * Pokédex → Cadastro → Imagens (Pokédex P2 Lote E). Renderizada no
+ * Pokédex → Cadastro → Imagens (Pokédex P2 Lote E). Harmonização do módulo: palco
+ * e painel de números da Minha Pokédex, régua dourada, abas de texto. Renderizada no
  * servidor; só a pesquisa e a tabela (detalhes/reprocessamento) são ilhas
  * cliente. Miniaturas usam o WebP de 320 px — o PNG original nunca é
  * carregado na listagem.
@@ -90,53 +94,99 @@ export function ArtworkAdminView({
     { status: "FAILED", label: "Com falha", count: coverage?.failed ?? null },
   ];
 
-  return (
-    <PageContainer width="wide">
-      <PageHeader>
-        <PageHeading>
-          <PageTitle>Imagens das espécies</PageTitle>
-          <PageDescription>
-            Arte oficial da Pokédex Nacional — cobertura, diagnóstico e reprocessamento pontual.
-          </PageDescription>
-        </PageHeading>
-      </PageHeader>
+  const lede = coverage
+    ? `Arte oficial da Pokédex Nacional: ${formatCount(coverage.imported)} de ${formatCount(coverage.total)} espécies com imagem. Diagnóstico e reprocessamento pontual.`
+    : "Arte oficial da Pokédex Nacional — cobertura, diagnóstico e reprocessamento pontual.";
+  const activeLabel = chips.find((chip) => chip.status === status && chip.status !== null)?.label ?? "Todas as espécies";
 
-      {coverage ? (
-        <div className="flex flex-wrap gap-3">
-          <StatCard
-            label="Com imagem"
-            value={`${formatCount(coverage.imported)} / ${formatCount(coverage.total)}`}
-            caption={`${percent.toLocaleString("pt-BR")}% da Pokédex Nacional`}
-            icon={CircleCheck}
-            href={hrefFor({ query: null, status: "IMPORTED" })}
-          />
-          <StatCard
-            label="Pendentes"
-            value={formatCount(coverage.pending)}
-            caption={coverage.pending === 0 ? "Nenhuma espécie sem imagem" : "Ainda sem importação"}
-            icon={Clock}
-            href={hrefFor({ query: null, status: "PENDING" })}
-          />
-          <StatCard
-            label="Com falha"
-            value={formatCount(coverage.failed)}
-            caption={coverage.failed === 0 ? "Nenhuma falha registrada" : "Precisam de atenção"}
-            icon={TriangleAlert}
-            tone={coverage.failed > 0 ? "danger" : "default"}
-            href={hrefFor({ query: null, status: "FAILED" })}
-          />
+  return (
+    <div className={acervoStyles.root}>
+      <header className={`${acervoStyles.hero} ${libraryStyles.libraryHero}`}>
+        <div className={acervoStyles.stageGlow} aria-hidden="true" />
+        <PokedexLens className={heroStyles.myCollectionLens} />
+        {coverage ? (
+          <span className={acervoStyles.numeral} aria-hidden="true">
+            {formatCount(coverage.imported)}
+          </span>
+        ) : null}
+        <div className={acervoStyles.heroContent}>
+          <h1 className={acervoStyles.title}>Imagens das espécies</h1>
+          <p className={acervoStyles.lede}>{lede}</p>
         </div>
-      ) : null}
+        {coverage ? (
+          <div className={acervoStyles.heroRow}>
+            <dl className={`${acervoStyles.ledger} ${styles.ledger}`} aria-label="Situação das imagens">
+              <div className={`${acervoStyles.ledgerItem} ${acervoStyles.ledgerLead}`}>
+                <dt className={acervoStyles.ledgerLabel}>
+                  <span className={acervoStyles.ledgerName}>Com imagem</span>
+                  <span className={acervoStyles.ledgerHint}>
+                    {percent.toLocaleString("pt-BR")}% de {formatCount(coverage.total)} espécies
+                  </span>
+                  <span className={styles.coverageTrack} aria-hidden="true">
+                    <span className={styles.coverageFill} style={{ transform: `scaleX(${Math.min(1, percent / 100)})` }} />
+                  </span>
+                </dt>
+                <dd className={acervoStyles.ledgerValue}>{formatCount(coverage.imported)}</dd>
+              </div>
+              <div className={acervoStyles.ledgerItem}>
+                <dt className={acervoStyles.ledgerLabel}>
+                  <span className={acervoStyles.ledgerName}>Pendentes</span>
+                  <span className={acervoStyles.ledgerHint}>
+                    {coverage.pending === 0 ? "Nenhuma sem imagem" : "Ainda sem importação"}
+                  </span>
+                </dt>
+                <dd className={acervoStyles.ledgerValue}>{formatCount(coverage.pending)}</dd>
+              </div>
+              <div className={cn(acervoStyles.ledgerItem, coverage.failed > 0 && styles.ledgerAlert)}>
+                <dt className={acervoStyles.ledgerLabel}>
+                  <span className={acervoStyles.ledgerName}>Com falha</span>
+                  <span className={acervoStyles.ledgerHint}>
+                    {coverage.failed === 0 ? "Nenhuma falha registrada" : "Precisam de atenção"}
+                  </span>
+                </dt>
+                <dd className={cn(acervoStyles.ledgerValue, styles.ledgerValueTone)}>{formatCount(coverage.failed)}</dd>
+              </div>
+            </dl>
+          </div>
+        ) : null}
+      </header>
 
       {!coverage || !result ? (
-        <Alert variant="destructive">
-          Não foi possível carregar a situação das imagens agora. Recarregue a página em instantes.
-        </Alert>
+        <section className={galleryStyles.gallery} aria-label="Espécies">
+          <div className={styles.alertWrap}>
+            <Alert variant="destructive">
+              Não foi possível carregar a situação das imagens agora. Recarregue a página em instantes.
+            </Alert>
+          </div>
+        </section>
       ) : (
-        <Card className="overflow-hidden">
-          <div className="flex flex-col gap-3 border-b border-border p-3 lg:flex-row lg:items-center lg:justify-between">
-            <nav aria-label="Filtrar por situação" className="-mx-1 overflow-x-auto px-1">
-              <ul className="flex w-max gap-1.5">
+        <section className={galleryStyles.gallery} aria-labelledby="imagens-especies">
+          <div className={galleryStyles.galleryHead}>
+            <div className={galleryStyles.galleryHeadText}>
+              <h2 id="imagens-especies" className={galleryStyles.galleryTitle}>
+                {activeLabel}
+              </h2>
+              <p className={galleryStyles.galleryMeta}>
+                {result.total > 0 ? (
+                  <>
+                    <span className="tabular-nums">
+                      {formatCount(firstShown)}–{formatCount(lastShown)}
+                    </span>{" "}
+                    de <span className="tabular-nums">{formatCount(result.total)}</span>
+                    {query ? ` para “${query}”` : ""}
+                  </>
+                ) : query ? (
+                  `Nada para “${query}”`
+                ) : (
+                  "Nenhuma espécie nesta situação"
+                )}
+              </p>
+            </div>
+          </div>
+
+          <div className={styles.toolbar}>
+            <nav aria-label="Filtrar por situação" className={styles.tabsNav}>
+              <ul className={`${libraryStyles.filterTabs} ${styles.tabs}`}>
                 {chips.map((chip) => {
                   const active = chip.status === status;
                   return (
@@ -145,17 +195,11 @@ export function ArtworkAdminView({
                         href={hrefFor({ query, status: chip.status })}
                         scroll={false}
                         aria-current={active ? "page" : undefined}
-                        className={cn(
-                          "flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs transition-colors",
-                          "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/20",
-                          active
-                            ? "border-primary/60 bg-primary/10 font-semibold text-foreground"
-                            : "border-border text-foreground/80 hover:border-foreground/20 hover:text-foreground",
-                        )}
+                        className={libraryStyles.filterTab}
                       >
                         {chip.label}
                         {chip.count !== null ? (
-                          <span className="tabular-nums text-muted-foreground">{formatCount(chip.count)}</span>
+                          <span className={libraryStyles.filterTabCount}>{formatCount(chip.count)}</span>
                         ) : null}
                       </Link>
                     </li>
@@ -163,7 +207,7 @@ export function ArtworkAdminView({
                 })}
               </ul>
             </nav>
-            <div className="w-full lg:w-80">
+            <div className={styles.search}>
               <ArtworkAdminSearch
                 initialQuery={query}
                 statusParam={status ? STATUS_PARAM_BY_STATUS[status] : null}
@@ -172,59 +216,61 @@ export function ArtworkAdminView({
             </div>
           </div>
 
-          {result.rows.length === 0 ? (
-            <div className="space-y-3 pb-8">
-              <EmptyState
-                title={
-                  status === "FAILED" && !query
-                    ? "Nenhuma falha registrada"
-                    : status === "PENDING" && !query
-                      ? "Nenhuma espécie pendente"
-                      : "Nenhuma espécie encontrada"
-                }
-                description={
-                  filtered && query
-                    ? `Nada corresponde a “${query}” neste filtro.`
-                    : "Todas as espécies desta situação estão em ordem."
-                }
-              />
-              {filtered ? (
-                <div className="flex justify-center">
-                  <Button asChild variant="outline" size="sm">
-                    <Link href="/pokedex/imagens">Ver todas as espécies</Link>
-                  </Button>
-                </div>
-              ) : null}
-            </div>
-          ) : (
-            <ArtworkAdminTable items={result.rows.map(toItem)} />
-          )}
-
-          {result.total > 0 ? (
-            <div className="flex items-center justify-between gap-3 border-t border-border px-3 py-2 text-xs text-muted-foreground">
-              <span className="tabular-nums">
-                {formatCount(firstShown)}–{formatCount(lastShown)} de{" "}
-                <span className="font-medium text-foreground">{formatCount(result.total)}</span>
-              </span>
-              <div className="flex items-center gap-1.5">
-                <PageLink href={page > 0 ? hrefFor({ query, status, page: page - 1 }) : null} label="Página anterior">
-                  <ChevronLeft className="h-3.5 w-3.5" />
-                </PageLink>
-                <span className="min-w-[3rem] text-center tabular-nums">
-                  {page + 1}/{totalPages}
-                </span>
-                <PageLink
-                  href={page < totalPages - 1 ? hrefFor({ query, status, page: page + 1 }) : null}
-                  label="Próxima página"
-                >
-                  <ChevronRight className="h-3.5 w-3.5" />
-                </PageLink>
+          <div className={styles.surface}>
+            {result.rows.length === 0 ? (
+              <div className="space-y-3 pb-8">
+                <EmptyState
+                  title={
+                    status === "FAILED" && !query
+                      ? "Nenhuma falha registrada"
+                      : status === "PENDING" && !query
+                        ? "Nenhuma espécie pendente"
+                        : "Nenhuma espécie encontrada"
+                  }
+                  description={
+                    filtered && query
+                      ? `Nada corresponde a “${query}” neste filtro.`
+                      : "Todas as espécies desta situação estão em ordem."
+                  }
+                />
+                {filtered ? (
+                  <div className="flex justify-center">
+                    <Button asChild variant="outline" size="sm">
+                      <Link href="/pokedex/imagens">Ver todas as espécies</Link>
+                    </Button>
+                  </div>
+                ) : null}
               </div>
-            </div>
-          ) : null}
-        </Card>
+            ) : (
+              <ArtworkAdminTable items={result.rows.map(toItem)} />
+            )}
+
+            {result.total > 0 ? (
+              <div className={styles.footer}>
+                <span className="tabular-nums">
+                  {formatCount(firstShown)}–{formatCount(lastShown)} de{" "}
+                  <span className="font-medium text-foreground">{formatCount(result.total)}</span>
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <PageLink href={page > 0 ? hrefFor({ query, status, page: page - 1 }) : null} label="Página anterior">
+                    <ChevronLeft className="h-3.5 w-3.5" />
+                  </PageLink>
+                  <span className="min-w-[3rem] text-center tabular-nums">
+                    {page + 1}/{totalPages}
+                  </span>
+                  <PageLink
+                    href={page < totalPages - 1 ? hrefFor({ query, status, page: page + 1 }) : null}
+                    label="Próxima página"
+                  >
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  </PageLink>
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </section>
       )}
-    </PageContainer>
+    </div>
   );
 }
 

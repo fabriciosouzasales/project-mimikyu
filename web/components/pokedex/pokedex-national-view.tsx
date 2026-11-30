@@ -22,6 +22,7 @@ import {
   type PokedexSpecies,
   type PokedexSpeciesTypes,
 } from "@/lib/pokedex/queries";
+import acervoStyles from "@/components/colecoes/acervo/acervo.module.css";
 import styles from "./pokedex-national.module.css";
 
 /** Nove → "nove": números pequenos por extenso no texto do cabeçalho. */
@@ -136,7 +137,7 @@ export function PokedexNationalView({
       : null;
 
   return (
-    <div className="mx-auto max-w-7xl">
+    <div className={acervoStyles.root}>
       <header
         className={chapter ? `${styles.hero} ${styles.heroChapter}` : isFavoritesPage ? `${styles.hero} ${styles.heroFavorites}` : styles.hero}
       >
@@ -214,7 +215,7 @@ export function PokedexNationalView({
           régua sai de vista; data-pk-compact-nav ajusta a margem de rolagem das âncoras
           (#especie-NNNN) para o card do "voltar" não ficar sob a barra. */}
       <div
-        className={isFavoritesPage ? styles.favoritesBody : "space-y-6"}
+        className={`${styles.moduleRegion} ${isFavoritesPage ? styles.favoritesBody : "space-y-6"}`}
         data-pk-compact-nav={activeGeneration || isFavoritesPage ? undefined : ""}
       >
         {/* UX-01/UX-02: em Favoritos, Geração e Tipo formam uma barra de ferramentas numa

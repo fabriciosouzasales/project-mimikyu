@@ -1,0 +1,182 @@
+/*
+ * Pokédex P8-B — "O que falta". Harmonização do módulo: a estrutura vem da Minha Pokédex
+ * (régua com marca dourada, cabeçalho da galeria, abas de texto e trilho de gerações) e os cards
+ * vêm da Pokédex Nacional (species-grid). Aqui só o que é próprio desta página: as linhas extras
+ * do card (cartas, outras coleções, aviso D5), estados e o "Mostrar mais".
+ */
+
+.titleGen {
+  font-weight: 500;
+  color: hsl(var(--muted-foreground));
+}
+
+.pending {
+  color: hsl(var(--muted-foreground));
+}
+
+.body {
+  margin-top: 1.25rem;
+  transition: opacity 160ms ease;
+}
+
+.body[data-pending] {
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .body {
+    transition: none;
+  }
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid hsl(var(--warning) / 0.4);
+  border-radius: 0.75rem;
+  background: hsl(var(--warning) / 0.08);
+  font-size: 0.875rem;
+  color: hsl(var(--foreground));
+}
+
+.error svg {
+  margin-top: 0.2rem;
+  color: hsl(var(--warning));
+}
+
+.error p {
+  margin: 0;
+}
+
+.inlineLink {
+  display: inline-block;
+  margin-top: 0.25rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  text-decoration: underline;
+  text-decoration-color: hsl(var(--primary));
+  text-underline-offset: 0.25em;
+}
+
+.inlineLink:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+.empty {
+  margin: 0;
+  padding: 2rem 0;
+  font-size: 0.9375rem;
+  color: hsl(var(--muted-foreground));
+}
+
+/* ---- linhas extras no card da Pokédex Nacional ---- */
+.detail {
+  display: block;
+  margin-top: 0.375rem;
+  font: 500 0.75rem/1.35 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--muted-foreground));
+}
+
+.others {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1875rem;
+  margin-top: 0.375rem;
+}
+
+.other {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1875rem 0.375rem;
+  font: 500 0.75rem/1.35 var(--font-sans);
+  color: hsl(var(--foreground) / 0.85);
+}
+
+.otherName {
+  overflow-wrap: anywhere;
+}
+
+.archived {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1875rem;
+  padding: 0 0.375rem;
+  border: 1px solid hsl(var(--foreground) / 0.18);
+  border-radius: 999px;
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: hsl(var(--muted-foreground));
+}
+
+.otherMore {
+  font: 500 0.6875rem/1.35 var(--font-sans);
+  color: hsl(var(--muted-foreground));
+}
+
+.held {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.3125rem;
+  margin-top: 0.5rem;
+  padding: 0.4375rem 0.5rem;
+  border-radius: 0.5rem;
+  background: hsl(var(--primary) / 0.1);
+  font: 500 0.6875rem/1.4 var(--font-sans);
+  color: hsl(var(--foreground));
+}
+
+.held svg {
+  margin-top: 0.0625rem;
+  color: hsl(var(--primary));
+}
+
+/* ---- "Mostrar mais" ---- */
+.more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding-top: 1.5rem;
+}
+
+.moreCount {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--muted-foreground));
+}
+
+.moreError {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: hsl(var(--foreground));
+}
+
+/* Abas de situação: uma linha só; no celular rolam na horizontal em vez de quebrar o rótulo. */
+.tabs {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .tabs {
+    gap: 1.125rem;
+  }
+}

@@ -22,6 +22,7 @@ import {
   pokemonCount,
   recommendationText,
 } from "@/lib/pokedex/progress";
+import { type MissingSummary, SITUATIONS, SITUATION_SHORT, heldUnlinkedSummary, missingHref as p8bHref, situationCount } from "@/lib/pokedex/missing";
 import styles from "./my-progress.module.css";
 
 const N = new Intl.NumberFormat("pt-BR");
@@ -42,10 +43,13 @@ export function MyProgressView({
   readyState,
   archived,
   canSwitch,
+  missing = null,
 }: {
   collectionId: string;
   collectionName: string;
   model: ProgressModel;
+  /** P8-B (5399): resumo do que falta por situação; `failed` = leitura falhou (nunca vira zero); `null` = sem dados (arquivada). */
+  missing?: MissingSummary | "failed" | null;
   /** `failed`: a 5201 ou a 5211 não responderam — a página nunca mostra "0 prontos" nesse caso. */
   readyState: "ok" | "failed";
   archived: boolean;
@@ -57,7 +61,7 @@ export function MyProgressView({
   const readyKnown = readyState === "ok" && !archived;
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className={acervoStyles.root}>
       {/* P8-UX-01: cabeçalho no padrão aprovado da Collection (palco do acervo: luz, numeral de
           contorno, barra do topo com a volta, título forte e lede) — o mesmo já usado pela escolha
           de coleções da P7 —, com a lente da Pokédex no lugar das lombadas. A volta identifica a
@@ -90,6 +94,8 @@ export function MyProgressView({
         </div>
       </header>
 
+      {/* Harmonização do módulo: régua com a marca dourada entre o palco e o conteúdo, como na Minha Pokédex. */}
+      <section className={styles.moduleRegion} aria-label="Progresso da coleção">
       <div className={styles.blocks}>
         <WhereIAm model={model} showPotential={readyKnown} />
 
@@ -113,11 +119,13 @@ export function MyProgressView({
               readyState={readyState}
               retryHref={myPokedexProgressHref(collectionId)}
               missingHref={missingHref}
+              missing={missing}
             />
             <NextConquest collectionId={collectionId} model={model} readyKnown={readyKnown} missingHref={missingHref} />
           </>
         )}
       </div>
+      </section>
     </div>
   );
 }
@@ -212,13 +220,22 @@ function WhereICanAdvance({
   readyState,
   retryHref,
   missingHref,
+  missing,
 }: {
   collectionId: string;
   model: ProgressModel;
   readyState: "ok" | "failed";
   retryHref: string;
   missingHref: (code: string | null) => string;
+  missing: MissingSummary | "failed" | null;
 }) {
+  const summary = missing !== null && missing !== "failed" ? missing : null;
+  // P8-B: as linhas de geração levam ao detalhe já filtrado pela geração; sem o resumo, ao filtro "Faltam" da coleção.
+  const detailHref = (code: string, situation: "AVAILABLE" | "ELSEWHERE" | "NOT_FOUND") => (summary ? p8bHref(collectionId, situation, code) : missingHref(code));
+  const quietSituation = (code: string) => {
+    const g = summary?.generations.find((row) => row.code === code);
+    return g && g.elsewhere > 0 ? "ELSEWHERE" : "NOT_FOUND";
+  };
   return (
     <section className={styles.block} aria-labelledby="progresso-avancar">
       <div className={styles.blockHead}>
@@ -263,7 +280,12 @@ function WhereICanAdvance({
             <ul className={styles.genList} aria-label="Gerações com Pokémon prontos para conquistar">
               {model.opportunities.map((generation) => (
                 <li key={generation.code} className={styles.genRow}>
-                  <GenerationFigures generation={generation} />
+                  <div className={styles.genMain}>
+                    <GenerationFigures generation={generation} />
+                    <Link href={detailHref(generation.code, "AVAILABLE")} className={styles.genDetailLink}>
+                      Ver o que falta<span className="sr-only"> na {generationLabel(generation)}</span>
+                    </Link>
+                  </div>
                   <PokedexBulkLauncher
                     collectionId={collectionId}
                     generation={generation.code}
@@ -283,7 +305,7 @@ function WhereICanAdvance({
               <ul className={styles.quietList}>
                 {model.withoutReady.map((generation) => (
                   <li key={generation.code}>
-                    <Link href={missingHref(generation.code)} className={styles.quietLink}>
+                    <Link href={detailHref(generation.code, quietSituation(generation.code))} className={styles.quietLink}>
                       {generationLabel(generation)}
                       <span className={styles.quietCount}>faltam {N.format(generation.missing)}</span>
                     </Link>
@@ -294,7 +316,64 @@ function WhereICanAdvance({
           ) : null}
         </>
       )}
+
+      {!model.complete && missing === "failed" ? (
+        <p className={styles.missingFailed} role="status">
+          Não conseguimos carregar o que falta por situação agora.{" "}
+          <Link href={retryHref} className={styles.inlineLink}>
+            Tentar novamente
+          </Link>
+        </p>
+      ) : !model.complete && summary && summary.scope.missing > 0 ? (
+        <MissingStrip collectionId={collectionId} summary={summary} />
+      ) : null}
     </section>
+  );
+}
+
+/**
+ * P8-B — faixa "O que falta" (D1): o total canônico de faltantes e as três situações (5399), cada
+ * uma levando ao detalhamento já filtrado. Proporções com texto e número, nunca só cor. Avisos D5 e
+ * D4 discretos, uma vez. Não muda a completude nem as leituras da P8-A.
+ */
+function MissingStrip({ collectionId, summary }: { collectionId: string; summary: MissingSummary }) {
+  const total = summary.scope.missing;
+  const held = heldUnlinkedSummary(summary.scope.heldUnlinked);
+  return (
+    <div className={styles.missingStrip}>
+      <div className={styles.missingHead}>
+        <p className={styles.missingTitle}>
+          O que falta: <strong>{pokemonCount(total)}</strong>
+        </p>
+        <Link href={p8bHref(collectionId, "AVAILABLE")} className={styles.inlineLink}>
+          Ver o que falta
+        </Link>
+      </div>
+      <div className={styles.missingBar} aria-hidden="true">
+        {SITUATIONS.map((situation) => {
+          const value = situationCount(summary.scope, situation);
+          return value > 0 ? <span key={situation} className={styles.missingSegment} data-situation={situation} style={{ flexGrow: value }} /> : null;
+        })}
+      </div>
+      <ul className={styles.missingList} aria-label="O que falta, por situação">
+        {SITUATIONS.map((situation) => (
+          <li key={situation}>
+            <Link href={p8bHref(collectionId, situation)} className={styles.missingItem}>
+              <span className={styles.missingSwatch} data-situation={situation} aria-hidden="true" />
+              <span className={styles.missingCount}>{N.format(situationCount(summary.scope, situation))}</span>
+              <span>{SITUATION_SHORT[situation].toLowerCase()}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {held ? <p className={styles.missingNote}>{held}</p> : null}
+      {summary.unidentifiedCopies > 0 ? (
+        <p className={styles.missingNote}>
+          {N.format(summary.unidentifiedCopies)} {summary.unidentifiedCopies === 1 ? "exemplar Pokémon" : "exemplares Pokémon"} do acervo ainda sem espécie
+          identificada não entram nesta conta.
+        </p>
+      ) : null}
+    </div>
   );
 }
 

@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/dialog";
 import { InlineFeedback, type FeedbackTone } from "@/components/ui/feedback";
 import type { ArtworkStatus } from "@/lib/pokedex/admin-artwork-format";
+import styles from "./artwork-admin.module.css";
 
 /** Linha já formatada no servidor (datas com fuso fixo, rótulos em pt-BR, URL da miniatura validada). */
 export type ArtworkAdminItem = {
@@ -103,15 +104,15 @@ export function ArtworkAdminTable({ items }: { items: ArtworkAdminItem[] }) {
       <DataTable aria-busy={isPending}>
         <DataTableHead>
           <DataTableHeadRow>
-            <DataTableHeadCell className="w-14 pl-3">Imagem</DataTableHeadCell>
-            <DataTableHeadCell className="w-16">Nº</DataTableHeadCell>
+            <DataTableHeadCell className="w-16 pl-3 sm:pl-4">Imagem</DataTableHeadCell>
+            <DataTableHeadCell className="hidden w-16 sm:table-cell">Nº</DataTableHeadCell>
             <DataTableHeadCell>Espécie</DataTableHeadCell>
             <DataTableHeadCell>Situação</DataTableHeadCell>
             <DataTableHeadCell className="hidden md:table-cell">Diagnóstico</DataTableHeadCell>
             <DataTableHeadCell align="right" className="hidden lg:table-cell">
               Tentativas
             </DataTableHeadCell>
-            <DataTableHeadCell align="right" className="pr-3">
+            <DataTableHeadCell align="right" className="pr-3 sm:pr-4">
               <span className="sr-only">Ações</span>
             </DataTableHeadCell>
           </DataTableHeadRow>
@@ -121,11 +122,17 @@ export function ArtworkAdminTable({ items }: { items: ArtworkAdminItem[] }) {
             const running = runningNumber === item.number;
             return (
               <DataTableRow key={item.number}>
-                <DataTableCell className="pl-3">
-                  <Thumb item={item} size={40} />
+                <DataTableCell className="pl-3 sm:pl-4">
+                  <Thumb item={item} size={48} />
                 </DataTableCell>
-                <DataTableCell className="tabular-nums">{item.numberLabel}</DataTableCell>
-                <DataTableCell className="font-medium text-foreground">{item.name}</DataTableCell>
+                <DataTableCell className="hidden tabular-nums sm:table-cell">{item.numberLabel}</DataTableCell>
+                <DataTableCell className="font-medium text-foreground">
+                  {/* Celular: o número desce para baixo do nome (a coluna Nº some para a linha caber). */}
+                  <span className="block text-xs font-normal tabular-nums text-muted-foreground sm:hidden">
+                    {item.numberLabel}
+                  </span>
+                  {item.name}
+                </DataTableCell>
                 <DataTableCell>
                   <Badge variant={STATUS_BADGE[item.status]}>{item.statusLabel}</Badge>
                 </DataTableCell>
@@ -135,7 +142,7 @@ export function ArtworkAdminTable({ items }: { items: ArtworkAdminItem[] }) {
                 <DataTableCell align="right" className="hidden tabular-nums lg:table-cell">
                   {item.attempts}
                 </DataTableCell>
-                <DataTableCell align="right" className="pr-3">
+                <DataTableCell align="right" className="pr-3 sm:pr-4">
                   <div className="flex items-center justify-end gap-1.5">
                     <Button
                       type="button"
@@ -215,7 +222,7 @@ export function ArtworkAdminTable({ items }: { items: ArtworkAdminItem[] }) {
 function Thumb({ item, size }: { item: ArtworkAdminItem; size: number }) {
   return (
     <div
-      className="flex items-center justify-center overflow-hidden rounded-md bg-surface-muted/70 dark:bg-surface-muted/40"
+      className={styles.thumb}
       style={{ width: size, height: size }}
     >
       {item.thumbUrl ? (
@@ -227,7 +234,7 @@ function Thumb({ item, size }: { item: ArtworkAdminItem; size: number }) {
           height={size}
           loading="lazy"
           decoding="async"
-          className="h-full w-full object-contain p-[8%]"
+          className={styles.thumbImage}
         />
       ) : (
         <Pokeball className="h-1/2 w-1/2 text-foreground/15" strokeWidth={1.25} aria-hidden="true" />

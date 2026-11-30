@@ -10,6 +10,7 @@ import { accessiblePokedexCollections } from "@/lib/pokedex/my-collection";
 import { readMyPokedexSources } from "@/lib/pokedex/my-collection-queries";
 import { buildProgress } from "@/lib/pokedex/progress";
 import { readReadyToConquer } from "@/lib/pokedex/progress-queries";
+import { readMissingSummary } from "@/lib/pokedex/missing-queries";
 import { createClient } from "@/lib/supabase/server";
 import { getCachedUser } from "@/lib/supabase/request-auth-cache";
 
@@ -47,7 +48,12 @@ export default async function MeuProgressoColecaoPage({ params }: { params: Prom
 
   const archived = summary.lifecycleStatus !== "ACTIVE";
   const scope = (options ?? []).filter((option) => option.selected === true);
-  const ready = archived || options === null ? null : await readReadyToConquer(supabase, collectionId, scope);
+  // P8-B (5399) em paralelo com a 5211: o resumo do que falta não muda nenhuma leitura da P8-A.
+  const [ready, missingRead] = await Promise.all([
+    archived || options === null ? Promise.resolve(null) : readReadyToConquer(supabase, collectionId, scope),
+    archived ? Promise.resolve(null) : readMissingSummary(supabase, collectionId),
+  ]);
+  const missing = missingRead === null ? (archived ? null : "failed") : missingRead === "unavailable" ? null : missingRead;
 
   const model = buildProgress({
     total: summary.totalPositions,
@@ -67,6 +73,7 @@ export default async function MeuProgressoColecaoPage({ params }: { params: Prom
         readyState={!archived && (options === null || ready === null) ? "failed" : "ok"}
         archived={archived}
         canSwitch={ownedPokedex > 1}
+        missing={missing}
       />
     </AppShell>
   );

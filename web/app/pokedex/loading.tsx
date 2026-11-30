@@ -1,6 +1,7 @@
 import { AppShell } from "@/components/app-shell/app-shell";
 import { Pokeball } from "@/components/icons/pokeball-icon";
 import { Skeleton } from "@/components/ui/skeleton";
+import acervoStyles from "@/components/colecoes/acervo/acervo.module.css";
 import heroStyles from "@/components/pokedex/pokedex-national.module.css";
 import gridStyles from "@/components/pokedex/species-grid.module.css";
 
@@ -11,7 +12,7 @@ import gridStyles from "@/components/pokedex/species-grid.module.css";
 export default function PokedexLoading() {
   return (
     <AppShell title="Pokédex Nacional" icon={Pokeball}>
-      <div className="mx-auto max-w-7xl" aria-busy="true" aria-label="Carregando a Pokédex">
+      <div className={acervoStyles.root} aria-busy="true" aria-label="Carregando a Pokédex">
         <div className={heroStyles.hero}>
           <div className={heroStyles.heroContent}>
             <Skeleton className="h-[clamp(2.25rem,5.2vw,3.75rem)] w-4/5 rounded-lg" />

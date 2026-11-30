@@ -397,3 +397,10 @@
     height: 20rem;
   }
 }
+
+/* Harmonização do módulo Pokédex: a régua com a marca dourada da Minha Pokédex (library-modes
+   .region, a mesma da galeria da coleção) separa o palco do conteúdo, com a mesma pausa. */
+.moduleRegion {
+  composes: region from "../colecoes/colecoes/library-modes.module.css";
+  margin-top: 0.25rem;
+}
