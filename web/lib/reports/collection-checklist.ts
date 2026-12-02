@@ -358,15 +358,24 @@ export const PHASE2_UPCOMING_REASON = "Em preparação.";
  * Pokédex e Espécies faltantes (F2-2), Valor estimado (F2-1), Composição da coleção (F2-3) e o kit
  * de fichário "Placeholders da Pokédex" (só Pokédex; primeiro item do menu, decisão do proprietário). Sem Caderno, desejadas, favoritas nem evolução.
  */
-export function pokedexReportItems(): ReportMenuItem[] {
-  return [
+export function pokedexReportItems(collectionId?: string): ReportMenuItem[] {
+  const items: ReportMenuItem[] = [
     { id: "pokedex-placeholders", label: "Placeholders da Pokédex", icon: "placeholders", href: null, metric: null, disabledReason: null },
     { id: "pokedex-checklist", label: "Checklist da Pokédex", icon: "checklist", href: null, metric: null, disabledReason: null },
     { id: "pokedex-missing", label: "Espécies faltantes", icon: "missing", href: null, metric: null, disabledReason: null },
     { id: "collection-value", label: "Valor estimado", icon: "value", href: null, metric: null, disabledReason: null },
-    { id: "collection-composition", label: "Composição da coleção", icon: "distribution", href: null, metric: null, disabledReason: null },
   ];
+  // P8-H (D4, consolidado na P8-UX): "Evolução da completude" da Pokédex abre a seção histórica de "Meu progresso" (só o titular chega
+  // ao menu da coleção) — nenhum relatório paralelo; Set padrão e Master Set seguem com o R2-F.
+  if (collectionId) {
+    items.push({ id: POKEDEX_EVOLUTION_REPORT_ID, label: "Evolução da completude", icon: "evolution", href: `/pokedex/meu-progresso/${collectionId}#evolucao`, metric: null, disabledReason: null });
+  }
+  items.push({ id: "collection-composition", label: "Composição da coleção", icon: "distribution", href: null, metric: null, disabledReason: null });
+  return items;
 }
+
+/** P8-H: item de menu que NAVEGA para a página "Minha evolução" (não abre sobreposição). */
+export const POKEDEX_EVOLUTION_REPORT_ID = "pokedex-evolution";
 
 /**
  * Relatórios do menu da Coleção livre (D7 §4q, F2-1). Sem objetivo de completude: nada de checklist,

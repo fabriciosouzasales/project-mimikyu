@@ -201,8 +201,14 @@ test("prontos vêm da MESMA função do 'Completar com o acervo' (5211) e do mes
 });
 
 test("cada geração abre o lote existente já filtrado por ela", () => {
-  assert.match(view, /<PokedexBulkLauncher[\s\S]*?generation=\{generation\.code\}/);
-  assert.match(view, /<PokedexBulkLauncher[\s\S]*?generation=\{recommendation\.generation\.code\}/);
+  // P8-UX: a próxima conquista (recomendação) abre o MESMO lote, filtrado pela geração; é a única
+  // ação de conquista da página — cada geração leva ao detalhe da P8-B (onde o lote por geração existe).
+  const next = view.slice(view.indexOf("function NextConquest"), view.indexOf("function Skyline"));
+  const sky = view.slice(view.indexOf("function Skyline"));
+  assert.match(next, /const generation = "generation" in recommendation \? recommendation\.generation : null;/);
+  assert.match(next, /<PokedexBulkLauncher[\s\S]*?generation=\{generation\.code\}/);
+  assert.equal((view.match(/<PokedexBulkLauncher/g) ?? []).length, 1);
+  assert.match(sky, /href=\{generationHref\(g\)\}/);
 });
 
 test("só o titular: R1 decide; não titular/participante → 404; entrada só com coleções próprias", () => {
@@ -215,5 +221,8 @@ test("só o titular: R1 decide; não titular/participante → 404; entrada só c
 test("falha ao ler o acervo nunca vira '0 prontos'", () => {
   assert.match(page, /readyState=\{!archived && \(options === null \|\| ready === null\) \? "failed" : "ok"\}/);
   assert.match(view, /readyState === "failed"/);
-  assert.match(view, /if \(!readyKnown && !model\.complete\) return null;/);
+  // P8-UX: sem saber os prontos, a oportunidade vira aviso e nenhum número de prontos aparece.
+  assert.match(view, /const readyKnown = readyState === "ok" && !archived;/);
+  assert.match(view, /<ProgressHeader collectionId=\{collectionId\} model=\{model\} showReady=\{readyKnown\}/);
+  assert.match(view, /<Skyline model=\{model\} summary=\{summary\} showReady=\{readyKnown\}/);
 });

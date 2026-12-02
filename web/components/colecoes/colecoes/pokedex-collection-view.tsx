@@ -115,7 +115,7 @@ export function PokedexCollectionView({
   const reportsAction = (
     <CollectionReportsAction
       collectionId={collection.id}
-      items={pokedexReportItems()}
+      items={pokedexReportItems(collection.id)}
       className={capsuleStyles.item}
       labelClassName={capsuleStyles.label}
     />

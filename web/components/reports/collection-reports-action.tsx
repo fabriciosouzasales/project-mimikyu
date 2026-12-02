@@ -1,11 +1,12 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { BarChart3 } from "lucide-react";
 import { CardBookletOverlay } from "./card-booklet-overlay";
 import { PokedexSpeciesOverlay } from "./pokedex-species-overlay";
 import { PokedexPlaceholdersOverlay } from "./pokedex-placeholders-overlay";
-import type { ReportMenuItem } from "@/lib/reports/collection-checklist";
+import { POKEDEX_EVOLUTION_REPORT_ID, type ReportMenuItem } from "@/lib/reports/collection-checklist";
 import { CollectionReportOverlay } from "./collection-report-overlay";
 import { CollectionValueOverlay } from "./collection-value-overlay";
 import { CollectionCompositionOverlay } from "./collection-composition-overlay";
@@ -39,6 +40,13 @@ export function CollectionReportsAction({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [report, setReport] = useState<string | null>(null);
+  const router = useRouter();
+  // P8-H: a "Evolução da completude" da Pokédex é uma página própria (Minha evolução), não sobreposição.
+  const select = (id: string) => {
+    const target = id === POKEDEX_EVOLUTION_REPORT_ID ? items.find((item) => item.id === id)?.href : null;
+    if (target) router.push(target);
+    else setReport(id);
+  };
 
   return (
     <>
@@ -65,7 +73,7 @@ export function CollectionReportsAction({
         triggerRef={triggerRef}
         open={menuOpen}
         onOpenChange={setMenuOpen}
-        onSelect={setReport}
+        onSelect={select}
       />
       {report === "checklist" ? <CollectionReportOverlay collectionId={collectionId} onClose={() => setReport(null)} /> : null}
       {report === "missing" ? <MissingCardsOverlay collectionId={collectionId} onClose={() => setReport(null)} /> : null}

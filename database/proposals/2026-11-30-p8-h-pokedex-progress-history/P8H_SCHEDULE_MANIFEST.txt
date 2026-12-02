@@ -1,0 +1,4 @@
+# Pokédex P8-H / 5402 — agendamento (só depois da 5899 PASS; autorização própria). passo|arquivo|sha256|modo
+1|database\proposals\2026-11-30-p8-h-pokedex-progress-history\P8H_POST_readonly.sql|03f736a4547f3a6f7cc753dcbe2dd84aeeb23848ff8ddddcb73c015584dcd028|gate
+2|database\proposals\2026-11-30-p8-h-pokedex-progress-history\5402_schedule_pokedex_progress_capture.sql|842d870402fc3a42db1fe7c702544bcd27bc91f2acf8d86807fa64d3bf997c21|write
+3|database\proposals\2026-11-30-p8-h-pokedex-progress-history\P8H_POST_SCHEDULE_readonly.sql|affc9bf22638dc47b843351dbff87dbaaa27d6f9a4536160214e73162e964ff5|gate

@@ -1,0 +1,418 @@
+/* P8-H nativa de "Meu progresso": a jornada no tempo. Mesma linguagem da trilha (dourado sólido =
+ * conquistado; vazado = agora, que ainda não é registro). Sem cartões empilhados. */
+
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.375rem 1.5rem 1.5rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 1.25rem;
+  background: hsl(var(--surface));
+  scroll-margin-top: 5rem;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid hsl(var(--border) / 0.7);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font: 700 1.25rem/1.2 var(--font-heading);
+  letter-spacing: -0.015em;
+  color: hsl(var(--foreground));
+}
+
+.titleIcon {
+  width: 1.125rem;
+  height: 1.125rem;
+  color: hsl(var(--primary-ink));
+}
+
+.headNote {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: hsl(var(--muted-foreground));
+}
+
+/* ---- início da jornada (nenhum ou um fechamento): a origem ---- */
+.origin {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 1.25rem 2.5rem;
+}
+
+.plot {
+  --ref: 3.75rem;
+  --now: 6.75rem;
+  position: relative;
+  height: 9.25rem;
+  margin: 0 0.25rem;
+}
+
+.plot[data-direction="down"] {
+  --ref: 6.75rem;
+  --now: 3.75rem;
+}
+
+.plot[data-direction="flat"] {
+  --ref: 4.75rem;
+  --now: 4.75rem;
+}
+
+/* Nível do primeiro fechamento: referência tracejada e neutra (não é uma série). */
+.reference {
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5625rem;
+  bottom: var(--ref);
+  border-top: 2px dashed hsl(var(--foreground) / 0.18);
+}
+
+.referenceLabel {
+  position: absolute;
+  left: 50%;
+  bottom: 0.375rem;
+  transform: translateX(-50%);
+  font-size: 0.6875rem;
+  white-space: nowrap;
+  color: hsl(var(--muted-foreground) / 0.85);
+}
+
+.plot[data-direction="down"] .referenceLabel {
+  bottom: auto;
+  top: 0.375rem;
+}
+
+.plot[data-first="no"] .reference {
+  display: none;
+}
+
+.mark {
+  position: absolute;
+  display: block;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.mark[data-kind="first"] {
+  left: 0;
+  bottom: calc(var(--ref) - 0.5625rem);
+}
+
+.mark[data-kind="now"] {
+  right: 0;
+  bottom: calc(var(--now) - 0.5625rem);
+}
+
+.markDot {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: hsl(var(--primary));
+  box-shadow: 0 0 0 4px hsl(var(--surface));
+}
+
+.mark[data-kind="now"] .markDot {
+  border: 3px solid hsl(var(--primary));
+  background: hsl(var(--surface));
+}
+
+.markValue {
+  position: absolute;
+  bottom: 1.5rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  white-space: nowrap;
+  font: 800 1.625rem/1 var(--font-heading);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: hsl(var(--foreground));
+}
+
+.mark[data-kind="first"] .markValue {
+  left: 0;
+  color: hsl(var(--primary-ink));
+}
+
+.mark[data-kind="now"] .markValue {
+  right: 0;
+}
+
+.markValue small {
+  font: 600 0.8125rem/1 var(--font-sans);
+  letter-spacing: 0;
+  color: hsl(var(--muted-foreground));
+}
+
+/* Variação observada: do nível do primeiro fechamento até o agora, na vertical do agora. */
+.delta {
+  position: absolute;
+  right: calc(0.5625rem - 1px);
+  bottom: min(var(--ref), var(--now));
+  height: calc(max(var(--ref), var(--now)) - min(var(--ref), var(--now)) - 0.5625rem);
+  border-left: 2px dotted hsl(var(--primary) / 0.8);
+}
+
+.plot[data-direction="down"] .delta {
+  bottom: calc(var(--now) + 0.5625rem);
+}
+
+.deltaValue {
+  position: absolute;
+  top: 50%;
+  right: 0.625rem;
+  transform: translateY(-50%);
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background: hsl(var(--primary) / 0.14);
+  font: 800 0.8125rem/1.2 var(--font-heading);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: hsl(var(--primary-ink));
+}
+
+.axis {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid hsl(var(--border));
+}
+
+.axisTick {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  color: hsl(var(--muted-foreground));
+}
+
+.axisTick strong {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: hsl(var(--foreground));
+}
+
+.axisTick[data-kind="now"] {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.originText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.originLead {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: hsl(var(--foreground));
+}
+
+.originLead strong {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--primary-ink));
+}
+
+.caption {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: hsl(var(--muted-foreground));
+}
+
+/* ---- vários dias: a série ---- */
+.series {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.lead {
+  margin: 0;
+  font-size: 1rem;
+  color: hsl(var(--foreground));
+}
+
+.lead strong {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.chartWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.annotations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.annotation {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 999px;
+  font-size: 0.75rem;
+  color: hsl(var(--foreground));
+}
+
+.annotation svg {
+  color: hsl(var(--primary-ink));
+}
+
+.annotation[data-kind="gap"] {
+  border-style: dashed;
+  color: hsl(var(--muted-foreground));
+}
+
+.subTitle {
+  margin: 0 0 0.625rem;
+  font: 700 0.9375rem/1.3 var(--font-heading);
+  color: hsl(var(--foreground));
+}
+
+/* Halteres: primeiro registro (vazado) → agora (sólido), na escala 0–100% da geração. */
+.slopeList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem 2.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slope {
+  display: grid;
+  grid-template-columns: minmax(7rem, 10rem) minmax(0, 1fr) 3.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 1.75rem;
+  font-size: 0.8125rem;
+}
+
+.slopeName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: hsl(var(--foreground));
+}
+
+.slopeTrack {
+  position: relative;
+  height: 0.75rem;
+  border-radius: 999px;
+  background: hsl(var(--foreground) / 0.06);
+}
+
+.slopeSpan {
+  position: absolute;
+  top: 50%;
+  height: 3px;
+  transform: translateY(-50%);
+  background: hsl(var(--primary) / 0.7);
+}
+
+.slopeFrom,
+.slopeTo {
+  position: absolute;
+  top: 50%;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+}
+
+.slopeFrom {
+  background: hsl(var(--surface));
+  border: 2px solid hsl(var(--primary-ink) / 0.7);
+}
+
+.slopeTo {
+  background: hsl(var(--primary));
+}
+
+.slopeDelta {
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--foreground));
+}
+
+.slope[data-status="added"] .slopeDelta,
+.slope[data-status="removed"] .slopeDelta {
+  font-weight: 500;
+  color: hsl(var(--muted-foreground));
+}
+
+.more > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.more[open] > summary {
+  margin-bottom: 0.5rem;
+}
+
+@media (max-width: 767px) {
+  .slopeList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 899px) {
+  .origin {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 639px) {
+  .history {
+    padding: 1.125rem 1rem 1.25rem;
+  }
+
+  .markValue {
+    font-size: 1.375rem;
+  }
+
+  .referenceLabel {
+    display: none;
+  }
+}
+
+@media (max-width: 479px) {
+  .slope {
+    grid-template-columns: 6rem minmax(0, 1fr) 3rem;
+  }
+}

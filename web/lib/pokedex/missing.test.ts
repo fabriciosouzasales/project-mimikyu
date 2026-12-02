@@ -174,14 +174,20 @@ test("titular apenas; geração fora do escopo volta ao endereço canônico; arq
   assert.match(view, /Coleção arquivada/);
 });
 
-test("P8-A: faixa 'O que falta' e links por geração; completude e ações da P8-A preservadas", () => {
-  assert.match(progress, /<MissingStrip collectionId=\{collectionId\} summary=\{summary\} \/>/);
+test("P8-A (P8-UX): a trilha usa a soma canônica da P8-B; uma ação para o detalhe; completude e lote preservados", () => {
+  // Faltantes = prontas + em outra coleção + sem carta (5399), na mesma faixa do conquistado.
+  assert.match(progress, /summary\.scope\.available/);
+  assert.match(progress, /summary\.scope\.elsewhere/);
+  assert.match(progress, /summary\.scope\.notFound/);
+  assert.match(progress, /Ver o que falta/);
   assert.match(progress, /missing === "failed"/);
-  assert.match(progress, /Ver o que falta<span className="sr-only">/);
-  // Lote, recomendação e marcos da P8-A continuam lá.
-  assert.match(progress, /label=\{`Conquistar \$\{N\.format\(generation\.ready\)\}`\}/);
+  // Ressalva D4/D5 acessível, sem virar quarta situação.
+  assert.match(progress, /summary\.unidentifiedCopies > 0/);
+  assert.match(progress, /heldUnlinkedSummary\(summary\.scope\.heldUnlinked\)/);
+  // Recomendação e lote da P8-A continuam lá; nenhuma escrita nova.
   assert.match(progress, /function NextConquest/);
-  assert.match(progress, /function WhereIAm/);
+  assert.match(progress, /function ProgressHeader/);
+  assert.doesNotMatch(progress, /\.rpc\(/);
 });
 
 test("harmonização: tipos por número só para os itens da página; rótulo do card inclui tipos e destino", () => {

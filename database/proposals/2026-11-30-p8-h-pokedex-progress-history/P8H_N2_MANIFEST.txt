@@ -1,0 +1,2 @@
+# Pokédex P8-H / N2 — segundo fechamento real (somente leitura). passo|arquivo|sha256|modo
+1|database\proposals\2026-11-30-p8-h-pokedex-progress-history\P8H_N2_readonly.sql|b4aaae6bbac50d01c35a3044f8ad2abf9822c1170972d8dcce81cc7771176f0b|gate

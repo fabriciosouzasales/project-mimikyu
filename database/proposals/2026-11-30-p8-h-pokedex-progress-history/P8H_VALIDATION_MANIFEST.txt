@@ -1,0 +1,3 @@
+# Pokédex P8-H / 5899 — validação (transação sempre desfeita; autorização própria). passo|arquivo|sha256|modo
+1|database\proposals\2026-11-30-p8-h-pokedex-progress-history\P8H_POST_readonly.sql|03f736a4547f3a6f7cc753dcbe2dd84aeeb23848ff8ddddcb73c015584dcd028|gate
+2|database\proposals\2026-11-30-p8-h-pokedex-progress-history\5899_validate_pokedex_progress_history.sql|dcc82b49da3f4e319cb3c8b221a2d9dd9e105f8109e520b2e92dafd68390f924|write

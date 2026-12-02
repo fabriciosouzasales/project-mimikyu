@@ -217,7 +217,7 @@ test("F2-1/F2-3: menus da Pokédex e da Coleção livre — só o aplicável, tu
   assert.ok(free.every((i) => i.disabledReason === null));
   assert.ok(!free.some((i) => /checklist|missing|completion|rarity|booklet/.test(i.id)), "livre: nada de completude");
   assert.ok(![...pkx, ...free].some((i) => i.id === "card-booklet"), "Caderno só em Set padrão e Master Set");
-  for (const [file, fn] of [["components/colecoes/colecoes/pokedex-collection-view.tsx", "pokedexReportItems()"], ["components/colecoes/colecoes/free-collection-view.tsx", "freeCollectionReportItems()"]] as const) {
+  for (const [file, fn] of [["components/colecoes/colecoes/pokedex-collection-view.tsx", "pokedexReportItems(collection.id)"], ["components/colecoes/colecoes/free-collection-view.tsx", "freeCollectionReportItems()"]] as const) {
     const view = code(read(file));
     assert.ok(view.includes(`items={${fn}}`), file);
     assert.ok(view.includes("{reportsAction}"), `${file}: no menu da cápsula`);

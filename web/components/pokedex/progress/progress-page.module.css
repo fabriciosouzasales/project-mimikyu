@@ -1,0 +1,805 @@
+/* Pokédex P8-UX (terceira rodada) — "Meu progresso" como trilha.
+ *
+ * Ideia dominante: UMA faixa de 0 ao total do objetivo, dividida como o produto já classifica cada
+ * espécie, e o mesmo código repetido, vertical, em cada geração. Codificação que não depende de cor:
+ *   conquistada  → dourado sólido
+ *   pronta       → dourado listrado
+ *   outra coleção→ pontilhado
+ *   sem carta    → trilho vazio
+ * Superfícies poucas: a trilha fica na página, só a próxima conquista ganha moldura.
+ * Tokens do módulo (palco R2, régua dourada, --primary/--primary-ink, fonte de títulos). */
+
+/* ---- cabeçalho integrado (P8-UX 5): identificação + número + trilha numa só composição ---- */
+/* P8-UX 8: compactação vertical só de espaços (padding, margens, altura mínima do link de volta no
+   desktop); a composição interna do cabeçalho aprovado não muda. */
+.hero.hero {
+  margin-bottom: 0;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+.head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin-top: 0.5rem;
+}
+
+@media (min-width: 768px) {
+  .hero .barLink {
+    min-height: 2.25rem;
+    margin-bottom: 0;
+  }
+}
+
+/* A região do conteúdo encosta mais no cabeçalho (mesma régua dourada, menos vão). */
+.region.region {
+  margin-top: 0.5rem;
+  padding-top: 1.5rem;
+}
+
+/* Jornada + oportunidade: no desktop largo (régua ao lado do nível), linhas de mesma altura. */
+.pair {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 1320px) {
+  .pair {
+    grid-auto-rows: 1fr;
+  }
+}
+
+/* Título à esquerda, o número da jornada à direita, na mesma linha de base. */
+.headTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+}
+
+.headTitle {
+  min-width: 0;
+}
+
+.hero h1.title {
+  font-size: clamp(2rem, 3.4vw, 2.75rem);
+  line-height: 1;
+}
+
+.headLede {
+  margin: 0.625rem 0 0;
+  font-size: 0.9375rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.figure {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.figureOwned {
+  font: 800 clamp(2.25rem, 3.6vw, 2.875rem) / 1 var(--font-heading);
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: hsl(var(--foreground));
+}
+
+.figureOf {
+  font-size: 0.9375rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.figurePct {
+  margin-left: 0.5rem;
+  padding-left: 0.875rem;
+  border-left: 1px solid hsl(var(--border));
+  font: 800 clamp(1.5rem, 2.4vw, 1.875rem) / 1 var(--font-heading);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--primary-ink));
+}
+
+.trackHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-top: 1.125rem;
+  font-size: 0.8125rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.trackNext {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3125rem;
+}
+
+.trackNext svg {
+  color: hsl(var(--primary-ink));
+}
+
+.trackNext strong {
+  font-weight: 700;
+  color: hsl(var(--foreground));
+}
+
+.trackNextHint {
+  color: hsl(var(--primary-ink));
+}
+
+.headFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin-top: 0.625rem;
+}
+
+.headFoot .fine {
+  margin: 0;
+}
+
+.legendOwned strong {
+  color: hsl(var(--primary-ink));
+}
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding-bottom: 3rem;
+}
+
+.text {
+  margin: 0;
+  max-width: 60ch;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: hsl(var(--muted-foreground));
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  text-decoration: underline;
+  text-decoration-color: hsl(var(--primary));
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.3em;
+  white-space: nowrap;
+}
+
+.link:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 3px;
+  border-radius: 0.25rem;
+}
+
+/* ---- codificação comum (faixa, legenda e colunas) ---- */
+.segment[data-kind="owned"],
+.swatch[data-kind="owned"] {
+  background: hsl(var(--primary));
+}
+
+.segment[data-kind="ready"],
+.swatch[data-kind="ready"] {
+  background: repeating-linear-gradient(135deg, hsl(var(--primary) / 0.75) 0 3px, hsl(var(--primary) / 0.2) 3px 7px);
+}
+
+.segment[data-kind="elsewhere"],
+.swatch[data-kind="elsewhere"] {
+  background:
+    radial-gradient(circle at center, hsl(var(--foreground) / 0.42) 1.1px, transparent 1.5px) 0 0 / 6px 6px,
+    hsl(var(--foreground) / 0.06);
+}
+
+.segment[data-kind="none"],
+.swatch[data-kind="none"] {
+  background: hsl(var(--foreground) / 0.07);
+}
+
+/* ---- a trilha ---- */
+.trail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.statement {
+  margin: 0;
+  max-width: 34ch;
+  font: 700 clamp(1.375rem, 2.4vw, 1.875rem) / 1.25 var(--font-heading);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: hsl(var(--foreground));
+}
+
+.statementFigure {
+  font-size: 1.75em;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: hsl(var(--primary-ink));
+}
+
+.statementPct {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--muted-foreground));
+}
+
+.track {
+  position: relative;
+  margin-top: 0.5rem;
+  padding-bottom: 1.375rem;
+}
+
+.band {
+  display: flex;
+  gap: 2px;
+  height: 1rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: hsl(var(--foreground) / 0.07);
+}
+
+.band .segment {
+  min-width: 3px;
+}
+
+/* Marcos: entalhe fino sobre a faixa + rótulo logo abaixo, alinhado ao ponto exato. */
+.flag {
+  position: absolute;
+  top: -0.1875rem;
+  height: 1.375rem;
+  width: 0;
+  border-left: 1.5px solid hsl(var(--background) / 0.85);
+}
+
+.flag[data-end] {
+  border-left-color: transparent;
+}
+
+.flagLabel {
+  position: absolute;
+  top: 1.5rem;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  transform: translateX(-50%);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: hsl(var(--muted-foreground));
+}
+
+.flag[data-end] .flagLabel {
+  transform: translateX(-100%);
+}
+
+.flag[data-reached] .flagLabel {
+  color: hsl(var(--primary-ink));
+}
+
+.flag[data-next] .flagLabel {
+  color: hsl(var(--foreground));
+  font-weight: 700;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem 1.5rem;
+  margin-top: 0.75rem;
+}
+
+.legendGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding-left: 1.25rem;
+  border-left: 1px solid hsl(var(--border));
+}
+
+.legendGroupLabel {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: hsl(var(--muted-foreground));
+}
+
+.legendList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legendItem {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.legendItem strong {
+  font: 700 1rem/1 var(--font-heading);
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--foreground));
+}
+
+.swatch {
+  display: inline-block;
+  width: 1.125rem;
+  height: 0.75rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px hsl(var(--foreground) / 0.08);
+}
+
+.legendAction {
+  margin-left: auto;
+  font-size: 0.875rem;
+}
+
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid hsl(var(--border) / 0.8);
+}
+
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: hsl(var(--muted-foreground));
+}
+
+.note svg {
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+  color: hsl(var(--primary-ink));
+}
+
+.note .link {
+  margin-left: 0.25rem;
+}
+
+.fine {
+  margin: 0.875rem 0 0;
+  max-width: 72ch;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: hsl(var(--muted-foreground));
+}
+
+/* ---- a próxima conquista (a única moldura forte da página) ---- */
+.next {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem 1.5rem;
+  align-items: center;
+  align-content: center;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid hsl(var(--primary) / 0.45);
+  border-radius: 1.25rem;
+  background:
+    radial-gradient(90% 120% at 100% 50%, hsl(var(--primary) / 0.1), transparent 60%),
+    hsl(var(--surface));
+  box-shadow: 0 22px 48px -36px hsl(var(--primary) / 0.65);
+}
+
+.next:not(:has(.faces)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.nextText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.nextTitle {
+  text-wrap: balance;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font: 800 clamp(1.25rem, 1.8vw, 1.5rem) / 1.2 var(--font-heading);
+  letter-spacing: -0.025em;
+  color: hsl(var(--foreground));
+}
+
+.nextTitle svg {
+  flex-shrink: 0;
+  color: hsl(var(--primary-ink));
+}
+
+.nextLead {
+  margin: 0;
+  max-width: 52ch;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: hsl(var(--foreground));
+}
+
+.nextLead strong {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.nextActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  margin-top: 0.25rem;
+}
+
+.fineInline {
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: hsl(var(--muted-foreground));
+}
+
+/* Rostos das espécies prontas: a mesma "placa" dos cards da Pokédex Nacional, em miniatura. */
+/* P8-UX 9: uma só fileira — até cinco rostos e o contador. */
+.faces {
+  display: grid;
+  grid-auto-flow: column;
+  /* Cresce com a tela: 56 px a 1366, ~92 px a 1920 (o texto ao lado continua sem quebrar). */
+  grid-auto-columns: clamp(3.5rem, calc(6.5vw - 2.05rem), 6rem);
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid hsl(var(--border) / 0.8);
+  border-radius: 0.75rem;
+  background:
+    radial-gradient(circle at 50% 65%, hsl(var(--foreground) / 0.06), transparent 68%),
+    hsl(var(--background) / 0.6);
+}
+
+.faceArt {
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 4px hsl(0 0% 0% / 0.18));
+}
+
+.faceFallback {
+  width: 45%;
+  height: 45%;
+  color: hsl(var(--foreground) / 0.18);
+}
+
+.faceMore {
+  border-style: dashed;
+  background: transparent;
+}
+
+.faceMore span {
+  font: 700 clamp(1rem, 1.1vw, 1.25rem)/1 var(--font-heading);
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--primary-ink));
+}
+
+/* ---- o horizonte das gerações ---- */
+.skyline {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.skylineHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+}
+
+.sectionTitle {
+  margin: 0;
+  font: 700 1.25rem/1.2 var(--font-heading);
+  letter-spacing: -0.015em;
+  color: hsl(var(--foreground));
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  grid-auto-flow: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.column {
+  position: relative;
+  min-width: 0;
+}
+
+.columnLink {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  height: 100%;
+  padding: 0.75rem 0.25rem 0.875rem;
+  border: 1px solid transparent;
+  border-radius: 1rem;
+  text-decoration: none;
+  color: inherit;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.columnLink:hover {
+  background: hsl(var(--foreground) / 0.035);
+  border-color: hsl(var(--border));
+}
+
+.columnLink:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+.column[data-recommended] .columnLink {
+  border-color: hsl(var(--primary) / 0.55);
+  background: hsl(var(--primary) / 0.06);
+}
+
+.columnPct {
+  display: inline-flex;
+  align-items: center;
+  height: 1.125rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--foreground));
+}
+
+.column[data-complete] .columnPct {
+  color: hsl(var(--primary-ink));
+}
+
+.columnBar {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: min(2.25rem, 70%);
+  height: 10rem;
+  overflow: hidden;
+  border-radius: 0.625rem;
+  background: hsl(var(--foreground) / 0.07);
+}
+
+.columnBar .segment {
+  min-height: 2px;
+}
+
+.columnNumeral {
+  margin-top: 0.25rem;
+  font: 800 1.25rem/1 var(--font-heading);
+  letter-spacing: -0.02em;
+  color: hsl(var(--foreground));
+}
+
+.columnRegion {
+  min-height: 1rem;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: hsl(var(--muted-foreground));
+}
+
+.columnMark {
+  position: absolute;
+  top: -0.5rem;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
+/* ---- responsivo ---- */
+@media (max-width: 899px) {
+  .next {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Tablet: os rostos numa só fileira (menos altura, mesma leitura). */
+  .faces {
+    justify-content: start;
+  }
+}
+
+@media (max-width: 639px) {
+  .layout {
+    gap: 2rem;
+  }
+
+  .headTop {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.875rem;
+  }
+
+  .figureOwned {
+    font-size: 2.25rem;
+  }
+
+  .trackHead {
+    margin-top: 1.25rem;
+  }
+
+  .statement {
+    font-size: 1.25rem;
+  }
+
+  .legend {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.625rem;
+  }
+
+  .legendGroup {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.375rem;
+    padding-left: 0.875rem;
+  }
+
+  .legendList {
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  .legendItem {
+    align-items: flex-start;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+  }
+
+  .legendItem .swatch {
+    margin-top: 0.15rem;
+    flex-shrink: 0;
+  }
+
+  .legendAction {
+    margin-left: 0;
+  }
+
+  .legendAction .link,
+  .note .link {
+    min-height: 2.75rem;
+  }
+
+  .note .link {
+    margin-left: 0;
+  }
+
+
+  .next {
+    padding: 1.125rem;
+  }
+
+  .faces {
+    grid-auto-columns: minmax(0, 3.25rem);
+    gap: 0.375rem;
+  }
+
+  /* Celular: o horizonte deita — uma linha por geração com numeral, região, a mesma faixa
+     (conquistado à esquerda) e o percentual. Nove linhas curtas, sem cartões. */
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-flow: row;
+    gap: 0.125rem;
+  }
+
+  .columnLink {
+    display: grid;
+    grid-template-columns: 2.25rem 4.25rem minmax(0, 1fr) 2.75rem;
+    grid-template-areas: "num region bar pct";
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.75rem;
+  }
+
+  .columnNumeral {
+    grid-area: num;
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .columnRegion {
+    grid-area: region;
+    min-height: 0;
+    font-size: 0.8125rem;
+    color: hsl(var(--foreground));
+  }
+
+  .columnBar {
+    grid-area: bar;
+    flex-direction: row-reverse;
+    width: 100%;
+    height: 0.75rem;
+    border-radius: 999px;
+  }
+
+  .columnBar .segment {
+    min-height: 0;
+    min-width: 2px;
+  }
+
+  .columnPct {
+    grid-area: pct;
+    justify-content: flex-end;
+    font-size: 0.8125rem;
+  }
+
+  .columnMark {
+    top: 50%;
+    left: auto;
+    right: 0.375rem;
+    transform: translateY(-50%);
+  }
+
+  .column[data-recommended] .columnPct {
+    padding-right: 1.5rem;
+  }
+
+  .column[data-recommended] .columnLink {
+    grid-template-columns: 2.25rem 4.25rem minmax(0, 1fr) 4.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .columnLink {
+    transition: none;
+  }
+}
