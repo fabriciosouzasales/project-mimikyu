@@ -1,0 +1,4 @@
+# Pokédex P9-2 / 5403+5404 — leituras do acervo por espécie e da espécie da variante. passo|arquivo|sha256|modo
+1|database\proposals\2026-12-02-p9-2-species-inventory-reads\P92_PRE_readonly.sql|364e50631c50cbb4921188cc040f426c7c3fc45f42316f99b77309696ca68799|gate
+2|database\proposals\2026-12-02-p9-2-species-inventory-reads\5403_5404_create_p9_species_inventory_reads.sql|792d3c76e534ef8d05703b1c1b15b5e86d82d8635854f9c9bf30c80418411d0f|write
+3|database\proposals\2026-12-02-p9-2-species-inventory-reads\P92_POST_readonly.sql|9d1efabda15936755d05f145548c119bb4449192136faf808573c16507fbbea0|gate

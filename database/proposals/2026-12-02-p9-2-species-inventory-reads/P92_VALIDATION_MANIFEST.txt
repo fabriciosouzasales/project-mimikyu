@@ -1,0 +1,3 @@
+# Pokédex P9-2 / 5900 — validação funcional e de isolamento (transação somente leitura). Modo write só porque o executor v1.4 aceita em read/gate apenas um SELECT único (precedentes 5898/5899). PASS = verify_p92_5900_result.py (README §5). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-02-p9-2-species-inventory-reads\P92_POST_readonly.sql|9d1efabda15936755d05f145548c119bb4449192136faf808573c16507fbbea0|gate
+2|database\proposals\2026-12-02-p9-2-species-inventory-reads\5900_validate_p9_species_inventory_reads.sql|e71e20f56cde8684e1395ff4d4fd5bf81ab9e02d55231f3904e533a1c8c44ae6|write

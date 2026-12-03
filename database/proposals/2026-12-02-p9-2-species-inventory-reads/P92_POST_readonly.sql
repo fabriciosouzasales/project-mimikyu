@@ -1,0 +1,15 @@
+/*
+Pokédex P9-2 — 5403/5404: POST SOMENTE LEITURA (um SELECT, modo gate). PASS = booleanos true e
+dependencias_md5 igual ao do PRE (vizinhas intocadas).
+*/
+
+select jsonb_build_object(
+  'executor',               current_user,
+  'funcoes_criadas',        to_regprocedure('public.get_my_species_inventory_items(integer, integer, integer, text)') is not null and to_regprocedure('public.get_card_variant_species(uuid)') is not null,
+  'definer_search_path',    (select bool_and(p.prosecdef and p.proconfig = array['search_path=""'] and p.provolatile = 's') from pg_catalog.pg_proc p where p.oid in (to_regprocedure('public.get_my_species_inventory_items(integer, integer, integer, text)'), to_regprocedure('public.get_card_variant_species(uuid)'))),
+  'execute_so_authenticated', pg_catalog.has_function_privilege('authenticated', 'public.get_my_species_inventory_items(integer, integer, integer, text)', 'EXECUTE') and pg_catalog.has_function_privilege('authenticated', 'public.get_card_variant_species(uuid)', 'EXECUTE') and not pg_catalog.has_function_privilege('anon', 'public.get_my_species_inventory_items(integer, integer, integer, text)', 'EXECUTE') and not pg_catalog.has_function_privilege('anon', 'public.get_card_variant_species(uuid)', 'EXECUTE'),
+  'retorno_5403',           pg_catalog.pg_get_function_result(to_regprocedure('public.get_my_species_inventory_items(integer, integer, integer, text)')) = 'TABLE(card_variant_id uuid, language_code text, language_name text, card_name text, collector_number text, collector_total integer, card_set_code text, card_set_name text, is_default_variant boolean, variant_label text, image_path text, variant_type_code text, rarity_code text, copies_total integer, copies_free integer, copies_allocated integer, last_added_at timestamp with time zone, items_total bigint, copies_sum bigint, free_sum bigint, allocated_sum bigint)',
+  'retorno_5404',           pg_catalog.pg_get_function_result(to_regprocedure('public.get_card_variant_species(uuid)')) = 'TABLE(national_dex_number integer, species_name text)',
+  'mapa_sem_acesso_direto', (select c.relrowsecurity from pg_catalog.pg_class c where c.oid = 'public.card_primary_species'::regclass) and not exists (select 1 from pg_catalog.pg_policies p where p.tablename = 'card_primary_species' and p.policyname <> 'catalog_admin_select'),
+  'dependencias_md5',       md5(coalesce((select md5(p.prosrc) from pg_catalog.pg_proc p where p.oid = to_regprocedure('public.get_my_inventory_items(text, text, text, uuid, boolean, text, integer, integer, uuid, boolean)')), '') || coalesce((select md5(p.prosrc) from pg_catalog.pg_proc p where p.oid = to_regprocedure('public.get_my_inventory_item_copies(uuid, text)')), '') || coalesce((select md5(p.prosrc) from pg_catalog.pg_proc p where p.oid = to_regprocedure('public.get_my_pokedex_positions(uuid, text, text, integer, integer)')), '') || coalesce((select md5(p.prosrc) from pg_catalog.pg_proc p where p.oid = to_regprocedure('public.get_catalog_cards_for_species(uuid, integer, integer)')), ''))
+) as p92_post;
