@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Situação | **EXECUTADA e VALIDADA no LIVE (2026-12-03, v1.2 auditada).** 5403/5404 implantadas (`run-20261203T002628Z`) e 5900 PASS pelo verificador (`run-20261203T002704Z`); cópia canônica em `database/schema/`. Ver §7. |
+| Situação | **EXECUTADA e VALIDADA no LIVE (2026-12-03, v1.2 auditada).** 5403/5404 implantadas (`run-20261203T002628Z`) e 5900 PASS pelo verificador (`run-20261203T002704Z`); cópia canônica em `database/schema/`. Ver §7–§8. |
 | Risco | **BAIXO-MÉDIO**: duas funções novas, somente leitura, `SECURITY DEFINER`; nenhuma tabela, dado, política ou função existente alterada. O ponto sensível é o isolamento do acervo (D1). |
 | Contrato | `docs/05d-colecoes-e-usuarios.md` §Pokédex P9 (P9-01 "No meu acervo", P9-04 carta → espécie; D1–D5) |
 | Padrão | STD-005 (V03–V14 aplicáveis; V02 não se aplica) |
@@ -124,3 +124,7 @@ Regras: espécie = `card_primary_species` (PK `card_id` → uma espécie por car
 | Verificador | `verify_p92_5900_result.py` sobre `run-20261203T002704Z` | **PASS** (exit 0): pacote íntegro, gate do passo 1, exit ≠ 0, resposta única da API com SQLSTATE `P92OK`, sentinela completa: `itens=39 exemplares=96 livres=58 alocados=38 ms=56.5 segundo titular testado`. |
 
 O verificador foi executado depois, sobre os arquivos do registro (só leitura), fora do Windows; a 5900 não foi repetida. Cópia canônica (rodada C): `database/schema/5403_5404_create_p9_species_inventory_reads.sql` — só o bloco de status difere; do `begin;` ao `commit;` idêntica à proposta (sha256 da proposta `792d3c76…`).
+
+## 8. Interface P9-2B — investigação dos HTTP 404 (2026-12-03)
+
+**CLOSED — sem bloqueador reproduzido; origem histórica indeterminada.** Três "Failed to load resource … 404" no console do navegador de inspeção, sem URL nem initiator recuperáveis. Pela ordem no console, anteriores à criação dos arquivos da P9-2B, durante recompilações do servidor de desenvolvimento; causa raiz não demonstrada; não registrados como corrigidos. Sessão limpa (ficha Pikachu → galeria → Mostrar mais → detalhe da carta → "#025 Pikachu" → ficha Necrozma): 0 requisições 404, 0 erros no console, todas as imagens carregadas. Limitações: sem "Disable cache", sem requisições de outra origem no registro de rede (conferidas na página e pelo console), sem `npm run build`.

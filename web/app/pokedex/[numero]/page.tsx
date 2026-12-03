@@ -6,6 +6,7 @@ import { AppShell } from "@/components/app-shell/app-shell";
 import { Pokeball } from "@/components/icons/pokeball-icon";
 import { SpeciesDetailView } from "@/components/pokedex/detail/species-detail-view";
 import { SpeciesInMyPokedex, SpeciesInMyPokedexSkeleton } from "@/components/pokedex/detail/species-in-my-pokedex";
+import { SpeciesInMyInventory, SpeciesInMyInventorySkeleton } from "@/components/pokedex/detail/species-in-my-inventory";
 import { Alert } from "@/components/ui/alert";
 import {
   getPokedexSpeciesDetail,
@@ -171,18 +172,28 @@ export default async function PokedexSpeciesPage({ params, searchParams }: { par
         isFavorite={favorites?.has(nationalDexNumber) ?? false}
         favoritesAvailable={favorites !== null}
         personal={
-          // P9-1: seção pessoal em streaming — a ficha comum não espera por ela.
-          <Suspense fallback={<SpeciesInMyPokedexSkeleton />}>
-            <SpeciesInMyPokedex
-              species={{
-                nationalNumber: nationalDexNumber,
-                speciesName: result.species.species_name,
-                generationCode: result.species.generation_code,
-                generationFirstNumber: generations?.find((g) => g.generation_code === result.species.generation_code)?.first_number ?? null,
-              }}
-              retryHref={speciesDetailHref(nationalDexNumber, context)}
-            />
-          </Suspense>
+          // P9-1 / P9-2B: seções pessoais em streaming, cada uma no seu <Suspense> — a ficha comum
+          // não espera por elas, e uma não espera pela outra.
+          <>
+            <Suspense fallback={<SpeciesInMyPokedexSkeleton />}>
+              <SpeciesInMyPokedex
+                species={{
+                  nationalNumber: nationalDexNumber,
+                  speciesName: result.species.species_name,
+                  generationCode: result.species.generation_code,
+                  generationFirstNumber: generations?.find((g) => g.generation_code === result.species.generation_code)?.first_number ?? null,
+                }}
+                retryHref={speciesDetailHref(nationalDexNumber, context)}
+              />
+            </Suspense>
+            <Suspense fallback={<SpeciesInMyInventorySkeleton />}>
+              <SpeciesInMyInventory
+                nationalNumber={nationalDexNumber}
+                speciesName={result.species.species_name}
+                retryHref={speciesDetailHref(nationalDexNumber, context)}
+              />
+            </Suspense>
+          </>
         }
       />
     </AppShell>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { AlertTriangle, Box, Globe, Layers, MapPinOff, PackageOpen, SearchX, X } from "lucide-react";
 import { AcervoReportsAction } from "@/components/reports/acervo-reports-action";
 import { Button } from "@/components/ui/button";
@@ -59,6 +60,7 @@ import { CardFinishLayers, finishDataAttribute } from "./card-finish-layers";
 import { FinishPointer } from "./finish-pointer";
 import { CopyQuantityControl } from "./copy-quantity-control";
 import { CopyStorageList } from "./copy-storage-list";
+import { CardSpeciesLink } from "./card-species-link";
 import { AcervoPriceCompact, AcervoPriceTag } from "./acervo-price";
 import { type VariantPrice, priceAccessibleText } from "@/lib/pricing/variant-pricing";
 import {
@@ -805,6 +807,11 @@ function DetailContent({
           </dl>
           {/* V1-09: preço de referência NM compacto; fonte, câmbio e avisos sob demanda. */}
           <AcervoPriceCompact price={price} variantName={variant} languageCode={item.languageCode} now={priceNow} />
+          {/* P9-04: espécie principal da carta (5404) em streaming — o detalhe não espera; sem
+              correspondência confirmada ou com falha de leitura, nada aparece. */}
+          <Suspense fallback={null}>
+            <CardSpeciesLink cardVariantId={item.cardVariantId} />
+          </Suspense>
         </div>
       </div>
 

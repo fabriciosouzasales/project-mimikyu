@@ -1,0 +1,51 @@
+/* Pokédex P9-04 — vínculo carta → espécie no detalhe do Meu acervo. Uma linha discreta,
+   abaixo dos fatos da carta: referência contextual, não um novo bloco de catálogo. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  margin: 0.875rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.icon {
+  width: 0.9375rem;
+  height: 0.9375rem;
+  flex-shrink: 0;
+  color: hsl(var(--muted-foreground));
+}
+
+.label {
+  color: hsl(var(--muted-foreground));
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  min-height: 2.75rem;
+  margin-block: -0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--primary-ink));
+  text-decoration: underline;
+  text-decoration-color: hsl(var(--primary) / 0.45);
+  text-underline-offset: 3px;
+}
+
+.link:hover {
+  text-decoration-color: currentColor;
+}
+
+.link:focus-visible {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.chevron {
+  width: 0.875rem;
+  height: 0.875rem;
+}

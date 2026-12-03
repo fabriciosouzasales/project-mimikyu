@@ -1,0 +1,262 @@
+/*
+ * Pokédex P9-2B — "No meu acervo": as cartas físicas do colecionador na ficha da espécie.
+ *
+ * Mesmo eixo de 40rem de "Nas minhas Pokédex" (P9-1) logo acima — a sequência pessoal fica
+ * coerente e a espécie continua protagonista. As cartas usam o vocabulário do Meu acervo
+ * (moldura 8:11, pilha de exemplares, acabamento, hover de 180 ms) importando as classes de
+ * `acervo.module.css`; aqui só a composição, o resumo e o rodapé.
+ *
+ * As três variáveis da carta são as mesmas do `.root` do Meu acervo (sombra e raio são locais
+ * daquela superfície; repetidas aqui para a carta ter a mesma presença na ficha).
+ */
+.section {
+  --acervo-card-shadow: 0 1px 2px hsl(var(--foreground) / 0.08), 0 8px 18px -10px hsl(var(--foreground) / 0.35);
+  --acervo-card-shadow-hover: 0 2px 4px hsl(var(--foreground) / 0.1), 0 18px 32px -14px hsl(var(--foreground) / 0.45);
+  --acervo-card-radius: 4.6% / 3.4%;
+  width: 100%;
+  max-width: 40rem;
+  margin-top: 2.5rem;
+  text-align: left;
+}
+
+:global(.dark) .section {
+  --acervo-card-shadow: 0 1px 2px hsl(0 0% 0% / 0.5), 0 10px 22px -10px hsl(0 0% 0% / 0.8);
+  --acervo-card-shadow-hover: 0 2px 6px hsl(0 0% 0% / 0.55), 0 22px 40px -14px hsl(0 0% 0% / 0.9);
+}
+
+@media (min-width: 1024px) {
+  .section {
+    margin: 2.75rem auto 0;
+  }
+}
+
+/* ---- resumo: uma linha de leitura rápida, sem números em destaque gráfico ---- */
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.75rem;
+  row-gap: 0.125rem;
+  margin: -0.25rem 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.headline {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+}
+
+.balance {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.8125rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.balance::before {
+  content: "";
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.7;
+}
+
+/* ---- grade: 4 cartas por linha no eixo de 40rem, 3 no tablet estreito, 2 no celular ---- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.25rem, 1fr));
+  gap: 1.5rem 1rem;
+  margin: 1.125rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 559px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 0.875rem;
+  }
+}
+
+.tile {
+  height: 100%;
+}
+
+.meta {
+  margin-top: 0.75rem;
+  padding: 0 0.125rem;
+  min-width: 0;
+}
+
+/* Disponibilidade: informação, não destaque. Mistura (livre + alocado) ganha contraste. */
+.availability {
+  margin-top: 0.3125rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--foreground) / 0.78);
+}
+
+.availability[data-state="allocated"] {
+  color: hsl(var(--muted-foreground));
+  font-weight: 500;
+}
+
+/* ---- rodapé: progresso + "Mostrar mais" ---- */
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-top: 1.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid hsl(var(--border) / 0.7);
+}
+
+.progress {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--muted-foreground));
+}
+
+@media (max-width: 559px) {
+  .footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    text-align: center;
+  }
+}
+
+/* ---- avisos (mudança no acervo, falha de um lote) ---- */
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-top: 1.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.875rem;
+  background: hsl(var(--background) / 0.55);
+}
+
+.noticeIcon {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.noticeIconDanger {
+  color: hsl(var(--destructive));
+}
+
+.noticeText {
+  flex: 1 1 16rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: hsl(var(--foreground));
+}
+
+.emptyAfterRefresh {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: hsl(var(--muted-foreground));
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.gallery {
+  position: relative;
+}
+
+/* ---- carregamento: mesma geometria da grade (sem salto quando as cartas chegam) ---- */
+.skeletonSummary {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.125rem;
+}
+
+.skeletonSummary span {
+  height: 0.75rem;
+  width: 14rem;
+  max-width: 55%;
+  border-radius: 999px;
+  background: hsl(var(--foreground) / 0.07);
+}
+
+.skeletonSummary span + span {
+  width: 8rem;
+  max-width: 30%;
+}
+
+.skeletonGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.25rem, 1fr));
+  gap: 1.5rem 1rem;
+  margin-top: 1.375rem;
+}
+
+@media (max-width: 559px) {
+  .skeletonGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 0.875rem;
+  }
+}
+
+.skeletonTile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.skeletonArt {
+  aspect-ratio: 8 / 11;
+  border-radius: 4.6% / 3.4%;
+  background: hsl(var(--foreground) / 0.07);
+  margin-bottom: 0.25rem;
+}
+
+.skeletonLine,
+.skeletonLineShort {
+  height: 0.625rem;
+  border-radius: 999px;
+  background: hsl(var(--foreground) / 0.07);
+}
+
+.skeletonLine {
+  width: 80%;
+}
+
+.skeletonLineShort {
+  width: 55%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeletonArt,
+  .skeletonLine,
+  .skeletonLineShort,
+  .skeletonSummary span {
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
