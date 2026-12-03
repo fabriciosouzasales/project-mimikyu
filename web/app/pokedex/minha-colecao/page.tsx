@@ -20,6 +20,8 @@ import { MY_POKEDEX_COLLECTION_PATH, accessiblePokedexCollections, myPokedexColl
 import { readMyPokedexSources } from "@/lib/pokedex/my-collection-queries";
 import { createClient } from "@/lib/supabase/server";
 import { getCachedUser } from "@/lib/supabase/request-auth-cache";
+import { EntryRedirect } from "@/components/pokedex/entry-redirect";
+import MinhaColecaoLoading from "./loading";
 
 export const metadata: Metadata = { title: "Minha coleção · Pokédex" };
 
@@ -64,7 +66,14 @@ export default async function MinhaColecaoPokedexPage() {
   }
 
   const entry = myPokedexEntry(accessiblePokedexCollections(owned, shared));
-  if (entry.kind === "single") redirect(myPokedexCollectionHref(entry.id));
+  // INC-P8-P9-01: sem `redirect()` aqui (ver EntryRedirect) — o esqueleto continua visível na troca.
+  if (entry.kind === "single") {
+    return (
+      <EntryRedirect href={myPokedexCollectionHref(entry.id)}>
+        <MinhaColecaoLoading />
+      </EntryRedirect>
+    );
+  }
 
   if (entry.kind === "none") {
     const locations = await getMyStorageLocations(supabase);

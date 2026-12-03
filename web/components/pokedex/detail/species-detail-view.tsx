@@ -55,6 +55,7 @@ export function SpeciesDetailView({
   context,
   isFavorite = false,
   favoritesAvailable = false,
+  personal = null,
 }: {
   species: PokedexSpeciesDetail;
   /** Texto oficial em inglês (P3d) — presente só quando a ficha tem descrição editorial pt-BR. */
@@ -73,6 +74,11 @@ export function SpeciesDetailView({
   isFavorite?: boolean;
   /** P6: `false` = leitura de favoritos indisponível. */
   favoritesAvailable?: boolean;
+  /**
+   * P9-1: seção pessoal ("Nas minhas Pokédex"), carregada à parte (Suspense) — a ficha comum não
+   * espera por ela e é idêntica para todos os usuários.
+   */
+  personal?: React.ReactNode;
 }) {
   const fromFavorites = context.origin === "favoritos";
   const originLabel = fromFavorites ? "Pokémon Favoritos" : "Pokédex Nacional";
@@ -308,6 +314,8 @@ export function SpeciesDetailView({
         ) : !species.profile_available ? (
           <p className={styles.note}>Os dados de referência desta espécie ainda não foram carregados.</p>
         ) : null}
+
+        {personal}
 
         <div className={styles.neighborMobileRow}>
           {previous && prevHref ? (

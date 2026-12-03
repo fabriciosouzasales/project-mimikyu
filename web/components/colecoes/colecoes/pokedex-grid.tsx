@@ -21,6 +21,7 @@ import {
   stateTag,
 } from "@/lib/colecoes/pokedex";
 import { speciesArtworkUrl } from "@/lib/pokedex/artwork";
+import { CONQUER_PARAM } from "@/lib/pokedex/species-collections";
 import { CARD_GRID_SIZES as GRID_SIZES, CardArt } from "../acervo/card-art";
 import { POKEDEX_DIALOG_CLOSED_EVENT } from "./pokedex-bulk-link";
 import { PokedexPositionPanel } from "./pokedex-position-panel";
@@ -63,6 +64,7 @@ export function PokedexGrid({
   label,
   linkable = false,
   focusNumber = null,
+  openFocused = false,
   prices = null,
   priceStatus = null,
   priceNow = 0,
@@ -80,6 +82,12 @@ export function PokedexGrid({
   linkable?: boolean;
   /** Número nacional para levar à vista e destacar (busca, UX-04). */
   focusNumber?: number | null;
+  /**
+   * P9-1 (D6): intenção explícita de conquista vinda da ficha da espécie (`?conquistar=1`). Além de
+   * destacar, abre o painel EXISTENTE da posição — uma vez — e tira o sinal da URL, para que fechar,
+   * recarregar ou voltar não reabra. Não vincula nada: o painel segue o fluxo de sempre (5208/5210).
+   */
+  openFocused?: boolean;
   /** V1-09 Fase B: preço do exemplar representante (chave = posição). */
   prices?: PositionPrices | null;
   /** Estado da leitura de preços da página do servidor (CORRECTION-01). */
@@ -217,9 +225,16 @@ export function PokedexGrid({
     element.focus({ preventScroll: true });
     setHighlighted(target.positionId);
     setAnnounce(`#${formatDex(target.number)} ${target.speciesName}.`);
+    if (openFocused) {
+      // Consome o sinal: a URL fica com a navegação comum (`?geracao=&n=`), sem nova entrada no histórico.
+      const url = new URL(window.location.href);
+      url.searchParams.delete(CONQUER_PARAM);
+      window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+      if (linkable && !renderPanel) setOpenPosition(target);
+    }
     const timer = window.setTimeout(() => setHighlighted(null), 2400);
     return () => window.clearTimeout(timer);
-  }, [focusNumber, items, initial]);
+  }, [focusNumber, items, initial, openFocused, linkable, renderPanel]);
 
   const offset = nextOffset(items.length, count);
 

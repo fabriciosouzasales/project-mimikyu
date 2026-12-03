@@ -3,6 +3,7 @@ import { parsePositionFilter } from "@/lib/colecoes/colecoes";
 import { type CollectionSummary, attachCoverLogos, getCoverLogoUrls, getMyPokedexPositions, getPokedexGenerationOptions } from "@/lib/colecoes/colecoes-queries";
 import { wantsRegister } from "@/lib/colecoes/collection-add";
 import { parseGenerationFilter, parseJumpNumber, pokedexHeroLineup, pokedexHeroPicks } from "@/lib/colecoes/pokedex";
+import { parseConquerIntent } from "@/lib/pokedex/species-collections";
 import { getMyPokedexFavorites, getPokedexSpeciesByNumbers } from "@/lib/pokedex/queries";
 import { getPokedexPositionPrices } from "@/lib/pricing/position-pricing-queries";
 import { createClient } from "@/lib/supabase/server";
@@ -67,6 +68,7 @@ export async function PokedexCollectionScreen({
       filter={filter}
       generation={generation}
       focusNumber={parseJumpNumber(query)}
+      openFocused={parseConquerIntent(query)}
       positions={positionsPage}
       options={options}
       heroLineup={heroLineup}

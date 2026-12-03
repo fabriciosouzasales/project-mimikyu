@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AlertTriangle, ArrowLeft, TrendingUp } from "lucide-react";
 import { AppShell } from "@/components/app-shell/app-shell";
+import { EntryRedirect } from "@/components/pokedex/entry-redirect";
 import { Shelf } from "@/components/colecoes/colecoes/library-view";
 import { PokedexLens } from "@/components/pokedex/detail/pokedex-lens";
 import { Pokeball } from "@/components/icons/pokeball-icon";
@@ -18,6 +19,7 @@ import { readMyPokedexSources } from "@/lib/pokedex/my-collection-queries";
 import { MY_POKEDEX_PROGRESS_PATH, myPokedexProgressHref } from "@/lib/pokedex/progress";
 import { createClient } from "@/lib/supabase/server";
 import { getCachedUser } from "@/lib/supabase/request-auth-cache";
+import MeuProgressoLoading from "./loading";
 
 export const metadata: Metadata = { title: "Meu progresso · Pokédex" };
 
@@ -64,7 +66,14 @@ export default async function MeuProgressoPage() {
 
   // Só as próprias (titular). Compartilhadas não entram: o progresso mostra o acervo de quem vê.
   const entry = myPokedexEntry(accessiblePokedexCollections(owned, []));
-  if (entry.kind === "single") redirect(myPokedexProgressHref(entry.id));
+  // INC-P8-P9-01: sem `redirect()` aqui (ver EntryRedirect) — o esqueleto continua visível na troca.
+  if (entry.kind === "single") {
+    return (
+      <EntryRedirect href={myPokedexProgressHref(entry.id)}>
+        <MeuProgressoLoading />
+      </EntryRedirect>
+    );
+  }
 
   if (entry.kind === "none") {
     const sharedOnly = accessiblePokedexCollections([], shared).length > 0;

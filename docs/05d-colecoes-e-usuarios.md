@@ -1365,6 +1365,12 @@ Sempre visível, inclusive sem a flag (só leitura):
 
 **Transição:** próxima etapa **P9 — Integração Pokédex × Collection** (ROADMAP, Etapa 2), em descoberta funcional; nenhuma implementação autorizada.
 
+## Pokédex P9 — Integração Pokédex × Collection (2026-12-02)
+
+**P9-0 (diagnóstico) e sequência aprovada pelo proprietário:** P9-1 = P9-02 (situação da espécie nas Pokédex do titular) + P9-03 (conquista contextual); P9-2 = P9-01 (minhas cartas da espécie) + P9-04 (carta → espécie), em rodada futura. Decisões D1–D6 aprovadas: dados pessoais carregados à parte, só do titular, sem cache compartilhado (D1); sem inferência de espécie (D2); só Pokédex próprias, arquivadas só para consulta (D3); só contratos existentes — 5204, 5208, 5210 (D4); exemplares ≠ cartas diferentes, conquista só pela fonte canônica (D5); abertura do painel só com sinal explícito (D6).
+
+**P9-1 — implementada localmente (sem SQL novo, sem publicação):** seção "Nas minhas Pokédex" na ficha da espécie, em streaming (`<Suspense>`), uma linha por coleção Pokédex própria (`get_my_collections`; a 5311 não é lida). Situação = `acervo_state` da 5204 com a geração da espécie e o deslocamento dela (uma linha por coleção; fallback para a geração inteira): conquistada (carta representante e miniatura, "Ver na coleção"), pronta ("N exemplares livres", "Conquistar nesta coleção"), em outra coleção, sem exemplar, fora do objetivo (leitura ok sem posição), arquivada (etiqueta, sem ação) e falha de leitura por coleção; sem Pokédex → convite para criar. "Conquistar nesta coleção" leva a `/pokedex/minha-colecao/[id]?geracao=G&n=N&conquistar=1`: a grade destaca a posição e abre uma vez o painel existente (5208/5210), sem vincular nada; o sinal sai da URL por `replaceState` (fechar, recarregar ou voltar não reabre). `?geracao=&n=` sem o sinal mantém o comportamento anterior. Homologação pendente.
+
 ## Product / UX Traceability — Pokédex
 
 > **O que esta seção é.** Memória de produto: o significado das decisões **já implementadas e congeladas** nas Fatias A–E, registrado aqui para que as futuras fases de read models de UX e de frontend não percam o contexto.

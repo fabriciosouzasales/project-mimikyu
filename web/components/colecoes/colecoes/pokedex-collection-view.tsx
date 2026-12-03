@@ -66,6 +66,7 @@ export function PokedexCollectionView({
   filter,
   generation,
   focusNumber = null,
+  openFocused = false,
   positions,
   options,
   heroLineup = [],
@@ -84,6 +85,8 @@ export function PokedexCollectionView({
   generation: string | null;
   /** Número nacional em destaque depois de uma busca (`?n=`, UX-04). */
   focusNumber?: number | null;
+  /** P9-1 (D6): `?conquistar=1` — abre o painel existente da posição destacada, uma vez. */
+  openFocused?: boolean;
   /** `null` = leitura falhou. */
   positions: PokedexPositionsPage | null;
   /** 5201 com a coleção. `null` = leitura falhou (filtro por geração some). */
@@ -403,6 +406,7 @@ export function PokedexCollectionView({
             label={gridLabel}
             linkable={linkable}
             focusNumber={focusNumber}
+            openFocused={openFocused}
             prices={positionPrices}
             priceStatus={priceStatus}
             priceNow={priceNow}

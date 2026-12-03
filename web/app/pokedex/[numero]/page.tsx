@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { cache } from "react";
+import { Suspense, cache } from "react";
 import { AppShell } from "@/components/app-shell/app-shell";
 import { Pokeball } from "@/components/icons/pokeball-icon";
 import { SpeciesDetailView } from "@/components/pokedex/detail/species-detail-view";
+import { SpeciesInMyPokedex, SpeciesInMyPokedexSkeleton } from "@/components/pokedex/detail/species-in-my-pokedex";
 import { Alert } from "@/components/ui/alert";
 import {
   getPokedexSpeciesDetail,
@@ -169,6 +170,20 @@ export default async function PokedexSpeciesPage({ params, searchParams }: { par
         context={context}
         isFavorite={favorites?.has(nationalDexNumber) ?? false}
         favoritesAvailable={favorites !== null}
+        personal={
+          // P9-1: seção pessoal em streaming — a ficha comum não espera por ela.
+          <Suspense fallback={<SpeciesInMyPokedexSkeleton />}>
+            <SpeciesInMyPokedex
+              species={{
+                nationalNumber: nationalDexNumber,
+                speciesName: result.species.species_name,
+                generationCode: result.species.generation_code,
+                generationFirstNumber: generations?.find((g) => g.generation_code === result.species.generation_code)?.first_number ?? null,
+              }}
+              retryHref={speciesDetailHref(nationalDexNumber, context)}
+            />
+          </Suspense>
+        }
       />
     </AppShell>
   );
