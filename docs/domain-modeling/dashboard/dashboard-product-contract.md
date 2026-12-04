@@ -1,0 +1,907 @@
+# Dashboard do Colecionador — Fundação de produto (Etapa 3)
+
+| Campo | Valor |
+|---|---|
+| **Documento** | Fundação de produto do Dashboard do Colecionador — visão, decisões, escopo, descoberta e questões abertas |
+| **Arquivo** | `docs/domain-modeling/dashboard/dashboard-product-contract.md` |
+| **Versão** | 0.13 |
+| **Status** | **IMPLEMENTAÇÃO INCREMENTAL AUTORIZADA** (2026-12-03). **DASH-V1-01 IMPLEMENTADO localmente** (Visão geral inicial + navegação temática; §14), **refinado no DASH-V1-02** (Visão geral mais leve + 3 cartas mais valiosas; §15) e no **DASH-V1-03** (largura fluida, patrimônio analítico, "Prontas" movida para o Dashboard Pokédex; §16). **Painel Coleções IMPLEMENTADO localmente no DASH-V1-04** (§17), blocos inferiores redesenhados no DASH-V1-04A (§18, **rejeitado**) e **refeitos de forma compacta no DASH-V1-04B** (§19). Nada publicado nem homologado. Descoberta: `DASH-DISCOVERY-01`. Só os itens marcados **APROVADO** valem como requisito; o resto continua **PROPOSTO**, **EM AVALIAÇÃO** ou **DEPENDENTE**. |
+| **Autoridade** | Regras de domínio continuam nos contratos de origem: completude (5188, C-01–C-37), Pokédex (`05d` §Pokédex P7–P9), relatórios e valor estimado (`domain-modeling/collections/reports-product-contract.md`, D7.6), Pricing (`05f-pricing.md`, regra NM), Wishlist (`wishlist-product-contract.md`). O Dashboard **apresenta e interpreta**; não redefine nenhuma regra. Em divergência, os contratos de origem vencem. |
+| **Fora de escopo** | Dashboard Conexões (V2, DASH-04), SQL, migrations, contratos, arquitetura técnica, telas definitivas, protótipos de produção. |
+| **Documentos relacionados** | `docs/ROADMAP.md` (Etapa 3), `docs/README.md`, `docs/05d-colecoes-e-usuarios.md`, `docs/05f-pricing.md`, `domain-modeling/collections/north-star-2026-10-16.md`, `domain-modeling/collections/reports-product-contract.md`, `domain-modeling/collections/wishlist-product-contract.md`, `adr/ADR-033-echarts-visualization-standard.md`, `standards/STD-004-frontend-standards.md` |
+
+---
+
+## 1. Como ler este documento
+
+Classificação obrigatória de todo item:
+
+| Rótulo | Significado |
+|---|---|
+| **APROVADO** | Decisão expressa do proprietário. Vale como requisito. |
+| **IMPLEMENTADO** | Existe no código local; não implica teste nem homologação. |
+| **TESTADO** | Verificado por testes automatizados e/ou inspeção no navegador, com evidência registrada. |
+| **HOMOLOGADO** | Aceite visual e funcional do proprietário. |
+| **PROPOSTO** | Sugestão desta descoberta, ainda sem decisão. Não é requisito. |
+| **EM AVALIAÇÃO** | Alternativa que precisa de análise adicional antes de virar proposta firme. |
+| **DESCARTADO** | Rejeitado por decisão explícita do proprietário (nenhum item até agora). |
+| **DEPENDENTE** | Definição condicionada a dado, decisão ou módulo futuro. |
+
+Fatos sobre o produto e os dados vêm marcados com **[verificado em 2026-12-03]** e a fonte. Nada aqui é especulação apresentada como fato.
+
+## 2. Visão e North Star — APROVADO
+
+> O Dashboard do Colecionador será o centro estratégico do MMKYU Collector, transformando informações sobre acervo, coleções, Pokédex e valor patrimonial em inteligência prática para orientar os próximos passos de cada colecionador.
+
+Perguntas que ele deve responder (APROVADO):
+
+1. Como está minha situação atual?
+2. Onde estou avançando?
+3. Quais objetivos merecem atenção?
+4. Que oportunidades já existem dentro do meu acervo?
+5. Como está distribuído o valor estimado do meu patrimônio?
+6. O que mudou?
+7. O que devo fazer a seguir?
+
+O Dashboard não é uma coleção decorativa de gráficos e números: seu propósito é contribuir para decisões melhores. Cadeia de valor de cada bloco: **Informação → Interpretação → Decisão → Ação.**
+
+## 3. Decisões aprovadas (DASH-01 a DASH-07) — APROVADO
+
+Origem: pedido `DASH-DISCOVERY-01` do proprietário, 2026-12-03.
+
+| ID | Decisão | Consequência registrada |
+|---|---|---|
+| DASH-01 | O Dashboard substitui a entrada atual "Visão geral" (`/`, hoje um placeholder da Etapa 0) e é a principal página de acompanhamento estratégico do colecionador. | A home autenticada passa a ser o Dashboard. |
+| DASH-02 | A V1 tem **quatro dashboards obrigatórios**: Visão geral, Coleções, Pokédex e Valor — todos com implementação funcional completa na V1, com escopos e critérios de aceite ainda a detalhar. | Nenhum dos quatro pode ser retirado da V1. |
+| DASH-03 | **Valor integralmente na V1.** A abrangência não deve ser reduzida por presunção de falta de dados; as limitações reais devem ser identificadas objetivamente (§6.4). | Análise aprofundada em §7.4. |
+| DASH-04 | **Conexões só na V2.** Indicadores definidos depois da Etapa 4 — Conexão Inteligente. Sem aba vazia, sem indicador provisório, sem experiência antecipada. | Nenhum elemento de Conexões na V1. |
+| DASH-05 | Valores inegociáveis: **Segurança** (dados, privacidade, permissões, titularidade), **Performance** (carregamento rápido, interação responsiva, acervos extensos) e **Experiência visual premium** (sofisticada, contemporânea, modular, refinada e consistente com a identidade MMKYU). | Critérios transversais de aceite de toda entrega da Etapa 3. |
+| DASH-06 | Todo indicador responde a uma pergunta relevante e, quando aplicável, orienta uma ação. | Indicador sem pergunta não entra. |
+| DASH-07 | A Visão geral sintetiza a situação, sem duplicar integralmente os dashboards especializados. | A Visão geral leva aos especializados, não os repete. |
+| DASH-08 | **Acervo é obrigatório na V1** (2026-12-04, `DASH-V1-05`). A V1 passa a ter **cinco** dashboards: Visão geral, Acervo, Coleções, Pokédex e Valor. Conexões continua reservado à V2 (DASH-04). | Amplia DASH-02 (que listava quatro); nenhum dos cinco pode ser retirado da V1. |
+
+## 4. Princípios
+
+### 4.1 Inegociáveis — APROVADO (DASH-05/06/07 e regras já vigentes no produto)
+
+- **Titularidade:** só os dados do titular autenticado; nenhum identificador de usuário vem do cliente; nada pessoal em cache compartilhado (padrão `get_my_*` / `auth.uid()`; decisões D1 da P9 e D12 do R2-F).
+- **Honestidade dos dados (herdada, já aprovada nos contratos de origem):**
+  - ausência de cotação **nunca** vira zero, e a cobertura é sempre informada (D7.6 dos relatórios);
+  - nenhuma série histórica é inventada, interpolada ou preenchida retroativamente; o acompanhamento começa no primeiro registro real (R2-F D2/D4/D6; P8-H D1);
+  - valor estimado ≠ valor de venda, de liquidação ou custo de aquisição (R2-E D12);
+  - alocado ≠ conquistado; exemplar ≠ carta diferente (P9 D5).
+- **Uma fonte por regra:** completude, conquista, situação e valor vêm das leituras canônicas já existentes; o Dashboard não cria uma segunda implementação de regra.
+- **Indicador orientado à decisão** (DASH-06) e **síntese sem duplicação** (DASH-07).
+- **DASH-UX-04 — Não redundância analítica (APROVADO, 2026-12-04, `DASH-V1-04D`).** Um novo componente visual só entra quando oferece uma pergunta, interpretação ou decisão relevante que os demais componentes não atendem suficientemente. A diversidade gráfica deve contribuir para a inteligência do Dashboard, não aumentar artificialmente a quantidade de widgets. Vale para Coleções e também para os futuros dashboards Pokédex e Valor.
+
+### 4.2 Princípios de produto — PROPOSTO
+
+- **P-01 Primeira tela = decisão.** Acima da dobra, só o que muda uma decisão hoje; o resto sob demanda.
+- **P-02 Toda métrica com contexto.** Número + referência (de quanto, desde quando, comparado a quê) + estado de confiabilidade quando aplicável (cobertura, frescor).
+- **P-03 Ação no lugar.** Cada bloco termina num destino existente do produto (coleção, posição, relatório, detalhe da carta), nunca num beco.
+- **P-04 Explicável.** Toda recomendação diz por que foi feita, com regra determinística e visível (mesmo espírito da P8-02).
+- **P-05 Iniciante e avançado.** Estado vazio que ensina o valor; profundidade progressiva para quem tem milhares de cartas.
+
+## 5. Escopo da V1 e exclusões
+
+| Item | Situação |
+|---|---|
+| Quatro dashboards: Visão geral, Coleções, Pokédex, Valor | **APROVADO** (DASH-02) |
+| Cinco dashboards: Visão geral, **Acervo**, Coleções, Pokédex, Valor | **APROVADO** (DASH-08, amplia DASH-02) |
+| Dashboard substitui a "Visão geral" atual | **APROVADO** (DASH-01) |
+| Valor completo na V1 | **APROVADO** (DASH-03) |
+| Conteúdo detalhado, indicadores e critérios de aceite de cada dashboard | **PROPOSTO** (§7) — a detalhar e aprovar |
+| Dashboard Conexões e qualquer indicador de Conexão Inteligente | **Excluído da V1 — APROVADO** (DASH-04) |
+| Marketplace, pagamentos, preço de compra/venda real, alertas de preço por notificação | **Excluído — PROPOSTO** (fora da North Star da V1; notificações dependem de canal inexistente) |
+| Coleções compartilhadas de outros titulares como parte do patrimônio | **Excluído — PROPOSTO** (patrimônio = acervo do titular; ver Q-06) |
+| Exportação de arquivo a partir do Dashboard | **Excluído — PROPOSTO** (os relatórios da V1-14 já cobrem impressão) |
+
+## 6. Inventário de capacidades e maturidade dos dados [verificado em 2026-12-03]
+
+Fontes: `05d` (Pokédex P7–P9, Collection), `05f` (Pricing), `reports-product-contract.md`, `wishlist-product-contract.md`, ROADMAP e consultas agregadas somente leitura no LIVE (sem dado pessoal além de contagens).
+
+### 6.1 Volume real hoje
+
+- **1 colecionador com acervo** (4 contas no total): 4.768 exemplares, 1.922 variantes distintas, 99,6% em pt-BR.
+- 11 coleções ativas: 8 Master Set, 1 Set padrão, 1 Pokédex, 1 livre; 2.124 exemplares alocados (44,5%).
+- 18 locais físicos, 98,9% dos exemplares com local; 9 fichários digitais.
+- 185 itens na Lista de desejos, 94 cartas favoritas, 71 espécies favoritas.
+- 98 exemplares com condição declarada diferente de NM.
+- **Consequência:** o desenho pode ser validado com um acervo grande e real, mas **estado vazio, iniciante e várias coleções Pokédex** não têm dado real (mesma limitação aceita na P7).
+
+### 6.2 Acervo e coleções
+
+| Informação existente | Perguntas que responde | Lacunas |
+|---|---|---|
+| Exemplares, itens (variante + idioma), Sets, repetidas (5159/5160/5220, relatórios R1-B/R1-G) | Quanto tenho, de quê, onde há excesso | Sem histórico de remoções: `physical_card.created_at` mostra entradas, mas exclusão não deixa rastro |
+| Completude de Set padrão e Master Set (5188), faltantes (R2-B), desejadas (R2-C) | O que falta, quão perto estou | — |
+| **Histórico de completude diário (R2-F, 5358/5359)** desde 08/11/2026, Set/Master Set | Onde estou avançando | Só a partir da ativação; Pokédex e livre fora do R2-F (Pokédex coberta pela P8-H) |
+| Locais e fichários (WHERE, V1-14 §4r–4t: distribuição, capacidade configurada) | Organização física, ocupação | Capacidade física real não modelada (C-62) |
+| Lista de desejos e favoritos | Intenção de aquisição, preferências | Sem prioridade nem orçamento (decisão D1/D2 da Wishlist) |
+
+### 6.3 Pokédex
+
+| Informação existente | Perguntas que responde | Lacunas |
+|---|---|---|
+| Progresso por coleção Pokédex e por geração (5188/5201/5204), Jornada do Treinador (10 níveis, sem persistência) | Onde estou na Pokédex | — |
+| Prontas para conquistar e o que falta por situação (5211, 5399/5400) | Oportunidades imediatas no acervo | — |
+| Próxima conquista recomendada (P8-02, regra determinística) | O que fazer a seguir | — |
+| **Histórico diário (P8-H, 5401/5402, job 209)** desde 30/11/2026 | O que mudou, ritmo | Só a partir da ativação |
+| Espécie ↔ cartas do acervo (P9, 5403/5404) | Que cartas sustentam a Pokédex | 265 cartas Pokémon sem espécie principal resolvida (P9-2A) |
+
+### 6.4 Valor e Pricing — maturidade real
+
+| Fato | Número |
+|---|---|
+| Fonte de preço ativa | JustTCG (USD, mercado internacional), refresh automático diário por Set (`05f` §A/§B); PTAX para câmbio |
+| Observações de preço | 1.763.047, de 20/08/2025 a 03/12/2026 (450 dias com observação); tipo MARKET por condição NM/LP/MP/HP/DMG |
+| Variantes do catálogo com referência NM | 35.110 de 38.253 (91,8%); 30.280 com observação nos últimos 30 dias; 19.730 nos últimos 3 dias |
+| Mapeamento de cartas | 21.034 confirmadas, 148 não encontradas, 121 pendentes, 5 rejeitadas |
+| **Acervo real** | 1.780 de 1.922 variantes possuídas com referência NM da própria variante (92,6%); 93% atualizadas nos últimos 3 dias; 23 com mais de 30 dias |
+| Exemplares com preço da variante | 4.459 de 4.768 (93,5%); mais 303 só com preço geral da carta (fallback, já sinalizado na V1-09) |
+| Profundidade histórica do acervo real | 1.555 variantes possuídas (87%) com histórico de 90+ dias; mediana de 70 dias com observação; histórico de 1 ano praticamente inexistente |
+| Câmbio USD→BRL (PTAX) | 85 cotações, **só desde 03/08/2026** |
+| Idioma | Preço **não específico de idioma** (produtos com idioma `UNDETERMINED`; a V1-09 já informa "referência do mercado internacional") |
+| Valor patrimonial já entregue | Valor estimado total do acervo, por Set, por coleção (R2-E/F2-1), Top 10, repetidas, distribuição por Set/raridade/idioma — **relatórios homologados** (V1-14) |
+| **Histórico patrimonial gravado** | **Não existe.** Nenhuma fotografia do valor do acervo ao longo do tempo |
+
+Limitações objetivas, sem reduzir o escopo (DASH-03):
+
+1. **Evolução do patrimônio** não existe como série gravada. Duas medidas diferentes são possíveis:
+   - **efeito de mercado sobre o acervo atual** (exemplares de hoje × preços do passado) — já calculável com o histórico de preços: até ~15 meses em USD e desde 03/08/2026 em BRL;
+   - **evolução real do patrimônio** (inclui entradas e saídas de exemplares) — exige uma fotografia diária própria, que só começa a existir a partir da ativação, como no R2-F e na P8-H (DEPENDENTE de fundação nova; ver Q-03).
+2. **Condição:** a referência é sempre NM; 98 exemplares têm condição declarada diferente (regra NM vigente — ver Q-04).
+3. **Idioma:** o valor de cartas em pt-BR usa a referência internacional.
+4. **Cobertura:** ~6,5% dos exemplares sem preço da própria variante; nunca vira zero.
+
+## 7. Propostas conceituais por dashboard — PROPOSTO
+
+Cada bloco segue **Pergunta → Informação → Interpretação → Decisão → Ação**. Nada desta seção está aprovado.
+
+### 7.1 Visão geral — "Onde estou e o que devo fazer agora?"
+
+**Questionamento da hipótese:** um painel com "todos os KPIs" (acervo, coleções, fichários, Pokédex, Wishlist, valor) na primeira tela contraria DASH-06/07 e as próprias referências — elas têm **um número herói** e poucos blocos decisivos. Proposta: a primeira tela tem **três camadas**, nada mais.
+
+1. **Situação (herói):** uma frase-resumo e no máximo quatro números com contexto — valor estimado (com cobertura), exemplares, progresso agregado das coleções com objetivo, nível da Jornada / progresso da Pokédex. Cada número abre o dashboard especializado.
+2. **Faça agora (protagonista):** lista curta (3–5) de **próximas ações explicadas**, vindas de regras determinísticas já existentes — ex.: "12 espécies prontas para conquistar na Minha Pokédex", "Master Set X a 4 cartas do fim", "47 exemplares sem local", "3 cartas da Lista de desejos já estão no seu acervo". Ver oportunidade O-01.
+3. **O que mudou:** desde o último acesso ou nos últimos 7 dias — posições conquistadas, completude, efeito de mercado — **só onde há histórico real**; sem histórico, o bloco diz desde quando passa a existir.
+
+Fora da primeira tela: distribuições, rankings e gráficos detalhados (vivem nos especializados).
+
+### 7.2 Coleções — "Como direcionar meus esforços para avançar meus objetivos?"
+
+- **Fatos verificáveis:** completude por coleção (5188), faltantes, posições sem carta, exemplares alocados, evolução (R2-F, Set/Master Set), organização física (locais, fichários, capacidade configurada).
+- **Interpretação proposta:**
+  - **Perto do fim:** coleções ordenadas pelo que falta, não pelo percentual (95% de um Master Set de 400 cartas são 20 faltantes);
+  - **Ritmo:** posições satisfeitas nos últimos 7/30 dias (R2-F), sem prever datas;
+  - **Aproveitamento do acervo:** exemplares que já poderiam satisfazer posições (prontos) e repetidas não alocadas;
+  - **Custo estimado para completar** (O-07): faltantes × referência NM — uma estimativa, rotulada como tal.
+- **Recomendação ≠ fato:** "qual coleção priorizar" depende de preferência pessoal; o Dashboard ordena por critérios explícitos e deixa o colecionador escolher, sem eleger "a coleção certa" (Q-07).
+- **Ações:** abrir a coleção, os faltantes, a Lista de desejos filtrada, o relatório R2-F.
+
+### 7.3 Pokédex — "Como evoluir minhas conquistas usando melhor as cartas que já possuo?"
+
+- **Princípio:** síntese e direção; a gestão continua em "Minha coleção" e "Meu progresso" (sem segunda interface).
+- **Blocos propostos:**
+  - progresso nacional e Jornada do Treinador (nível, próximo nível, faltam X);
+  - **prontas para conquistar agora** (5211/5400) com a ação única já aprovada ("Revisar e conquistar");
+  - o que falta por situação (pronto · em outra coleção · sem carta) — o retrato da P8-B, resumido;
+  - gerações mais próximas de completar;
+  - evolução (P8-H), com marcos cruzados.
+- **Questionamento:** a página "Meu progresso" já responde quase tudo isso. O dashboard Pokédex só se justifica se **conectar** a Pokédex ao resto (valor das cartas que sustentam a Pokédex, cartas desejadas que fecham espécies, cartas sem espécie resolvida). Caso contrário, duplica a P8. Recomendação: o dashboard Pokédex é um **resumo-ponte** com 3–4 blocos e leva a "Meu progresso" para o detalhe (Q-05).
+
+### 7.4 Valor — "Como está distribuído e evoluindo o valor estimado do meu patrimônio?" (aprofundado)
+
+**Definições a fixar (PROPOSTO, herdando D7.6):**
+
+- **Valor estimado conhecido:** Σ referência NM × exemplar cotado, em BRL pela PTAX do dia da observação; sempre com **cobertura** ("X de Y exemplares cotados") e **frescor** ("referências de até N dias").
+- **Base de preço:** variante própria; preço geral da carta como fallback sinalizado; sem cotação = fora da soma, nunca zero.
+- **Não é:** valor de venda, de liquidação, custo de aquisição, nem preço por condição ou idioma.
+
+**Blocos propostos:**
+
+| # | Pergunta | Informação | Decisão / ação |
+|---|---|---|---|
+| V-1 | Quanto vale o que tenho? | Valor estimado + cobertura + frescor | Confiar no número ou ver o que falta precificar |
+| V-2 | Onde está o valor? | Composição por Set/expansão, por coleção (alocado × não alocado), por idioma, por variante/acabamento, por raridade | Proteger/organizar o que concentra valor; ver coleções mais valiosas |
+| V-3 | Quão concentrado? | Participação das 10/50 cartas mais valiosas; curva de concentração | Entender risco patrimonial (poucas cartas = muito valor) |
+| V-4 | Quais são as joias? | Top cartas por valor unitário e por valor das cópias (R1-F) | Abrir a carta, conferir local e condição |
+| V-5 | O mercado mudou o meu acervo? | **Efeito de mercado** sobre o acervo atual (7/30/90 dias): variação do valor das mesmas cartas | Ver movimentos relevantes (O-06) |
+| V-6 | Meu patrimônio cresceu? | **Evolução real** (entradas e saídas + mercado) | **DEPENDENTE** da fotografia patrimonial diária (Q-03); até lá, só V-5 |
+| V-7 | Posso confiar nesse valor? | Saúde da precificação: cobertura, frescor, fallback, sem cotação, condição ≠ NM, idioma | Agir sobre lacunas (O-05) |
+| V-8 | O excesso tem valor? | Valor das cópias adicionais (R1-G) | Decidir sobre repetidas (sem marketplace) |
+
+**Decomposição obrigatória (PROPOSTO):** nunca mostrar uma única "variação do patrimônio" sem separar **mercado** de **inventário**. Até existir a fotografia patrimonial, o produto mostra só o efeito de mercado, e com esse nome.
+
+**Moeda e período:** BRL como padrão (convenção vigente). Antes de 03/08/2026 não há PTAX, então qualquer série em BRL começa nessa data e qualquer série anterior seria só em USD (Q-02). Períodos oferecidos só onde há dado: 7d/30d/90d hoje; 1 ano quando houver.
+
+## 8. Oportunidades originais — PROPOSTO
+
+Viabilidade "imediata" = possível com dados e leituras que já existem (pode exigir leitura agregada nova, a ser decidida depois). "Dependente" = exige dado ou capacidade nova.
+
+| ID | Oportunidade | Necessidade | Benefício | Público | Dados | Viabilidade | Riscos | Prioridade |
+|---|---|---|---|---|---|---|---|---|
+| O-01 | **Próximas ações explicadas** (cross-domínio) | Saber o que fazer agora | Transforma dados em ação; engajamento | Todos | P8-02, 5211, R2-B, locais, Wishlist × acervo | Imediata | Excesso de sugestões; precisa de regra estável e explicável | Alta |
+| O-02 | **Wishlist já atendida** — desejos que já estão no acervo | Evitar comprar o que já tem | Economia direta | Todos | Wishlist (C-213, indicador de posse) | Imediata | — | Alta |
+| O-03 | **Mercado × inventário** na variação de valor | Entender por que o valor mudou | Diferencial; evita interpretação errada | Avançado | Histórico de preços + fotografia patrimonial | Parcial (mercado já; inventário dependente) | Confundir as duas medidas | Alta |
+| O-04 | **Concentração patrimonial** | Saber o risco de poucas cartas | Consciência patrimonial; seguro | Médio/avançado | 3983 + acervo | Imediata | — | Média |
+| O-05 | **Saúde da precificação do meu acervo** | Confiar no número | Transparência premium | Todos | Cobertura, frescor, fallback | Imediata | — | Alta (sustenta V-1) |
+| O-06 | **Movimentos relevantes** — cartas do acervo que mais subiram ou caíram | Acompanhar o mercado do que tem | Engajamento recorrente | Médio/avançado | Histórico de preços (USD 15 meses; BRL desde 08/2026) | Imediata | Volatilidade de cartas baratas (precisa de piso de valor) | Média |
+| O-07 | **Custo estimado para completar** uma coleção | Planejar orçamento | Decisão de compra consciente | Set/Master Set | Faltantes × referência NM | Imediata para Set/Master Set | Referência ≠ preço de compra real; deve ser rotulado | Alta |
+| O-08 | **Valor da Lista de desejos** e desejos mais caros | Orçamento de aquisição | Planejamento | Todos | Wishlist + preço | Imediata | Mesma ressalva da O-07 | Média |
+| O-09 | **Organização pendente** — exemplares sem local, fichários perto da capacidade configurada | Manter o acervo físico em ordem | Utilidade diária | Todos | WHERE, V1-14 §4t | Imediata | — | Média |
+| O-10 | **Linha do tempo de marcos** (Set completado, nível da Jornada, geração concluída) | Sentir progresso | Engajamento, sensação de conquista | Todos | R2-F, P8-H | Parcial (desde a ativação de cada histórico) | Não inventar marcos anteriores | Média |
+| O-11 | **Resumo periódico** (semana/mês) | Acompanhar sem abrir o app | Retenção | Todos | Todos os acima | Dependente (canal de notificação inexistente) | Privacidade, consentimento | Baixa (pós-V1) |
+| O-12 | **Camada premium de inteligência** (O-03, O-06, O-07 avançados) | — | Monetização futura | Avançado | — | Dependente de decisão de modelo de negócio | Não fragmentar a V1 aprovada | Avaliação futura |
+
+## 9. Experiência — PROPOSTO
+
+### 9.1 Referências visuais do proprietário (anexadas ao pedido, 2026-12-03)
+
+Sete capturas de dashboards premium. Traços comuns observados:
+
+- grade modular (bento) com cartões de tamanhos diferentes;
+- **um número herói** por área e saudação pessoal;
+- controles segmentados (Mês/Trimestre/Ano) e abas em pílula;
+- acento de cor **usado com disciplina** (amarelo/dourado nas referências "CodeXR", próximo do dourado MMKYU);
+- um cartão escuro de foco por tela (tarefas);
+- preenchimento listrado/hachurado para "restante" ou "projeção" — o MMKYU já usa listrado para "possível com o acervo" na P8;
+- números grandes com decimais atenuados;
+- superfícies translúcidas (vidro) sobre fotografias de interiores.
+
+### 9.2 Reconciliação com a identidade MMKYU
+
+- **Adotar (PROPOSTO):** composição modular, hierarquia tipográfica forte, número herói, dourado disciplinado, cartão escuro de foco, listrado semântico, controles segmentados, palco/luz já usado no cabeçalho da Collection e da Pokédex.
+- **EM AVALIAÇÃO — vidro sobre fotografia:** as referências dependem de um fundo fotográfico atrás de painéis translúcidos. Isso conflita com o Design System vigente (navegação escura fixa, workspace off-white/preto profundo, superfícies sólidas), reduz o contraste dos números (legibilidade, DASH-05) e custa desempenho (`backdrop-filter` sobre áreas grandes, imagem de fundo pesada). Proposta: obter a sensação de profundidade com **superfícies em camadas, luz e sombra do próprio tema**, reservando translucidez a elementos pequenos e elevados (Q-09).
+- **Gráficos:** ECharts (ADR-033) com tema de tokens; um gráfico por pergunta; sem gráfico decorativo.
+
+### 9.3 Navegação entre os quatro dashboards
+
+| Alternativa | Vantagens | Desvantagens |
+|---|---|---|
+| N-A **Abas superiores em pílula** no topo do conteúdo (refs. CodeXR/Lumen) | Padrão reconhecível; visível sem rolar; casa com o cabeçalho do módulo | Compete com o cabeçalho herói; no celular precisa de rolagem horizontal |
+| N-B **Doca inferior flutuante** (ref. "Good morning") | Alcance do polegar no celular; sensação premium | Sobrepõe conteúdo; conflita com a navegação lateral escura no desktop; pouco usual em desktop |
+| N-C **Submenu na barra lateral escura** (padrão atual dos módulos) | Consistente com Collection e Pokédex; zero conflito com o Design System | Menos "dashboard"; esconde as quatro visões atrás do menu |
+| N-D **Híbrida responsiva**: abas superiores no desktop/tablet, doca inferior no celular, submenu na lateral como atalho | Melhor de cada contexto | Dois padrões para manter; precisa de estado único na URL |
+
+**Recomendação:** N-D, com o estado na URL (`/?painel=valor` ou rota própria), para compartilhar o link e preservar o "voltar" (Q-01).
+
+### 9.4 Organização da informação
+
+- **Hierarquia:** herói (1) → ações (3–5) → contexto (gráficos e distribuições) → detalhe (link para módulo ou relatório).
+- **Cartões:** pergunta como título; número com referência; um gráfico ou lista no máximo; rodapé com a ação.
+- **Densidade:** no máximo ~6 blocos por dashboard acima de duas dobras; o resto é progressivo.
+- **Filtros:** globais só onde a pergunta muda (período no Valor; coleção em Coleções); evitar barra de filtros genérica.
+- **Estados:**
+  - vazio que ensina (ex.: Valor sem acervo → como o valor é calculado e "adicionar cartas");
+  - histórico inexistente → "o acompanhamento começa em dd/mm";
+  - erro localizado por bloco, sem derrubar a página;
+  - carregamento por bloco em streaming (padrão da P9).
+- **Iniciante × avançado:** a mesma tela, com blocos avançados (concentração, mercado × inventário) colapsados quando o acervo é pequeno.
+
+## 10. Priorização incremental — PROPOSTO
+
+Os quatro dashboards permanecem na V1 (DASH-02). A ordem proposta considera valor, confiabilidade dos dados e o fato de que **histórico não se recupera depois**:
+
+| Fase | Conteúdo | Por quê |
+|---|---|---|
+| F0 | Fundação do Dashboard: rota, navegação, grade, estados, orçamento de desempenho, segurança | Base comum |
+| F1 | **Início da fotografia patrimonial diária** (se aprovada em Q-03), antes de qualquer tela de Valor | Cada dia sem captura é histórico perdido para sempre |
+| F2 | Pokédex (resumo-ponte) e Coleções | Dados maduros e leituras existentes; menor risco |
+| F3 | Valor completo (V-1 a V-8, com V-6 a partir da data de início da captura) | Maior valor percebido; exige leituras agregadas |
+| F4 | Visão geral final (síntese + próximas ações) | Depende dos outros três para não duplicar (DASH-07) |
+
+Alternativa: Valor antes de Coleções (F3 antes de F2) para maximizar o valor percebido cedo; o custo é encarar primeiro o domínio de maior complexidade.
+
+## 11. Questões abertas para o proprietário
+
+| ID | Decisão | Alternativas | Recomendação | Impacto na V1 |
+|---|---|---|---|---|
+| Q-01 | Navegação entre os quatro dashboards | N-A, N-B, N-C, N-D (§9.3) | **APROVADO (2026-12-03):** navegação temática **horizontal**, inspirada nas referências, no topo **ou** na base da área do Dashboard; posição final depende de homologação visual | Estrutura de toda a Etapa 3 |
+| Q-02 | Moeda e histórico anterior à PTAX | (a) só BRL desde 03/08/2026; (b) BRL + alternância USD com histórico de 15 meses; (c) só USD no histórico | (a) na V1; (b) como evolução | Abrangência do V-5 |
+| Q-03 | Fotografia patrimonial diária (evolução real do patrimônio) | (a) criar na V1 (fundação nova, mesmo rito do R2-F/P8-H); (b) V1 só com efeito de mercado | **APROVADO como necessidade de negócio (2026-12-03):** fundação prospectiva do histórico patrimonial diário; **implementação exige especificação e homologação próprias** (não iniciada) | V-6 e O-03 |
+| Q-04 | Condição física no valor | (a) manter só NM com aviso (regra vigente); (b) usar a referência da condição declarada | (a) na V1 | Precisão do V-1 para 98 exemplares |
+| Q-05 | Papel do dashboard Pokédex frente a "Meu progresso" | (a) resumo-ponte; (b) dashboard completo próprio | (a) | Evita duplicar a P8 |
+| Q-06 | Coleções compartilhadas | (a) só o patrimônio e as coleções do titular; (b) incluir participações | (a) | Privacidade e definição de patrimônio |
+| Q-07 | Personalização (fixar coleções e objetivos em foco) | (a) ordem automática explicada; (b) fixação manual pelo usuário | (a) na V1; (b) avaliar depois | Persistência nova se (b) |
+| Q-08 | Administradores | Mesmo Dashboard de colecionador; painéis administrativos continuam nos módulos de Catálogo e Valor de Mercado | Confirmar | Escopo da home |
+| Q-09 | Direção visual | (a) vidro sobre fotografia como nas referências; (b) identidade MMKYU com profundidade por camadas e translucidez pontual | **APROVADO (2026-12-03):** direção premium modular, com efeito glass, profundidade e efeitos moderados, preservando a identidade MMKYU | Legibilidade e desempenho |
+| Q-10 | Lugar de Fichários, Locais e Lista de desejos (citados no ROADMAP) | Distribuí-los em Coleções (organização) e na Visão geral (ações); sem dashboard próprio | Confirmar | Cobertura do texto original da Etapa 3 |
+| Q-11 | Custo estimado para completar (O-07) e movimentos de mercado (O-06) na V1 | (a) incluir; (b) deixar para depois | (a), com rótulo de estimativa | Diferenciação da V1 |
+
+## 12. Riscos e dependências
+
+- **Dado de um só colecionador real:** validar estados vazio e iniciante sem dado real exige cenários cuidadosos (sem criar dados no LIVE).
+- **Desempenho:** agregações sobre milhares de exemplares × histórico de preços precisam de leituras agregadas próprias e orçamento de tempo; nada de buscar o acervo inteiro no navegador.
+- **Interpretação de valor:** sem decomposição, o usuário pode ler variação de mercado como ganho real; mitigação em §7.4.
+- **Câmbio:** histórico em BRL limitado a partir de 03/08/2026.
+- **Cartas sem espécie resolvida** (265) e **sem cotação** (~6,5%) afetam totais; sempre explicitados.
+- **Dependências:** fotografia patrimonial (Q-03), leituras agregadas novas (fase de especificação), Design System (Q-09), decisão de navegação (Q-01). Nenhuma dependência da Etapa 4.
+
+## 14. Implementação incremental — DASH-V1-01 (2026-12-03)
+
+**Estado:** IMPLEMENTADO e TESTADO localmente (servidor de desenvolvimento); **não publicado, não homologado**. Escopo: primeira experiência funcional — página inicial substituída, navegação temática e Visão geral inicial. Coleções, Pokédex e Valor ficam para os próximos incrementos.
+
+**Página inicial (DASH-01):** `/` deixa de ser o placeholder da Etapa 0 e passa a ser o Dashboard (`web/app/page.tsx`); login, cadastro e o item "Visão geral" do menu continuam apontando para `/`.
+
+**Navegação temática (Q-01) — decisão provisória de layout, reversível:** abas horizontais em pílula no **topo** da área do Dashboard, à direita da saudação no desktop e em largura total (quatro colunas iguais) no celular. Motivo da posição inicial: fica visível sem rolar, não disputa espaço com as barras do navegador móvel e segue o cabeçalho dos módulos; descer para a base é trocar o lugar de um componente (`DashboardTabs`). Estado na URL (`?painel=colecoes|pokedex|valor`; sem parâmetro = Visão geral), links reais (teclado, voltar do navegador). Coleções, Pokédex e Valor abrem e dizem "em construção", com um link real para a página existente que responde à mesma pergunta hoje — **sem indicador simulado**.
+
+**Visão geral — indicadores implementados (todos de contratos homologados, sem SQL novo):**
+
+| Bloco | Indicador | Fonte canônica reutilizada | Observação |
+|---|---|---|---|
+| Situação | **Valor estimado do acervo** (BRL), com cobertura ("X de Y exemplares com preço"), período das referências, exemplares pelo preço geral da carta e "não é valor de venda" | Relatório R1-C "Valor estimado total" (`getAcervoValueReport`: 5160 + 5159 + 3989), V1-14 | Mesma regra monetária do relatório (centavos, sem cotação fora da soma, nunca zero) |
+| Situação | **Acervo**: exemplares, cartas diferentes e Sets | 5160 `get_my_inventory_summary` | O mesmo resumo do Meu acervo |
+| Situação | **Coleções ativas**: total, Sets com objetivo e completas | `get_my_collections` (R1, a leitura da Biblioteca), só próprias e ativas | — |
+| Situação | **Minha Pokédex**: percentual e "X de Y espécies conquistadas" | `get_my_collections` (mesmos totais de "Meu progresso": 580 de 1.025 conferidos) | Uma coleção Pokédex; com várias, leva à escolha em Meu progresso |
+| Oportunidade | **Prontas para conquistar** + ação "Revisar e conquistar" (cartão de foco escuro) | 5211 via `readReadyToConquer`, a mesma leitura de "Meu progresso" (73 conferidas) | A conquista continua sendo revisada e confirmada em Meu progresso |
+| Oportunidade | **Mais perto do objetivo**: até 3 Sets/Master Sets, ordenados pelo número de cartas que faltam, com link para as faltantes | `get_my_collections` (posições satisfeitas/total) | Ordenação pelo que falta = proposta 7.2 (**requer homologação**) |
+
+**Decisões de UX (provisórias até a homologação):** saudação com o primeiro nome e a data de Brasília; hierarquia Situação → Oportunidades e próximos passos; valor como número herói (centavos atenuados); "palco" de luz desenhado só com tokens (sem fotografia) atrás de cartões de vidro (superfície do tema a ~70%, desfoque moderado, fallback sólido sem `backdrop-filter` ou com `prefers-reduced-transparency`); dourado só no painel ativo, nas barras e no número de foco; um cartão escuro de foco nos dois temas; hover discreto desligado com `prefers-reduced-motion`.
+
+**Estados:** carregamento por bloco (esqueleto, cada bloco no seu `<Suspense>`); falha localizada no bloco com "Tentar novamente" (o resto do Dashboard continua); vazio que orienta (sem cartas, sem coleção, sem Pokédex, sem preço — nunca zero); várias Pokédex → escolha em Meu progresso.
+
+**Segurança:** só leituras existentes, com a sessão do usuário (`auth.uid()` no banco); nenhum identificador vindo do cliente; sem cache compartilhado; nenhuma permissão nova.
+
+**Evidências (2026-12-03):**
+- Testes: 1.537/1.537 PASS (6 novos em `lib/dashboard/overview.test.ts`); typecheck PASS; ESLint dos arquivos novos sem erros; detector de design sem achados.
+- Navegador (dados reais, servidor de **desenvolvimento**): 1920, 1366 (claro e escuro), 768 (escuro) e 375 (claro), sem rolagem horizontal; teclado nas abas (Tab + Enter abre o painel; voltar do navegador retorna); números conferidos com "Meu progresso" (580 conquistadas, 73 prontas).
+- Desempenho (desenvolvimento, 5 medições após aquecimento, chegada no HTML transmitido): cabeçalho em ~458 ms (mediana); acervo, coleções, Pokédex e "perto do objetivo" ~600–660 ms; prontas ~1,2 s; **valor estimado ~2,9 s** (o mais lento: lê o acervo inteiro e os preços, como o relatório R1-C). Medição em produção (`next build` + `next start`) e FCP/LCP: **pendentes**.
+- `npm run lint` e `npm run build` completos: pendentes na máquina do proprietário.
+
+**Limitações conhecidas:**
+- O valor estimado é o bloco mais lento e é o número herói; acelerar exige uma leitura agregada nova (**DEPENDENTE** de contrato novo, fora desta rodada).
+- Estados vazio, erro e várias Pokédex não exercitados com dados reais (só o caminho de código).
+- Ordenação "perto do objetivo" pelo que falta é proposta, não decisão aprovada.
+- O total do acervo aparece no bloco Acervo e como base da cobertura no Valor (contexto da cobertura, não um segundo indicador).
+
+**Próximo incremento sugerido (PROPOSTO):** homologar a direção visual e a posição da navegação; em seguida o painel Pokédex (resumo-ponte, dados maduros) ou Coleções; e a especificação da fundação patrimonial (Q-03) no rito próprio, para começar a acumular histórico.
+
+## 15. Refinamento da Visão geral — DASH-V1-02 (2026-12-03)
+
+**Estado:** IMPLEMENTADO e TESTADO localmente (servidor de desenvolvimento); **não publicado, não homologado**. Origem: avaliação do proprietário do DASH-V1-01 — KPIs aprovados como primeiro passo, composição pesada (cartões grandes, muito peso visual), pedido de mais aderência às referências premium e das 3 cartas mais valiosas na Visão geral. Escopo: só a Visão geral; Coleções, Pokédex e Valor continuam "em construção".
+
+**Contratos reutilizados (nenhum SQL novo, nenhuma leitura nova no banco):**
+
+| Necessidade | Fonte canônica | Observação |
+|---|---|---|
+| Valor estimado | R1-C "Valor estimado total" (`buildAcervoValueReport`) | Mesmo cálculo e mesma decisão "tudo ou nada": qualquer bloco de preço indisponível → bloco em erro, nunca total parcial |
+| Ranking das cartas mais valiosas | R1-F "Top 10 cartas mais valiosas" (`buildTopCardsReport`), V1-14 | As 3 primeiras posições, na mesma ordem (referência NM unitária; desempates do relatório) |
+| Imagens | `image_path` da 5159 → bucket público `card-front` (a mesma origem do Top 10 e do Meu acervo) | Moldura 8:11 do `CardArt` (sem CLS; fallback com nome e número) |
+| Leitura | `readInventoryItems` (5160 + 5159, teto 5.000 grupos) + `readVariantPrices` (3989, Pricing Resilience) | Só o titular (`auth.uid()`); nenhum identificador do cliente |
+
+**Composição, não contrato novo (`web/lib/dashboard/value-showcase.ts`):** chamar os dois relatórios faria a leitura mais cara da página (acervo inteiro + todos os preços) **duas vezes**. O Dashboard lê uma vez e projeta R1-C e R1-F do mesmo inventário. Os testes conferem que o resultado é **idêntico** ao das funções dos relatórios (`getAcervoValueReport`, `getTopCardsReport`) e que o acervo e os preços são lidos uma única vez. No navegador: Dashboard e relatórios do Meu acervo mostraram o mesmo valor (R$ 16.903,40; 4.759 de 4.768 exemplares com preço) e as mesmas 3 primeiras posições (Mega Dragonite ex R$ 716,29; Mew ex R$ 353,71; Chandelure R$ 332,75).
+
+**Aproximações de apresentação:** o bloco mostra a referência NM **unitária** (critério do ranking); quantidade de exemplares e "valor das cópias" ficam no relatório Top 10. Referência pelo preço geral da carta recebe um asterisco com nota; os sinais "desatualizada" e "referência internacional" do relatório **não** aparecem no bloco (estão no Top 10). Ranking provisório (preço parcial) é dito em nota. Cada carta abre o detalhe no Meu acervo (`?carta=`).
+
+**Mudanças de layout e UX (decisões provisórias até a homologação):**
+- Os três cartões de KPI viraram **uma faixa única** de vidro com divisórias (Acervo · Coleções ativas · Minha Pokédex), números menores; no celular cada indicador vira uma linha compacta (número à direita).
+- O valor estimado e as 3 cartas formam **um painel** "Valor do acervo": número à esquerda, cartas à direita (empilhado em telas estreitas); as imagens são o contraponto visual aos números. As 3 imagens carregam de imediato (acima da dobra, pequenas, sem lazy).
+- Ordem: indicadores rápidos primeiro, painel de valor depois (chega por último), oportunidades por fim.
+- **Sem bloco escuro:** "Prontas para conquistar" passou a vidro com véu dourado; ações secundárias viraram links de texto; só "Revisar e conquistar" continua botão.
+- "Mais perto do objetivo" em blocos lado a lado (quebram por largura disponível).
+- Peso reduzido: títulos de bloco como rótulos discretos, sombras e bordas mais suaves, raio maior, borda/realce claro de vidro, título da página menor. Composição por largura do **container**, não da janela.
+- Entrada discreta dos blocos (sobe 6 px, 420 ms, só `transform`/`opacity`), desligada com `prefers-reduced-motion`.
+
+**Referência "Glassy Dashboard v4" (enviada pelo proprietário em 2026-12-03):** absorvidos a borda clara de vidro com realce interno, o raio maior, os números grandes "soltos" numa faixa e a entrada em cascata discreta. **Não** adotados: o fundo fotográfico (o vidro da referência é quase transparente e só fica legível sobre a foto desfocada — fora da Q-09), a escala de 80%, os desfoques animados (`filter: blur`, custosos) e o grande cartão escuro.
+
+**Evidências (2026-12-03):**
+- Testes: 1.540/1.540 PASS (3 novos em `lib/dashboard/value-showcase.test.ts`: equivalência com R1-C/R1-F, leitura única, falhas); typecheck PASS; ESLint dos arquivos do Dashboard sem achados; detector de design sem achados.
+- Navegador (dados reais, servidor de **desenvolvimento**): 1920 escuro, 1366 claro e escuro, 768 claro e 375 claro, sem rolagem horizontal; clique numa carta abre o detalhe no Meu acervo.
+- Desempenho (desenvolvimento, painel do navegador oculto, mediana de 5 após aquecimento, chegada no HTML transmitido): cabeçalho ~0,85 s; faixa de indicadores e "perto do objetivo" ~1,0 s; prontas ~1,6 s; painel de valor + cartas ~3,5 s. Os números absolutos desta sessão ficaram mais altos também no cabeçalho (+~0,4 s ante a medição do DASH-V1-01), o que aponta variação do ambiente; o intervalo cabeçalho→valor (~2,7 s) é da mesma ordem do anterior (~2,4 s). O bloco novo **não acrescenta leitura** ao banco. Produção, FCP/LCP: **pendentes**. Desempenho **não aprovado**.
+
+**Limitações:** o painel de valor continua o mais lento (depende de leitura agregada nova — **DEPENDENTE**, fora da rodada); estados vazio/erro/provisório só pelo caminho de código e pelos testes; sinais "desatualizada"/"internacional" só no relatório.
+
+**Depende de homologação visual:** faixa única de indicadores; painel conjunto valor + cartas e o tamanho das cartas; ordem (indicadores antes do valor); foco sem bloco escuro; entrada animada; navegação no topo (Q-01, ainda provisória).
+
+## 16. Pesquisa de dashboard UX e evolução da Visão geral — DASH-V1-03 (2026-12-03)
+
+**Estado:** IMPLEMENTADO e TESTADO localmente (servidor de desenvolvimento); **não publicado, não homologado**. Origem: avaliação do proprietário da versão DASH-V1-02 — (1) margens laterais excessivas em monitores largos; (2) "Prontas para conquistar" pertence ao Dashboard Pokédex; (3) pouca variedade de componentes analíticos.
+
+### 16.1 Inventário de skills e recursos (pesquisa realizada em 2026-12-03)
+
+| Recurso | Origem | Tipo | Uso nesta rodada |
+|---|---|---|---|
+| `mmkyu-frontend-experience` | Repositório (`.claude/skills/`) | Skill instalada | **Usada**: Foundation Stack (CSS antes de Motion; nenhuma dependência nova), Avoid List (sem efeitos decorativos), regra de aprovação de dependências |
+| `impeccable` (craft-floor, operate, layout, visualize) | Repositório (`.claude/skills/`, idêntica à do plugin) | Skill instalada | **Usada**: modo Operate (densidade útil, estados, movimento só de estado), craft-floor (contraste, sem kicker/eyebrow, sem glass decorativo, sem sparkline/anel como enfeite), detector de antipadrões (sem achados). `visualize` não se aplica (gera comps por imagem) |
+| ADR-033 (ECharts) | `docs/adr/` | Padrão normativo | **Aplicado**: ECharts é para visualização analítica/interativa; barras de participação e segmentadas simples ficam em CSS/SVG próprio — o que foi feito (sem custo de bundle) |
+| STD-004 | `docs/standards/` | Padrão normativo | Consultado (Server Components por padrão; Client só nas folhas) |
+| Plugins de dashboard no diretório de plugins da Anthropic (3 encontrados: *dashboard-layout / dashboard-review / data-display*; *dashboard-design / data-visualization / visualization-review*, baseado em Tufte, Few e Knaflic; *build-dashboard / create-viz*, voltado a SQL e warehouses) | Diretório oficial de plugins | Skill externa — **exige instalação** | **Não instalados** (sem autorização). Recomendação abaixo |
+| Skills comunitárias de dashboard (registries como skills.sh / claudskills) | Terceiros, origem não verificada | Skill externa | **Não recomendadas** sem auditoria: conteúdo e manutenção não verificados |
+| NN/g — *Glassmorphism: Definition and Best Practices* | nngroup.com | Guia de referência | Aplicado: translucidez moderada, preenchimento semiopaco atrás do texto, vidro para hierarquia e não como enfeite |
+| Stephen Few — *Information Dashboard Design* / bullet graph | Perceptual Edge (via referências) | Guia de referência | Aplicado: reduzir pixels sem dado, o mais importante maior e no topo, barras em vez de mostradores, uma matiz em intensidades, evitar vermelho/verde |
+| Apache ECharts — *Web Accessibility (aria, decal)* | echarts.apache.org | Documentação primária | Aplicado o princípio (cor + padrão, alternativa textual). Os gráficos desta rodada são CSS com `role="img"` e `aria-label` com os dados |
+| Guias públicos de acessibilidade de dashboards (UK Analysis Function — WCAG 2.2 AA; Minnesota MNIT; Massachusetts) | Governos | Guia de referência | Aplicado: não depender só de cor, texto alternativo com os dados, ordem de foco lógica, reflow responsivo |
+
+**Recomendação (PROPOSTO):** se o proprietário quiser uma skill especializada de dashboard, o candidato de menor risco é o plugin oficial baseado em Tufte/Few/Knaflic (só skills, sem servidor MCP). O plugin com *dashboard-layout/review* traz um servidor MCP opcional de terceiros (UXKIN), a avaliar antes. O voltado a SQL/warehouses não se aplica. Nenhum foi instalado.
+
+### 16.2 Margens laterais — diagnóstico e solução
+
+**Causa:** o próprio Dashboard limitava a largura a `max-width: 96rem` (1.536 px) com `margin: 0 auto`, somando padding lateral próprio ao `p-6` (24 px) do `<main>` do shell. Em 1920 sobravam ~140 px vazios de cada lado. O shell não tem `max-width`; nenhuma outra página foi tocada.
+
+**Solução (local ao módulo):** sem coluna central; respiro lateral só o do shell (24 px); teto alto (160rem) contra linhas ilegíveis em monitores ultralargos. A grade passou a responder à **largura do container**, não da janela (a barra lateral global muda a largura útil): < 46rem uma coluna; 46–72rem valor | cartas; 72–100rem valor (5) | cartas (7) e Sets (7) | "perto do objetivo" (5); ≥ 100rem valor | cartas | Sets em três colunas e "perto do objetivo" em linha inteira. Os cartões não cresceram: as cartas têm teto de 8,25rem; o espaço vai para mais blocos lado a lado. Sem rolagem horizontal em 1920, 1366, 1024, 768 e 375.
+
+### 16.3 "Prontas para conquistar"
+
+Removida da Visão geral (decisão do proprietário). A leitura 5211 e `get_pokedex_generation_options` deixaram de ser chamadas pela Visão geral (menos duas RPCs por carregamento, sendo a 5211 a prévia mais pesada do bloco). Métrica, regra e a tela "Meu progresso" ficam **inalteradas**. Destino: **escopo do incremento funcional do Dashboard Pokédex** (PROPOSTO; não implementado). Nenhum outro card ocupou o lugar.
+
+### 16.4 Matriz de visualizações
+
+| Pergunta | Métrica | Fonte canônica | Visualização | Por quê | Limitações | Custo | Local | Estado |
+|---|---|---|---|---|---|---|---|---|
+| Quão confiável é o valor? | Exemplares por base de preço: variante · preço geral da carta · sem cotação | R1-C (`pricedCopies`, `fallbackCopies`, `unpricedCopies`) | Barra segmentada 100% + legenda com números | Parte-todo de 3 categorias; cor **e** padrão; números diretos | Conta exemplares, não valor | Zero (mesma leitura) | Valor estimado | IMPLEMENTADO |
+| Onde está o valor? | Valor e participação por Card Set (5 maiores + outros) | R1-C (`sets`, centavos) | Barra empilhada de composição + ranking com barras relativas ao maior | Composição e comparação (3 maiores + outros); barra horizontal é mais precisa que rosca (Few) | Participação truncada (pode não somar 100%) | Zero (mesma leitura) | Onde está o valor | IMPLEMENTADO |
+| Quanto o valor depende de poucas cartas? | Participação das cópias do Top 10 | R1-F (`topShare`, critério D) | Frase com número (sem gráfico) | Um único número; gráfico seria enfeite | Usa as cópias, não o unitário | Zero | Relatório Top 10 | Removido da Visão geral a pedido do proprietário |
+| Quais são as cartas mais valiosas? | 3 primeiras do Top 10 | R1-F | Imagens das cartas (protagonistas), ampliáveis | A carta é o conteúdo | Unitário, não cópias; sinais de referência só no relatório | Zero | Cartas mais valiosas | IMPLEMENTADO |
+| Quão completa está cada coleção? | % de posições satisfeitas por Set/Master Set ativo | `get_my_collections` | **Barras verticais em pílula** (trilho + preenchimento), do Set mais recente para o mais antigo (numeração do código), rótulo = código da coleção, destaque dourado na incompleta mais próxima da completude (maior %), rodapé com o nome e um selo "Faltam N cartas" | Pedido do proprietário com modelo de referência; comparação direta entre coleções | Ordem pela numeração do código (lançamento real do Set exigiria outra leitura); muitas coleções rolam dentro do gráfico | Já lido | Completude das coleções | IMPLEMENTADO (substitui "Mais perto do objetivo") |
+| Como o valor evoluiu? | Valor diário | — | Linha (ECharts) | — | **Sem histórico patrimonial** (Q-03 não implementado) | Contrato novo | Dashboard Valor | PROPOSTO, DEPENDENTE |
+| Quanto falta, em dinheiro, para completar? | Preço das faltantes | Leituras de faltantes + 3989 | Barra/ranking | — | Leitura por coleção, custo alto na Visão geral | Alto | Dashboard Coleções/Valor | PROPOSTO |
+| Pokédex por geração | Conquistadas por geração | Leituras da Pokédex | Barras por geração | — | Escopo do Dashboard Pokédex | Médio | Dashboard Pokédex | PROPOSTO |
+
+### 16.5 Composição e linguagem visual
+
+- Patrimônio em **três blocos de tamanhos diferentes** da mesma leitura (valor + cobertura; cartas; Sets), cada um no seu `<Suspense>`.
+- Valor estimado: o número no topo e "Referência NM de mercado"; a cobertura segmentada na base do bloco. Período das referências, "não é valor de venda" e as notas sobre preço geral/sem cotação saíram do bloco a pedido do proprietário (continuam no relatório Valor estimado total); fica só o aviso de leitura parcial, quando houver. Cobertura com uma casa decimal truncada ("99,8%"), mesma regra de participação do R1-C.
+- Cartas (ajuste do proprietário, mesmo dia): sem sinais de referência nem nota de concentração no bloco; clique na carta **amplia** com o mesmo efeito das coleções e do Catálogo (`CardZoomTrigger`/`CardPreviewOverlay`, morph por View Transitions; zoom+fade sem suporte ou com reduced-motion), sem link para o detalhe do Meu acervo. Os sinais e a concentração continuam no relatório Top 10.
+- Onde está o valor: uma matiz dourada em intensidades + "outros" neutro; cada Set abre o Meu acervo filtrado pelo Set.
+- Títulos de seção visíveis removidos (rótulos em caixa alta funcionavam como "eyebrow"); a hierarquia fica nos títulos dos blocos. Para leitor de tela, as seções continuam com `h2`.
+- Movimento: só a entrada já existente (transform/opacity, desligada com reduced-motion). Nada novo.
+- **Completude das coleções** (pedido do proprietário, com modelo de referência; substitui "Mais perto do objetivo" e a ordenação provisória 7.2): uma barra por coleção ativa com objetivo, **do Set mais recente para o mais antigo** (pedido do proprietário: ME6, ME5.5, ME5.5CC, ME5, ME4, ME3, ME2.5, ME2, ME1 — pela numeração do código, Set principal antes do subconjunto; a leitura não traz a data de lançamento, a numeração é a aproximação; sem código no padrão → fim) ("ME1 M" se o mesmo código tiver Set e Master Set); preenchimento neutro (carvão no claro, claro no escuro), dourado só na incompleta de **maior percentual** (empate → menos faltantes); percentual no hover/foco e fixo no destaque; cada barra abre as faltantes; Pokédex e coleções livres ficam fora. No 1920 os quatro blocos (valor, cartas, Sets, completude) dividem uma linha; Sets e completude adaptam o conteúdo à própria largura.
+- Altura dos quatro blocos do patrimônio/coleções reduzida (pedido do proprietário, 2026-12-04): "Onde está o valor" mostra só os **3** Card Sets mais valiosos (+ "outros"); cartas com teto de 6,5rem e nome em uma linha; gráfico de completude com 9rem de altura e barras 3% mais estreitas que a coluna (mais espaço entre elas); espaçamentos internos menores. Em 1920 a linha passou de 332 px para 276 px, com os quatro blocos entre 270 e 276 px de conteúdo (sem vão vertical).
+- Palco de luz: cobre a área inteira do `<main>` do shell (antes ficava recortado no recuo de 24 px e criava uma "quebra" visível nas bordas lateral e superior — apontado pelo proprietário).
+
+### 16.6 Evidências (2026-12-03)
+
+- Testes: 1.543/1.543 PASS (3 novos em `lib/dashboard/value-insights.test.ts`); typecheck PASS; ESLint dos arquivos do Dashboard sem achados; detector de design sem achados.
+- Navegador (dados reais, desenvolvimento): 1920 escuro e claro; 1366 escuro; 1024 claro; 768 claro; 375 claro — sem rolagem horizontal.
+- Números conferidos com os relatórios do Meu acervo: valor R$ 16.903,40; cobertura 4.759 de 4.768 (99,8%); Sets (Celebração de 30 Anos R$ 3.198,41 / 18,9%; Heróis Excelsos R$ 2.579,28 / 15,2%; ...); Top 10 = 21,1% do valor (relatório: "21,1% do acervo cotado"). O clique num Set abre `?set=` no Meu acervo.
+- Desempenho (desenvolvimento, mediana de 5 após aquecimento, chegada no HTML transmitido): cabeçalho ~0,70 s; indicadores e "perto do objetivo" ~0,86 s; patrimônio (valor, cartas, Sets) ~3,1 s. Na rodada anterior: 0,85 / 1,0 / 3,5 s. A diferença é **compatível** com a remoção da 5211, mas o ambiente de desenvolvimento varia entre sessões; **não declarado como ganho**. Produção, FCP/LCP: pendentes.
+- Leitura redundante conhecida: a faixa "Acervo" chama a 5160 e a leitura patrimonial também (barata; mantida para a faixa não esperar os ~3 s do patrimônio).
+- `npm run lint` e `npm run build` completos: pendentes na máquina do proprietário.
+
+### 16.7 Questões abertas
+
+- Homologar a grade fluida, os três blocos de patrimônio e a remoção dos rótulos de seção.
+- Instalar (ou não) uma skill especializada de dashboard (16.1).
+- Critério de "Mais perto do objetivo" (continua PROPOSTO).
+- Leitura agregada mais rápida para o patrimônio (DEPENDENTE de contrato novo).
+
+## 17. Dashboard Coleções — DASH-V1-04 (2026-12-04)
+
+**Estado:** IMPLEMENTADO e TESTADO localmente (servidor de desenvolvimento) em `/?painel=colecoes`; **não publicado, não homologado**. A Visão geral fica como está (baseline provisório, APROVADO). Pokédex e Valor seguem "em construção".
+
+**Papel:** camada de inteligência. A gestão continua na Collection: cada indicador leva à coleção, às faltantes ou a Minhas coleções; nada é editado, arquivado ou alocado aqui.
+
+### 17.1 Contratos reutilizados (nenhum SQL novo, nenhum contrato alterado)
+
+| Contrato | Uso | Custo |
+|---|---|---|
+| 5182 `get_my_collections` (R1) | Coleções próprias ativas, modalidade, posições satisfeitas/total (completude canônica — a mesma da Biblioteca), código do Set | A mesma leitura da Visão geral (`React.cache`, 1 por requisição) |
+| 5182 com `p_include_archived` (`getMyArchivedCount`) | Quantidade de arquivadas | 1 leitura de uma linha (a contagem de ativas vem da leitura acima) |
+| 5358 `get_my_collection_completion_history` (R2-F) + `parseCompletionHistory`/`buildCompletionReport` | Evolução e mudanças registradas, com as mesmas regras do relatório "Evolução da completude" (trechos por cobertura, lacuna nunca ligada, nada antes do 1º fechamento) | 1 por objetivo, no máximo 4 simultâneas, só no bloco de evolução. A 5358 confere o dono por `auth.uid()` (P0002 para alheia); os ids vêm da 5182 do próprio titular |
+
+### 17.2 Matriz de indicadores
+
+| Indicador | Pergunta | Fonte | População | Semântica | Visualização | Ação | Limitação | Prioridade | Estado |
+|---|---|---|---|---|---|---|---|---|---|
+| Progresso dos objetivos | Como estão meus objetivos no total? | 5182 | Ativas, Set e Master Set | Σ satisfeitas ÷ Σ total (posições, não cartas únicas nem exemplares) | Número-herói + barra | Minhas coleções | Pokédex e livre fora | Alta | IMPLEMENTADO |
+| Coleções por modalidade | Quantas tenho e de que tipo? | 5182 | Ativas | Contagem por modalidade | Barra segmentada + legenda | — | Compartilhadas/participadas não entram (a 5182 lista as do titular) | Alta | IMPLEMENTADO |
+| Faltam / Completas / Arquivadas | Quanto falta e quantas terminei? | 5182 | Ativas com objetivo; arquivadas à parte | Σ faltantes; objetivos com 0 faltando; contagem de arquivadas | Mini-indicadores | — | Arquivadas ficam fora dos demais indicadores | Alta | IMPLEMENTADO |
+| Completude comparada | Como cada coleção está em relação às outras? | 5182 | Ativas, Set e Master Set | % e faltantes por coleção | Barras horizontais em pílula + seletor de ordem (recentes, % concluído, menos faltantes) com o critério escrito | Coleção (faltantes) | Ordem = uma dimensão; nenhuma é recomendação | Alta | IMPLEMENTADO |
+| Onde estão as faltantes | Onde se concentram as pendências? | 5182 | Objetivos incompletos | Participação de cada coleção nas posições faltantes (4 maiores + outras) | Barra de composição + ranking | Coleção (faltantes) | Posições ≠ custo | Média | IMPLEMENTADO |
+| Avanço acumulado | Estou avançando? | 5358 + 5182 | Objetivos com fechamento | Σ (satisfeitas no dia − satisfeitas no 1º fechamento da própria coleção); coleção nova entra com zero; mudança só de objetivo não conta | Linha em degraus com área (ECharts, ADR-033), ponto "agora" vazado | — | Desde 08/11/2026; fechamentos diários; lacuna interrompe | Alta | IMPLEMENTADO |
+| Mudanças registradas | O que mudou e quando? | 5358 | Objetivos com fechamento | Diferenças entre fechamentos (+N posições; "obj." quando só o total mudou) | Lista com selo | Coleção | Últimas 6 | Média | IMPLEMENTADO |
+| Faltantes por raridade/valor | Quanto custa completar? | 5169/5198 + 3989 por coleção | — | — | — | — | Leitura por coleção (até 5.000 posições cada) — cara na página inicial | Média | PROPOSTO (Dashboard Valor ou leitura agregada nova) |
+| Exemplares disponíveis para conquistar | O que já posso adicionar? | Leitura das posições por coleção | — | — | — | — | Mesmo custo por coleção | Média | PROPOSTO |
+
+### 17.3 Decisões visuais (provisórias até a homologação)
+
+- Composição própria: panorama em faixa larga (três zonas: % herói, modalidades, mini-indicadores), depois comparação (7/12) ao lado das pendências (5/12), e a evolução em faixa larga (gráfico + mudanças à direita). Grade por largura do container; ≥ 72rem lado a lado, abaixo empilhado.
+- Barras horizontais em pílula na comparação (mesma linguagem da completude da Visão geral); preenchimento neutro e dourado só na coleção completa.
+- Seletor de ordenação com o critério sempre escrito abaixo da lista ("Menos cartas não significa menor custo").
+- Evolução como **uma** série dourada (avanço acumulado): uma primeira versão com uma linha por coleção ficou ilegível (9 linhas entre 82% e 97%, poucas mudanças) e foi descartada antes da entrega.
+- Tudo com texto além da cor: códigos, números, legenda, `aria-label` com os dados nas barras e no gráfico.
+
+### 17.4 Estados
+
+Sem coleções; sem objetivo (só Pokédex/livre); todas completas; leitura parcial (teto da Biblioteca); histórico ausente ("começa no primeiro fechamento… nada é estimado antes"); falha do histórico de uma coleção (a série segue sem ela e avisa); erro por bloco com "Tentar novamente". Cobertos por testes puros e pelo caminho de código; com dados reais só o estado com dados.
+
+### 17.5 Evidências (2026-12-04)
+
+- Testes: 1.549/1.549 PASS (6 novos em `lib/dashboard/collections-panel.test.ts`); typecheck PASS; ESLint dos arquivos do Dashboard sem achados; detector de design sem achados; `git diff --check` limpo.
+- Valores conferidos com Minhas coleções: 11 coleções, 1.488 de 1.844 posições (80,6% no Dashboard; 80% na Biblioteca, que arredonda para inteiro), 0 completas. Avanço +11 desde 08/11 = soma das mudanças registradas (+5, +1, +3, +1, +1; a mudança de Reinado Delta foi só de objetivo, 236 → 238).
+- Navegador: 1920 escuro, 1366 claro e escuro, 1024 escuro, 375 escuro; sem rolagem horizontal; ordenação por URL (`&ordem=`) e links verificados.
+- Desempenho (desenvolvimento, mediana de 5 após aquecimento, chegada no HTML transmitido): cabeçalho ~0,61 s; comparação e faltantes ~0,82 s; panorama ~0,93 s; evolução ~1,08 s (página inteira ~1,08 s). Produção, FCP/LCP pendentes.
+- `npm run lint`/`build` completos: pendentes na máquina do proprietário.
+
+### 17.6 Pendências e decisões abertas
+
+- Homologação visual do painel e das ordenações.
+- Faltantes por raridade e custo para completar: exigem leitura por coleção ou agregada nova (decisão específica).
+- Coleções compartilhadas/participadas: fora deste painel (a 5182 lista as do titular); definir se entram e como.
+- Próximo incremento previsto (PROPOSTO): Dashboard Pokédex (inclui "Prontas para conquistar", §16.3) ou Valor.
+
+## 18. Redesign dos blocos inferiores do painel Coleções — DASH-V1-04A (2026-12-04)
+
+**Estado:** IMPLEMENTADO e TESTADO localmente; **não homologado**. Panorama dos objetivos **inalterado** (decisão do proprietário). Indicadores, leituras (5182, 5358) e regras **inalterados** — só a apresentação mudou.
+
+**Diagnóstico da versão anterior (avaliação do proprietário):** três blocos seguidos de barras horizontais (completude, faltantes, mudanças), muitas linhas e divisórias internas (listas com separadores, borda entre gráfico e lista, grade tracejada no gráfico), contornos concorrentes e pouca variedade de forma.
+
+**Alternativas avaliadas:**
+
+| | A — Colunas + treemap + evolução anotada (ESCOLHIDA) | B — Pequenos múltiplos |
+|---|---|---|
+| Composição | Colunas verticais finas (completude), treemap (faltantes), linha em degraus com acontecimentos marcados no próprio gráfico | Grade 3×3 de mini-cartões por coleção (anel/medidor + números), barra 100% de faltantes, lista de mudanças |
+| Leitura e comparação | Comparação direta numa mesma escala (0–100%); concentração lida pela área; eventos no tempo em que ocorreram | Cada coleção isolada; comparar exige ir e voltar entre cartões; anéis comparam por ângulo (menos preciso) |
+| Densidade | Três formas diferentes, sem linhas de lista nem divisórias | Nove cartões = nove contornos (repete o problema) |
+| Responsivo | Colunas com regra de celular (rótulos inclinados, só o percentual do destaque); treemap e linha escalam | Grade cai para 1–2 colunas e alonga muito a página |
+| Acessibilidade | `aria-label` com os dados em cada gráfico + lista de links equivalente que aparece ao receber foco | Boa (texto em cada cartão), mas longa para leitor de tela |
+| Riscos | Treemap mostra proporção, não ordem fina (valores absolutos no rótulo e no tooltip) | Anéis sugerem "medidor" decorativo (craft-floor) |
+| Referências do proprietário | Próxima do modelo de barras em pílula já aprovado na Visão geral; superfícies limpas | Mais "cartões empilhados", que o proprietário já rejeitou |
+
+**Implementado:**
+- **Completude comparada** → colunas verticais (ECharts `BarChart`, ADR-033) com trilho de 100% ao fundo, percentual sobre cada coluna, código embaixo; dourado só na incompleta de maior percentual (mesma regra da Visão geral), com uma linha "Mais perto da completude…" no rodapé. Seletor de ordem levado ao cabeçalho do bloco. Rótulo **"Mais recentes" → "Set mais novo"** — o critério é a numeração do código do Set, não a data da coleção (texto do critério corrigido). Tooltip com nome, posições e faltantes; clique abre as faltantes.
+- **Onde estão as faltantes** → treemap (ECharts `TreemapChart`): área proporcional às posições faltantes de cada coleção, todas as coleções (sem agrupar), uma matiz dourada em intensidades, código e quantidade no próprio bloco, participação no tooltip; clique abre as faltantes.
+- **Evolução da completude** → número e legenda à esquerda (+N desde 08/11, última conquista, legenda: avanço registrado ●, alteração de objetivo ◇, agora ○, sem registro ▨), gráfico à direita **anotado**: cada fechamento com avanço vira um ponto dourado com "+N" acima; dia só com mudança de objetivo vira losango vazado; períodos sem registro (quando houver) ficam como faixa clara, nunca ligados; ponto "agora" vazado. Sem grade, sem eixo desenhado, dois rótulos no eixo Y. A lista de mudanças com separadores saiu; os mesmos acontecimentos estão no tooltip de cada marcador e na lista de links para leitor de tela/teclado.
+- Sem listas com linhas nem divisórias internas nos três blocos.
+- **Correções técnicas no wrapper compartilhado `MMKYUChart`** (aditivas): prop opcional `onClick`; `useChartTokens` lê as cores no próximo quadro — na troca de tema o gráfico ficava com as cores do tema anterior até recarregar (afetava também os gráficos de Pokédex e Preço por Carta). Gráficos novos com `animationDurationUpdate: 0` (só a entrada anima; evita o erro de interpolação do zrender).
+
+**Evidências (2026-12-04):** 1.550/1.550 testes PASS (`dayEvents` novo); typecheck PASS; ESLint e detector sem achados; `git diff --check` limpo. Navegador: 1920 escuro e claro (troca de tema sem recarregar), 1366 escuro, 768 escuro (ordem % concluído), 375 escuro — sem rolagem horizontal; foco por teclado na lista de links equivalente; clique no treemap abre `?ver=faltam` da coleção; console sem erros de gráfico no carregamento atual. Valores iguais aos da versão anterior: 9 coleções, ME5.5 96,8% em destaque, faltantes 117/54/44/33…, total 356, +11 desde 08/11 (+6 em 14/11, +4 em 15/11, +1 em 28/11, obj. em 03/12).
+
+**Limitações e pendências:** homologação visual; o treemap perde rótulos em blocos muito pequenos (valores no tooltip e na lista equivalente); com muitas coleções as colunas afinam (rótulos inclinados no estreito); `npm run lint`/`build` na máquina do proprietário.
+
+## 19. Correção de regressões e blocos compactos — DASH-V1-04B (2026-12-04)
+
+**Estado:** IMPLEMENTADO e TESTADO localmente; **não homologado**. Panorama dos objetivos e Visão geral **não tocados**. Indicadores, leituras (5182, 5358) e regras **inalterados**.
+
+### 19.1 Erro "Cannot read properties of undefined (reading 'length')" — causa comprovada
+
+- **Onde:** `zrender/lib/animation/Animator.js` → `interpolate1DArray`, chamado pelo ramo de **cor** (`isValueColor`, linha 375) de `Track.step`, dentro de `ECharts.setOption` disparado pelo `useEffect` do `MMKYUChart`.
+- **Causa:** `readLiveTokens()` (`MMKYUChart`, desde a Fase 2 do ADR-033) montava as cores como `hsl(37 68% 58%)` (sintaxe de espaços do CSS). O parser de cores do zrender só entende a sintaxe com vírgulas: `parse("hsl(37 68% 58%)")` → `undefined` (conferido em Node contra o zrender 6.1.0 do projeto; teste em `lib/charts/hsl-token.test.ts`). A cor estática aparecia (o SVG repassa a string ao navegador), mas qualquer **transição animada de cor** (atualização da option quando os tokens chegam depois da montagem, troca de tema, ênfase) interpolava `undefined` e quebrava. Efeito colateral visível: transparências derivadas do token (`hsl(... / a)`) também não eram interpretadas — colunas pretas no tema escuro.
+- **Por que apareceu agora:** o defeito é anterior (latente desde a Fase 2), mas só se manifesta com animação de cor; os gráficos novos do Dashboard (DASH-V1-04/04A) passaram a animar cores derivadas dos tokens. A mitigação do V1-04 (`animationDurationUpdate: 0`) escondia parte do caso, não a causa.
+- **Correção (justificada, escopo mínimo no componente compartilhado):** `lib/charts/hsl-token.ts` — `zrenderHsl` converte o token para `hsl(37, 68%, 58%)` e `withAlpha` gera `hsla(…)`; `readLiveTokens` passa a usá-la. Os gráficos do Dashboard usam `withAlpha`.
+- **"2 issues" do Next.js:** o indicador acumula erros da sessão de desenvolvimento (inclusive de versões anteriores do código, antes do recarregamento). Numa aba nova, com o código atual, nenhum erro foi registrado em: carregamento, troca de ordenação, troca de tema (2×), navegação Visão geral ↔ Coleções, redimensionamento (1100/1500/800/1366), hover real nas colunas, clique; nem na página de evolução da Pokédex e no Preço por Carta (com troca de tema). Um log não-erro do ECharts 6 sobre `grid.containLabel` vinha do gráfico anterior do Dashboard (removido) e continua existindo, **pré-existente**, em `price-history-chart.tsx` e `completion-history-chart.ts` (fora do escopo; registrado).
+- **Componente compartilhado `MMKYUChart`** (consumidores: Dashboard, evolução da Pokédex, Preço por Carta, Evolução da completude da coleção): leitura de cores no formato do zrender (V1-04B), leitura no quadro seguinte à troca de tema e `onClick` opcional (V1-04A). Verificados no navegador: Dashboard, Pokédex (evolução) e Preço por Carta. **Não verificado no navegador:** o relatório "Evolução da completude" da coleção (sobreposição); coberto só pelos testes do núcleo.
+
+### 19.2 Proposta de composição (aplicada)
+
+| Bloco | Proporção (≥ 72rem) | Altura | Visualização | Por quê |
+|---|---|---|---|---|
+| Panorama | linha inteira | inalterado | inalterado | Aprovado |
+| Completude comparada | 5/12 | ~300 px (gráfico 140 px) | Mini-colunas finas (≤ 14 px) numa escala 0–100% com trilho; só o destaque tem percentual escrito e dourado; demais valores no tooltip | Mantém as 9 comparáveis sem dominar a linha |
+| Onde estão as faltantes | 3/12 | ~300 px | Número total + uma barra de composição + as 3 maiores (código, quantidade, participação) e "+ N coleções" | O treemap ocupava área demais para 9 valores; a pergunta é "onde se concentra", respondida pelas 3 maiores |
+| Evolução da completude | 4/12 | ~300 px (gráfico 120 px) | Número "+11" e linha em degraus compacta, sem eixos/rótulos; marcadores de avanço (●), objetivo (◇) e agora (○); lacuna como faixa | Mesmo histórico, sem ocupar a largura da página |
+
+Responsivo: 46–72rem → comparação em linha inteira, faltantes e evolução lado a lado; < 46rem → empilhados; no celular os códigos das colunas inclinam. Em 1920 e 1366 o painel inteiro cabe na tela, sem rolagem.
+
+**Diferenças em relação ao V1-04A:** gráficos 140/120 px em vez de 230–250 px; três blocos numa linha em vez de dois mais uma faixa larga; treemap e lista de acontecimentos removidos (o detalhe fica no tooltip e na lista de links equivalente para teclado/leitor de tela).
+
+### 19.3 Evidências (2026-12-04)
+
+- Testes: 1.552/1.552 PASS (2 novos em `lib/charts/hsl-token.test.ts`); typecheck PASS; ESLint e detector sem achados; `git diff --check` limpo.
+- Navegador (aba nova, servidor de desenvolvimento): 1920 escuro e claro (troca sem recarregar), 1366 escuro, 1024 claro, 768 claro, 375 claro — sem rolagem horizontal; console sem erros nos cenários de 19.1.
+- Valores iguais aos anteriores: ME5.5 96,8% em destaque; faltantes 356 (ME6 117 · 32,8%, ME1 54 · 15,1%, ME2.5 44 · 12,3%, + 6 coleções 141); +11 desde 08/11.
+
+**Pendências:** homologação visual; `npm run lint`/`build` na máquina do proprietário; verificar no navegador o relatório de evolução da coleção.
+
+## 20. Avaliação de 10 visualizações de referência — DASH-V1-04C (2026-12-04)
+
+**Estado:** avaliação PROPOSTA; itens classificados como "implementar agora" e "alternativa" IMPLEMENTADOS e TESTADOS localmente; **não homologado**. Panorama dos objetivos, Visão geral e os gráficos já existentes **preservados** (alternativas entram por troca de visualização, sem substituir a forma atual, que continua padrão). Nenhuma leitura nova: tudo deriva de 5182, `getMyArchivedCount` e 5358, já carregados pelo painel.
+
+### 20.1 Matriz de avaliação
+
+| # | Visualização | Pergunta analítica | Indicadores / contratos | Redundância | Custo de render / celular | Classificação | Justificativa |
+|---|---|---|---|---|---|---|---|
+| 01 | Bullet chart | Quanto falta para cada coleção chegar a 100%? | % por coleção (5182) | Média com as colunas (mesmos dados) | CSS puro, zero JS; lê bem a 375 px (linha por coleção) | **ALTERNATIVA** — "Barras" em Completude comparada | Mais legível que colunas para códigos longos e no celular; não substitui a forma aprovada |
+| 02 | Treemap compacto | Onde se concentram as faltantes? | faltantes por coleção (5182) | Média com a lista das 3 maiores | ECharts (só ao ativar), 150 px fixos; rótulo some em blocos pequenos | **ALTERNATIVA** — "Mapa" em Onde estão as faltantes | Mostra todas as coleções de uma vez, em altura pequena (o problema do V1-04A era o tamanho, não a forma) |
+| 03 | Step line | Estou avançando? | posições conquistadas (5358) | — | já existente | **JÁ IMPLEMENTADO** (preservado) | É a forma atual da Evolução da completude |
+| 04 | Donut por modalidade | Como as coleções se dividem por modalidade? | contagem por política (5182) | **Alta**: a barra "Coleções ativas por modalidade" do Panorama já responde | — | **NÃO RECOMENDAR** | Duplicaria o Panorama aprovado (que não pode mudar); donut com 4 fatias pequenas lê pior que a barra |
+| 05 | Radial progress | Qual coleção está mais perto de terminar? | maior % entre incompletas + faltantes (5182, mesma regra do destaque da Visão geral) | Baixa (o destaque existia só como cor) | SVG estático, um anel; cabe em 375 px | **IMPLEMENTAR AGORA** — "Mais perto da conclusão" | Transforma o destaque em meta concreta ("Faltam 5 cartas"); um único anel, sem anéis concêntricos |
+| 06 | Calendar heatmap | Com que frequência eu avanço? | dias com conquista (5358, fechamentos por dia) | Baixa (a linha mostra quanto; o calendário, quando) | SVG/CSS estático, ~30 células | **IMPLEMENTAR AGORA** — "Ritmo de conquistas" | Distingue **sem avanço** (dia com fechamento, nada novo) de **sem registro** (lacuna ou sem fechamento ainda, hachurado) — nunca trata ausência de dado como inatividade |
+| 07 | Colunas empilhadas por raridade | Que raridades faltam em cada coleção? | exigiria leitura de raridade por coleção (5169/5198 por coleção) | — | N leituras extras por painel | **ADIAR** | Custo de leitura por coleção não justificado no painel; precisa de contrato agregado próprio |
+| 08 | Bullet financeiro | Quanto custa completar cada coleção? | exigiria custo das faltantes | — | — | **ADIAR** | Regras de custo das faltantes e cobertura de preço não homologadas; número de custo sem regra seria enganoso |
+| 09 | Sankey | Como cartas fluem entre coleções/locais? | correspondência carta↔coleção↔local | — | Alto | **ADIAR** | Regras de correspondência não homologadas; alto risco de leitura errada; pouco ganho para o colecionador |
+| 10 | Small multiples | Quando cada coleção avançou? | histórico por coleção (5358) | Média com a linha geral | SVG estático (paths), eixo X comum | **ALTERNATIVA** — "Por coleção" em Evolução | Só histórico real (trechos por cobertura, lacunas nunca ligadas); escala Y por coleção com faixa mínima de 2 p.p. para não exagerar variações pequenas |
+
+### 20.2 Composição aplicada
+
+- ≥ 72rem: Panorama (linha inteira, inalterado) → Mais perto da conclusão 3/12 · Completude comparada 5/12 · Onde estão as faltantes 4/12 → Evolução 7/12 · Ritmo de conquistas 5/12. Em 1920 o painel cabe sem rolagem.
+- 46–72rem: radial e faltantes 5/12, comparação e evolução 7/12, calendário em linha inteira. < 46rem: empilhados.
+- Troca de visualização (`ViewSwitch`, Client Component na folha): só a visualização ativa é montada (o gráfico alternativo não inicializa até ser pedido); botões com `aria-pressed`/`aria-controls`, foco visível; a escolha não é persistida (padrão sempre a forma aprovada). No celular (container < 30rem) o seletor sai do canto e entra no fluxo, alinhado à direita, para não sobrepor o título.
+- Arquivos: `lib/dashboard/collections-visuals.ts` (+ 3 testes: calendário, estados "sem avanço"/"sem registro", sparklines), `components/dashboard/view-switch.tsx`, `MissingTreemap` em `collections-charts.tsx`, `BulletList`/`ClosestCard`/`SmallMultiples`/`CalendarCard` em `collections-panel.tsx`, estilos em `dashboard.module.css`. `MMKYUChart` e `hsl-token` não alterados nesta rodada.
+
+### 20.3 Evidências (2026-12-04)
+
+- Testes: 1.555/1.555 PASS; typecheck PASS; ESLint e detector sem achados; `git diff --check` limpo.
+- Navegador (aba nova, servidor de desenvolvimento): 1920 escuro (sem rolagem; Barras/Mapa/Por coleção alternados), 1366 escuro e claro (troca de tema sem recarregar com as três alternativas ativas), 1024, 768 e 375 claro — sem rolagem horizontal; seletor sobreposto ao título em 375 encontrado e corrigido (rechecado); teclado: Tab/Shift+Tab entre os botões com foco visível, Enter alterna; console sem erros em todos os cenários; Visão geral (consumidor do `MMKYUChart`) recarregada sem erros.
+- Valores: Mais perto — Celebração de 30 Anos (ME5.5, Master Set) 96,8%, faltam 5 cartas; 3 dias com conquista desde 08/11; demais valores iguais ao §19.3.
+
+**Limitações:** a escolha de visualização volta ao padrão ao recarregar; no celular as abas de ordenação da comparação quebram em duas linhas (pré-existente, V1-04); `npm run lint`/`build` pendentes na máquina do proprietário.
+
+**Decisões em aberto para o proprietário:** manter cada alternativa (Barras, Mapa, Por coleção) como opção, promover a padrão ou remover; aprovar o radial e o calendário; confirmar o adiamento de 07, 08 e 09 até haver contratos homologados.
+
+## 21. Remoção de redundância e nova composição do painel Coleções — DASH-V1-04D (2026-12-04)
+
+**Estado:** decisão do proprietário APROVADA; alteração IMPLEMENTADA e TESTADA localmente; **não homologada**. Panorama dos objetivos **não tocado**. Leituras (5182, arquivadas, 5358), regras de completude, `MMKYUChart` e a correção de cores HSL **inalterados**.
+
+### 21.1 Avaliação do proprietário sobre o DASH-V1-04C
+
+- O "Mais perto da conclusão" (radial, §20, item 05) **repetia** a informação da Completude comparada, onde ME5.5 — Celebração de 30 Anos já aparece destacada com 96,8% e comparável às demais. **Rejeitado por redundância**; a classificação "IMPLEMENTAR AGORA" do item 05 em §20.1 fica superada por esta decisão (o registro histórico do §20 não é reescrito).
+- Formulado o princípio **DASH-UX-04 — Não redundância analítica** (§4.1).
+- A proximidade da conclusão continua na Completude comparada: coluna/barra em dourado, percentual escrito no destaque e a nota "Mais perto: ME5.5 · 96,8%". Nenhum indicador substituto foi criado.
+
+### 21.2 Alterações
+
+- Removidos do painel: o cartão "Mais perto da conclusão" (`ClosestCard`), o anel SVG, a área `areaRadial` e os estilos `.radial*` exclusivos; importações que ficaram sem uso (`Target`, `missingText` neste arquivo — `missingText` segue usado pela Visão geral).
+- Processamento eliminado: o cartão fazia uma leitura própria de `readCollectionsOverview` (deduplicada por `React.cache`, sem custo de rede extra) e montava um `<Suspense>` a mais; nenhuma regra ou leitura compartilhada foi tocada.
+- Composição (ajuste do proprietário na mesma rodada, sobre a grade 2 × 2 inicialmente proposta): **três análises lado a lado e o calendário de ponta a ponta**:
+
+| Linha | Conteúdo (≥ 72rem de container) |
+|---|---|
+| 1 | Panorama dos objetivos (linha inteira, inalterado) |
+| 2 | Completude comparada (5/12) · Onde estão as faltantes (3/12) · Evolução da completude (4/12) |
+| 3 | Ritmo de conquistas (linha inteira) |
+
+  Entre 46 e 72rem: comparada (7/12) e faltantes (5/12) lado a lado; evolução e calendário em linha inteira. Abaixo de 46rem, todos empilhados. Nenhum gráfico foi ampliado para ocupar o espaço liberado.
+- Ritmo de conquistas em linha inteira: em cartão largo, o número fica à esquerda e o calendário + legenda à direita, centralizados verticalmente na mesma faixa (o cartão não cresce e as células mantêm 1rem).
+- Completude comparada (Colunas): colunas mais largas a pedido do proprietário — até 22 px (antes 14 px), 52% da faixa de cada coleção; trilho, destaque e rótulos inalterados.
+- Textos removidos a pedido do proprietário: a nota de critério da ordem "Set mais novo" (a ordem pelo código do Set fica evidente no eixo; as notas das ordens "% concluído" e "Menos faltantes" permanecem) e a nota "Posições do objetivo; mais faltantes não significa maior custo." de Onde estão as faltantes. Na Lista das faltantes, linha muito discreta (1 px, 6% de opacidade do texto) entre os Card Sets.
+- Completude comparada: linha discreta (1 px, 6% de opacidade) separando os rótulos do eixo da legenda; a legenda passa a trazer o nome da coleção além do código ("Mais perto: ME5.5 · Celebração de 30 Anos · 96,8%").
+- Seletores de visualização em cartão estreito (< 22rem, celular): viram uma faixa de largura total logo abaixo do título, com botões de mesma largura; as ordenações da comparação ocupam a largura toda numa linha só. A partir de 22rem (inclusive cartões de ~450–520 px) o seletor fica no canto superior direito, sem sobrepor o título (substitui o limite anterior de 30rem, que deixava o seletor solto abaixo das ordenações).
+- Completude comparada: ordenações renomeadas a pedido do proprietário — "Lançamento" (antes "Set mais novo"), "Avanço" (antes "% concluído"), "Faltantes" (antes "Menos faltantes"); critérios e `?ordem=` inalterados. Ordenação e seletor de forma na **mesma linha** (ordenação à esquerda, seletor à direita, em todas as larguras, inclusive celular); "Colunas" e "Barras" viraram ícones (gráfico de colunas / de barras) com nome acessível (`aria-label` e dica). Os seletores de Faltantes e Evolução continuam com texto.
+- Completude comparada em Barras: no máximo **5 linhas visíveis**, as demais por rolagem vertical (linha fixa de 1,5rem, barra de rolagem fina); a alternativa não aumenta mais a altura da linha nem abre vazio nos blocos vizinhos (1920: 274 px em Barras × 282 px em Colunas).
+- Onde estão as faltantes (Lista): **5 maiores** coleções em vez de 3 (pedido do proprietário), com 5 intensidades de dourado na barra de composição e "+ N coleções" para o resto. Valores atuais: ME6 117 · ME1 54 · ME2.5 44 · ME2 33 · ME3 30 · + 4 coleções 78 (21,9%). A linha ficou um pouco mais alta (1920: 290 px; 1366: 331 px) e continua cabendo sem rolagem em 1920.
+- Onde estão as faltantes: "Lista" e "Mapa" viraram ícones (lista / mosaico) com nome acessível.
+- Mapa das faltantes revisado (pedido do proprietário): o ECharts desenhava sob cada bloco um fundo na cor da borda (padrão branco), que aparecia através dos blocos e nos vãos — borda e raiz agora transparentes, os vãos mostram o próprio cartão. Blocos em dourado translúcido proporcional à raiz quadrada das faltantes (menores quase no tom da superfície, maior em dourado cheio), texto do tema nos blocos claros e escuro fixo nos fortes; rótulos truncados quando o bloco é estreito; altura 176 px. Conferido nos dois temas, sem nenhum preenchimento branco.
+- **Ritmo de conquistas — todas as coleções com histórico (pedido do proprietário):** o calendário une Set/Master Set (5358, já lida pela Evolução) e **Pokédex** (5401 `get_my_pokedex_progress_history`, contrato homologado da P8-H; uma leitura por coleção de Pokédex própria e ativa vinda da 5182, até 4 simultâneas). Nenhuma SQL nova. Regras: na Pokédex, conquista entre dois fechamentos = variação das espécies conquistadas nas gerações que estavam no objetivo nos dois (a "Variação nas gerações mantidas" da P8-H); geração incluída/removida é mudança de objetivo; mudança da regra de cálculo não compara (o dia não conta). Dia registrado = coberto por qualquer coleção; conquista do dia = soma das variações positivas de cada fonte. Coleções Livres não têm histórico gravado e não entram (nada estimado). Falha parcial de leitura mostra a nota "Parte do histórico não pôde ser lida agora." Resultado atual: 6 dias com conquista desde 08/11 (14/11 +6, 15/11 +4, 28/11 +1 de Sets; 01/12 +19, 02/12 +43, 03/12 +59 da Pokédex). A "Evolução da completude" (+11) continua só de Sets/Master Sets.
+- Mapa das faltantes: o nó raiz do treemap (vãos entre os blocos) também dispara o tooltip e não tem `code`; o formatador quebrava ("Cannot read properties of undefined (reading 'replace')"). Tooltip e rótulo agora ignoram nós sem coleção; varredura de 231 pontos sobre o mapa sem erro.
+- Ritmo de conquistas: abaixo de "N dias com conquista desde …", o total do período — "132 posições conquistadas no período" (soma das posições de Set/Master Set e das espécies da Pokédex nos dias com conquista: 6 + 4 + 1 + 19 + 43 + 59). Em "posições", não "cartas": uma mesma carta pode preencher uma posição de Set e uma espécie de Pokédex e seria contada duas vezes como carta.
+- Visão geral — "Completude das coleções" (pedido do proprietário, ajuste pontual no baseline aprovado): colunas com a mesma largura das da Completude comparada do painel Coleções — 52% da faixa de cada coleção, no máximo 22 px, barra preenchendo o trilho (substitui a largura anterior "3% mais estreita" de até 2,75rem com recuo interno). Medido: 22 px em 1920 e 1366; 15 px em 375, sem rolagem.
+- **Evolução da completude — nova proposta visual (pedido do proprietário):** área em degraus ancorada na base com eixo de base discreto e só as datas das pontas (início do acompanhamento e hoje); cada conquista anotada no próprio gráfico com o ganho ("+6", "+4", "+1", sem sobreposição); o trecho do último fechamento até "agora" passou a ser tracejado e ligado ao ponto atual (antes o ponto ficava solto) — continua distinto de fechamento; legenda de símbolos (● ◇ ○) trocada por uma só chave do tracejado ("desde o último fechamento"); gráfico 150 px (antes 120), ocupando o cartão sem vazio. Regras, dados e tooltips inalterados (marcação de objetivo ◇ e faixa de lacuna mantidas). Conferido em 1920/640/375, claro e escuro, varredura de tooltip sem erro.
+- **Evolução da completude — todas as coleções com histórico (pedido do proprietário):** a série geral, os pequenos múltiplos ("Por coleção") e as anotações passam a incluir as coleções de **Pokédex** (5401, contrato homologado da P8-H; uma leitura por coleção de Pokédex própria e ativa da 5182; sem SQL nova), além de Set/Master Set (5358). Regra da Pokédex (`pokedexEvolution`): avanço = variação das espécies nas gerações mantidas no objetivo entre dois fechamentos; geração incluída/removida = mudança de objetivo (não é avanço); mudança da regra de cálculo não compara; "agora" = último fechamento + diferença lida agora (5182) quando o objetivo não mudou desde ele. Coleções Livres não têm histórico gravado e não entram. O "Ritmo de conquistas" passou a ler o mesmo modelo (uma só leitura da 5401 por requisição). Valores atuais: **+164 desde 08/11** = 132 em fechamentos (Sets +11; Pokédex +121) + 32 da Pokédex desde o último fechamento (03/12 → agora); por coleção: ME5.5 +5, ME4 +3, ME1 +2, ME2.5 +1, Pokédex +153.
+- Ritmo de conquistas: legenda logo abaixo do número ("N dias com conquista desde …"), em linha; calendário à direita (em cartão estreito, abaixo). Legenda em lista (`<ul>`) rotulada.
+- Preservados: Colunas (padrão) e Barras; as três ordenações; Lista (padrão) e Mapa; Geral (padrão) e Por coleção; a semântica conquista / sem avanço / sem registro.
+
+### 21.3 Evidências (2026-12-04)
+
+- Testes 1.555/1.555 PASS; typecheck PASS; ESLint e detector sem achados; `git diff --check` limpo.
+- Navegador (aba nova, servidor de desenvolvimento; sessão refeita pelo proprietário), composição final: 1920 claro e escuro — painel inteiro sem rolagem; linha 2 com 747/442/594 px (301 px de altura; 373 px com Barras/Mapa/Por coleção ativos), calendário 1815 × 194 px; 1366 (510/300/405, calendário 1246); 1024 (comparada 522 · faltantes 369; evolução e calendário em linha inteira); 768 e 375 empilhados — sem rolagem horizontal em nenhuma largura; seletores sem sobreposição aos títulos; troca de tema sem recarregar com as alternativas ativas; teclado (Tab até "Mapa", Enter ativa, foco visível); console sem erros; Visão geral recarregada sem erros.
+- O radial não aparece mais ("Mais perto da conclusão" ausente do texto da página); valores iguais aos anteriores: 80,6%, "Mais perto: ME5.5 · 96,8%", 356 faltantes, +11 desde 08/11, 3 dias com conquista desde 08/11.
+- Os erros "reading 'length'"/"reading 'run'" vistos numa aba antiga vinham de carregamentos anteriores (marcados como tal pelo console) e não se reproduziram na aba nova.
+
+**Pendências:** homologação visual; `npm run lint`/`build` na máquina do proprietário. A escolha de visualização volta ao padrão ao recarregar (por desenho, §20.2).
+
+## 22. Dashboard Acervo — descoberta funcional e primeiro incremento — DASH-V1-05 (2026-12-04)
+
+**Estado:** DASH-08 APROVADO; matriz de indicadores PROPOSTA; primeiro incremento IMPLEMENTADO e TESTADO localmente; **não homologado**. Nenhuma SQL, RPC, migration ou alteração em módulo operacional; nenhuma escrita no LIVE (só consultas de leitura de conferência pelo conector).
+
+### 22.1 Visão e objetivo
+
+Perspectiva analítica sobre as **cartas físicas** do titular: quantos exemplares, como se distribuem, onde estão, quanto está em coleções, em que condição. Não é uma segunda interface de gestão — cada bloco leva ao Meu acervo (filtros reais) ou a Meus locais; nada é editado no Dashboard. Navegação: aba "Acervo" entre Visão geral e Coleções (`/?painel=acervo`).
+
+### 22.2 Unidades e regras canônicas (nunca sinônimos)
+
+- **Exemplar** = `physical_card` (unidade principal de todas as contagens).
+- **Item / "diferente"** = grupo variante + idioma (o "diferentes" do Meu acervo, 5160 `distinct_items`).
+- **Variante** = `card_variant` (normal, reverse…), independente do idioma.
+- **Repetidos** = exemplares além do primeiro de cada item (5160 `duplicate_copies`).
+- **Em coleção** = exemplar com alocação; `collection_allocation` é UNIQUE por exemplar (um exemplar em no máximo uma coleção) → nenhuma referência somada duas vezes. **Fora de coleção ≠ disponível para um objetivo** (depende da carta e da coleção; não afirmado).
+- **Localizado** = exemplar com local (5219). Capacidade e ocupação não são calculadas aqui (só existem no relatório de fichários, D7 §4t).
+- **Condição** = condição **declarada** do exemplar (padrão NM, V1-16); composição, nunca perda, defeito ou recomendação; nunca substituída por preço.
+
+### 22.3 Fontes homologadas usadas (somente leitura, sessão do titular)
+
+| Fonte | Uso | Custo observado |
+|---|---|---|
+| 5160 `get_my_inventory_summary` | exemplares, diferentes, Card Sets, repetidos | 1 chamada |
+| 5159 `get_my_inventory_items` (todas as páginas, `SET_NUMBER`, sem filtro) — a leitura comum dos relatórios por Card Set (`readInventoryItems`) | composição por Card Set, idioma, raridade, variantes, exemplares por item | ≈ 21 páginas de 96 (6 simultâneas), `React.cache` por requisição |
+| 5159 com `p_without_collection = true`, `p_limit = 1` (o filtro "Sem coleção" do Meu acervo) | exemplares fora de coleção (`total_copies` agregado no banco) | 1 chamada |
+| 5219 `get_my_storage_locations` + `get_my_storage_summary` | cobertura de localização, tipos, locais com mais exemplares | 2 chamadas |
+| 5355 `get_rarity_catalog` | nomes e ordem das raridades (agrupamento por código) | 1 chamada |
+| `physical_card` sob a RLS `physical_card_select_own` — o mesmo caminho do resumo de condições do Meu acervo (V1-16 UX-C) | contagem dos NM (`head`) + só `condition_code` dos não-NM (contagem exata, teto 5.000) | 2 chamadas; nenhum id de exemplar sai do banco |
+
+Conferências: Σ exemplares dos itens = 5160 e nº de itens = `distinct_items` (senão "Leitura parcial"); Σ locais = com local e nº de locais = resumo 5219 (senão "Distribuição parcial"); Σ condições = total (senão "parcial"). Nunca ajustado.
+
+### 22.4 Matriz de indicadores
+
+| # | Indicador | Pergunta | Fonte / definição | Visualização | Destino | Limitações | Classificação |
+|---|---|---|---|---|---|---|---|
+| A1 | Exemplares físicos | Quantas cartas físicas possuo? | 5160 `total_copies` | número-herói | Meu acervo | — | **IMPLEMENTAR AGORA** |
+| A2 | Diferentes (variante + idioma) e variantes | Quantas cartas diferentes? | 5160 `distinct_items`; variantes = Σ distintos `card_variant_id` dos itens | mini-indicador | — | "carta" (independente de variante) não tem leitura agregada própria | **IMPLEMENTAR AGORA** |
+| A3 | Card Sets representados | Quantas edições? | 5160 `distinct_sets` | texto do herói | — | — | **IMPLEMENTAR AGORA** |
+| A4 | Repetidos | Quanto excedente tenho? | 5160 `duplicate_copies` | mini-indicador | — | — | **IMPLEMENTAR AGORA** |
+| A5 | Idiomas | Em que idiomas? | itens 5159 por idioma | mini-indicador (idioma principal + %) | — | com 2 idiomas (99,6% pt-BR) um gráfico próprio seria redundante (DASH-UX-04) | **IMPLEMENTAR AGORA** (compacto) |
+| B1 | Uso nas coleções | Quanto do acervo está em coleções? | em coleção = total − fora de coleção (5159 `p_without_collection`) | barra segmentada | Meu acervo `?colecao=sem` | exemplar alocado em coleção compartilhada de outro titular segue a regra da 5159 | **IMPLEMENTAR AGORA** |
+| B2 | Disponível para objetivos | Posso usar este exemplar numa coleção que precisa dele? | exigiria cruzar fora de coleção × faltantes por carta | — | — | sem leitura agregada; risco de afirmar disponibilidade sem regra | **DEPENDENTE DE NOVA LEITURA** |
+| C1 | Concentração por Card Set | Onde está o acervo? | Σ exemplares dos itens por Set | treemap compacto | Meu acervo `?set=` | Sets pequenos sem rótulo (tooltip e lista acessível) | **IMPLEMENTAR AGORA** |
+| C2 | Raridade | Que raridades predominam? | por `rarity_code` (nomes da 5355), 5 maiores + "N outras" + sem raridade/não identificada | barra segmentada + lista curta | — | catálogo indisponível → bloco não mostra códigos | **IMPLEMENTAR AGORA** |
+| C3 | Exemplares por carta | Quantas cartas têm cópias extras? | itens por nº de exemplares (1, 2, 3, 4, 5+); Σ extra = repetidos | colunas compactas (histograma) | — | — | **IMPLEMENTAR AGORA** |
+| C4 | Categoria (Pokémon/Treinador/Energia) | Qual o perfil do acervo? | não vem na 5159 | — | — | exigiria leitura nova | **DEPENDENTE DE NOVA LEITURA** |
+| C5 | Variante especial (reverse, etc.) | Quanto do acervo é variante não padrão? | `is_default_variant`/rótulo existem na 5159 | — | — | vocabulário de variantes sem taxonomia de exibição aprovada para o Dashboard | **DEPENDENTE DE DECISÃO FUNCIONAL** |
+| D1 | Cobertura de localização | Quanto tem local conhecido? | 5219 com local ÷ total | número + barra por tipo | Meus locais; `?local=sem` | — | **IMPLEMENTAR AGORA** |
+| D2 | Locais com mais exemplares | Onde se concentram? | 5219 `card_count`, 4 maiores + "N locais" | blocos (tiles) | Meu acervo `?local=<id>` | sem capacidade | **IMPLEMENTAR AGORA** |
+| D3 | Capacidade / ocupação de fichários | Quanto espaço resta? | só no relatório D7 §4t | — | — | não cadastrada para caixas/ETB; não inventar | **ADIAR** (relatório já existe) |
+| E1 | Conservação | Em que condição está o acervo? | condição declarada por exemplar | número (% NM) + barra + chips | — | condição é declarada, não avaliada | **IMPLEMENTAR AGORA** |
+| E2 | "Cartas em risco" / recomendação de venda ou descarte por condição | — | — | — | — | interpretação automática proibida (condição ≠ problema) | **NÃO RECOMENDAR** |
+| F1 | Evolução do acervo no tempo (cadastros por dia) | Como o acervo cresceu? | `physical_card.created_at` (sem leitura agregada; excluídos não deixam rastro) | — | — | ver §21 e a resposta de 2026-12-04 | **DEPENDENTE DE NOVA LEITURA** |
+| F2 | Valor do acervo | Quanto vale? | R1-C | — | — | pertence ao Dashboard Valor e à Visão geral | **NÃO RECOMENDAR aqui** (redundância) |
+
+### 22.5 Composição implementada
+
+- **Faixa 1 — Panorama do acervo** (linha inteira): 4.798 exemplares em 53 Card Sets; "Uso nas coleções" 44,9% (2.156 em coleções · 2.642 fora, com link para o filtro); Diferentes 1.953 (1.941 variantes) · Repetidos 2.845 · Idiomas 2 (Português 99,6%). Identidade própria (posse e uso), sem copiar o Panorama dos objetivos.
+- **Faixa 2 — Composição** (≥ 72rem: 6 · 3 · 3): "Onde está o acervo" (treemap compacto 176 px por Card Set, ME4 14,8%; clique abre o Meu acervo filtrado); "Raridade" (50,9% Comum, barra segmentada + 5 maiores + "10 outras"); "Exemplares por carta" (924 cartas diferentes com 2+ exemplares; colunas 1×–5+ com a largura das colunas do painel Coleções).
+- **Faixa 3 — Organização e conservação** (7 · 5): "Organização física" (98,9% com local; tipos Fichário físico 2.215 · ETB 1.959 · Caixa 573 · Sem local 51; 4 locais com mais exemplares em blocos com link; "+ 13 locais"); "Conservação" (97,8% NM; SP 44 · MP 15 · HP 20 · DM 28; "Condição declarada, não uma avaliação").
+- 46–72rem: Sets 7 · raridade 5; exemplares por carta em linha inteira; organização 7 · conservação 5. < 46rem: empilhados. Navegação com cinco abas: no celular, numa linha de colunas iguais.
+- Arquivos: `lib/dashboard/acervo-panel.ts` (+ 6 testes), `lib/dashboard/acervo-queries.ts`, `components/dashboard/acervo-panel.tsx`, `components/dashboard/acervo-charts.tsx` (treemap), aba e roteamento em `overview.ts`/`dashboard-view.tsx`, estilos em `dashboard.module.css`. `MMKYUChart` não alterado.
+
+### 22.6 Diagnóstico — Coleções: Panorama × Evolução (fora do escopo do Acervo, nada alterado)
+
+> **Resolvido por DASH-COL-01 (2026-12-04, §24.1):** a abrangência maior da Evolução (todas as modalidades com histórico, inclusive Pokédex) foi decisão funcional expressa do proprietário — diferença **intencional**, não defeito. O bloco passou a se chamar "Evolução das Conquistas". O diagnóstico abaixo fica como registro histórico.
+
+- **Panorama dos objetivos** (1.488 de 1.844 posições): população = objetivos de **Set e Master Set** ativos (9), completude canônica agora (5182).
+- **Evolução da completude** (+164 desde 08/11): desde o ajuste de 2026-12-04 (§21.2, pedido do proprietário) a população é **Set/Master Set + Pokédex** (histórico 5358 + 5401), e o número é **avanço acumulado**, não completude: +11 dos Sets + 153 da Pokédex (121 em fechamentos + 32 desde o último fechamento).
+- **Divergência semântica real:** os dois blocos ficam lado a lado na mesma página e falam de "posições", mas medem populações diferentes (o Panorama não inclui a Pokédex; a Evolução inclui) e grandezas diferentes (estado × variação). Os números não se contradizem matematicamente, mas um leitor pode supor que os +164 pertencem às 1.844 posições do Panorama.
+- **Impacto:** risco de interpretação, não de dado errado. **Decisão em aberto para o proprietário:** (a) manter e explicitar a população na Evolução ("todas as coleções com histórico, inclusive Pokédex"); (b) separar Pokédex da Evolução de Coleções (levando-a ao Dashboard Pokédex); ou (c) incluir a Pokédex também no Panorama. Nenhuma alteração feita nesta rodada.
+
+### 22.7 Evidências (2026-12-04)
+
+- Testes 1.562/1.562 PASS (6 novos do Acervo; teste de navegação atualizado para cinco painéis); typecheck PASS; ESLint e detector sem achados; `git diff --check` limpo.
+- **Comparação com o Meu acervo:** exemplares 4.798, diferentes 1.953, Sets 53, repetidas 2.845 — iguais aos indicadores do Meu acervo; Meus locais: 98,9%, 4.747 com local, 51 sem localização, 18 locais, Fichário físico 2.215, Caixa 573 — iguais. Fora de coleção 2.642 = 4.798 − 2.156 alocados (conferido por leitura no LIVE); condições NM 4.691 · LP 44 · MP 15 · HP 20 · DMG 28 (conferidas por leitura no LIVE).
+- Navegador (servidor de desenvolvimento): 1920 claro e escuro (painel inteiro sem rolagem), 1366 escuro, 1024 e 768 claro, 375 claro (cinco abas numa linha) — sem rolagem horizontal; links conferidos (`?colecao=sem`, `?local=sem`, `?local=<id>`, `?set=`); foco de teclado nos links; varredura de tooltip do treemap sem erro; console sem erros.
+- **Performance:** resposta completa da página ≈ 5 s no servidor de desenvolvimento (sem medição de produção — não declarada homologada); custo dominado pelas ≈ 21 páginas da 5159, já usadas pelos relatórios; cada bloco carrega em `<Suspense>` próprio.
+
+### 22.8 Limitações e pendências
+
+- Perfis sem dados reais (acervo vazio, sem locais, um idioma) cobertos por estados vazios e testes isolados, não por registros no LIVE.
+- Acima de 5.000 itens (variante + idioma) a leitura dos itens fica incompleta (teto dos relatórios) e o Panorama mostra "Leitura parcial".
+- `npm run lint`/`build` na máquina do proprietário; homologação visual e funcional.
+- **Questões abertas:** B2 (disponível para objetivos) e C4 (categoria) dependem de leitura nova; C5 (variantes especiais) depende de decisão funcional; F1 (evolução do acervo) depende de leitura nova; divergência §22.6 (resolvida depois por DASH-COL-01, §24.1).
+
+## 23. Refinamento visual premium do Dashboard Acervo — DASH-V1-05A (2026-12-04)
+
+**Estado:** GO do proprietário para refinamento visual controlado (APROVADO); alterações IMPLEMENTADAS e TESTADAS localmente; **não homologadas**. Mesmos indicadores, populações, fontes e números do §22 — só apresentação. Nenhuma SQL, leitura nova ou alteração em componente compartilhado (`MMKYUChart`, `ViewSwitch` e o Design System global inalterados).
+
+### 23.1 Avaliação da primeira versão (proprietário)
+
+Base funcional e visual satisfatória; melhorar hierarquia dos indicadores, proporções, a distribuição por Card Set (treemap fragmentado em dezenas de retângulos), a identidade das repetições, a densidade da organização física, a apresentação de raridade e conservação e o tratamento de superfícies.
+
+### 23.2 Alternativas avaliadas
+
+| Componente | Alternativas | Escolha |
+|---|---|---|
+| Distribuição por Card Set | (a) manter o treemap com todos os 53 Sets; (b) treemap com 11 maiores + bloco "+N"; (c) **destaques**: faixa proporcional com todos os Sets (5 maiores + restante somado) e ranking editorial dos 5 maiores + linha "+48 outros Card Sets" | **(c) como padrão** e **(b) como alternativa "Mapa"** (seletor por ícone). Áreas verdadeiras; nenhum Set omitido (lista acessível completa e o restante somado) |
+| Exemplares por carta | colunas atuais; barras horizontais; colunas refinadas | **Colunas refinadas**: gradiente dourado nas faixas com repetição, "1×" neutro, % das cartas diferentes sob cada rótulo, dica com nº de cartas, % e exemplares além do 1º |
+| Organização física | cartões internos (atual); três colunas sem cartões | **Três colunas sem cartões internos**: cobertura + ação "51 exemplares sem local" (destino existente `?local=sem`); tipos com ícone discreto (fichário, ETB, caixa) e nº de locais; ranking dos 4 maiores locais em linhas |
+| Raridade | barra + lista com divisórias (atual); rosca; barra + legenda-chave compacta | **Barra + legenda-chave** sem divisórias, número e %. Ajuste do proprietário na mesma rodada: **todas as raridades listadas, sem agrupar em "outras"** — 7 linhas visíveis e as demais por rolagem interna fina (lista focável pelo teclado; o cartão não cresce). Rosca descartada (15 categorias) |
+| Conservação | número grande + chips (atual); legenda-chave | **Número compacto + barra + legenda com sigla, nome e tradução entre parênteses** (pedido do proprietário: NM Near Mint (Praticamente nova), SP Slightly Played (Levemente jogada), MP Moderately Played (Moderadamente jogada), HP Heavily Played (Muito jogada), DM Damaged (Danificada); M Mint (Perfeita)), "Condição declarada no cadastro, não uma avaliação ou certificação". As traduções ficam locais ao Dashboard; promovê-las ao vocabulário canônico (`card-condition.ts`, V1-16) é **decisão em aberto** |
+
+### 23.3 Composição e hierarquia (três níveis)
+
+- **Nível 1 — Panorama** (preservado integralmente: métricas, semântica, fontes e estrutura).
+- **Nível 2 — análises centrais** (`cardTier2`: brilho dourado muito discreto no topo, sombra um grau acima): Onde está o acervo, Exemplares por carta, Organização física.
+- **Nível 3 — complementares** (`cardTier3`: vidro mais leve, sombra mínima, número compacto): Raridade, Conservação.
+- Grade ≥ 72rem: **Card Set 4 · Exemplares por carta 4 · Raridade 4** (larguras iguais — ajuste do proprietário na mesma rodada, sobre a proposta inicial 5 · 4 · 3) **/ Organização 8 · Conservação 4**. Medido: 594 × 3 em 1920; 405 × 3 em 1366; sem elemento saindo dos cartões. 46–72rem: 6 · 6 / Raridade 6 · Conservação 6 / Organização 12 (a conservação sobe ao lado da raridade para não deixar vazio ao lado da organização). < 46rem: empilhados.
+- Efeitos só locais ao painel (sem desfoques novos, sem animação contínua, sem fotografia).
+
+- Organização física: colunas de tipos e de locais com recuo de 24 px em relação à divisória (pedido do proprietário; o recuo existia, mas era anulado pela regra base da lista).
+
+- Navegação do Dashboard (todas as abas, ajuste do proprietário): a aba ativa deixa o dourado sólido e passa a **vidro dourado** — dourado translúcido em degradê, desfoque, contorno fino e brilho no topo; texto em `--primary-ink` no tema claro e `--foreground` no escuro (contraste preservado).
+
+- Organização física (pedido do proprietário): a lista mostra **todos os locais com exemplares** (17; Σ 4.747 = com local), 5 visíveis e os demais por rolagem interna fina (focável pelo teclado; o cartão não cresce, 259 px em 1920); a linha "+ N locais" saiu. Conservação: nome com tradução quebra linha em cartão estreito, nunca cortado.
+
+### 23.4 Ajuste de integridade encontrado na revisão
+
+Raridade: dois códigos com o mesmo nome ("Comum") apareciam como duas linhas "Comum". Agora seguem a regra da R1-H — códigos diferentes nunca se mesclam e, quando o nome se repete, ganham o código ("Comum · COMMON"). Teste novo.
+
+### 23.5 Evidências (2026-12-04)
+
+- Testes 1.564/1.564 PASS (2 novos: destaques por Card Set e nomes de raridade repetidos); typecheck PASS; ESLint e detector sem achados; `git diff --check` limpo.
+- Números antes/depois iguais: 4.798 exemplares; 2.156/2.642; 1.953 diferentes; 2.845 repetidos; ME4 710 (14,8%) … top 5 = 67,5%, +48 Sets 1.558; 924 cartas com 2+ (47,3%) e 1.029/327/175/130/292; Comum 2.442 (50,9%) …; 98,9% com local, Fichário físico 2.215, ETB 1.959, Caixa 573, 51 sem local; NM 4.691 (97,8%), SP 44, MP 15, HP 20, DM 28.
+- Navegador: 1920 claro (painel inteiro sem rolagem), 1440 claro e escuro (antes/depois), 1366, 1024 claro e escuro, 768, 375 — sem rolagem horizontal e sem elemento saindo dos cartões; "Ver as 10 outras" abre sobreposto sem alterar a altura da linha (325 → 325); alternativa "Mapa" com varredura de tooltip sem erro; teclado: seletor por ícone, linhas do ranking com foco visível e destino real (`?set=`), `<details>` abre com Enter; console sem erros.
+- Performance: mesmas leituras e mesmo custo do §22.7 (o treemap só monta quando "Mapa" é escolhido).
+
+**Pendências:** homologação visual do proprietário; `npm run lint`/`build` na máquina do proprietário.
+
+## 24. Checkpoint da Etapa 3 — DASH-V1-CHECKPOINT-01 (2026-12-04)
+
+**Natureza:** consolidação documental e fechamento técnico possível dos incrementos DASH-V1-01 → DASH-V1-05A, antes do Dashboard Pokédex. Nenhuma funcionalidade nova, SQL, migration ou alteração no LIVE. **A Etapa 3 continua em andamento.** Nenhum deploy é inferido de commit algum.
+
+### 24.1 Estado por dashboard (V1 = cinco dashboards, DASH-02 + DASH-08)
+
+| Dashboard | Incrementos | Estado | Observações |
+|---|---|---|---|
+| **Visão geral** | DASH-V1-01, 02, 03 e refinamentos (§14–§16; colunas da completude com a largura de Coleções, §21.2) | IMPLEMENTADO / TESTADO (local); **baseline visual provisório** (APROVADO como baseline, 2026-12-04) | Revisão integrada ao final da V1; sem homologação definitiva |
+| **Acervo** | DASH-V1-05, 05A (§22–§23) | IMPLEMENTADO / TESTADO (local); **HOMOLOGADO visualmente pelo proprietário em 2026-12-04, baseline DASH-V1-05A** | Pendentes (não bloqueantes, ver §24.3): acessibilidade completa, navegação contextual em uso real, desempenho medido fora do servidor de desenvolvimento, `npm run lint`/`build` |
+| **Coleções** | DASH-V1-04, 04A (rejeitado), 04B, 04C, 04D e ajustes (§17–§21) | IMPLEMENTADO / TESTADO (local); **em avaliação** — sem homologação formal registrada | Panorama dos objetivos APROVADO e preservado; radial rejeitado por redundância (DASH-UX-04); **Evolução das Conquistas** abrange todas as modalidades de coleção com histórico na leitura vigente — Set/Master Set (5358) e Pokédex (5401) —, por decisão funcional (DASH-COL-01); a abrangência diferente do Panorama (só Set e Master Set) é intencional |
+| **Pokédex** | — | **Próximo incremento autorizado** para planejamento e desenvolvimento, depois deste checkpoint | "Prontas para conquistar" já pertence a ele (§16) |
+| **Valor** | — | Obrigatório na V1 (DASH-03); implementação especializada **pendente** | Histórico patrimonial prospectivo APROVADO conceitualmente, condicionado a especificação e homologação próprias antes de implementar |
+| Conexões | — | **Fora da V1** (DASH-04), V2 depois da Etapa 4 — Conexão Inteligente | — |
+
+Decisões transversais registradas: DASH-08 (Acervo obrigatório, §3/§5) e **DASH-UX-04 — Não redundância analítica** (§4.1). As decisões anteriores (DASH-02 com quatro dashboards, composições rejeitadas) ficam como histórico, sem reescrita.
+
+**DASH-COL-01 — APROVADO (2026-12-04, proprietário):** (1) o gráfico "Evolução da completude" do Dashboard Coleções passa a se chamar **"Evolução das Conquistas"** — só o título visível (cartão e esqueleto de carregamento); (2) populações, cálculos, fontes, séries históricas e regras preservados integralmente; (3) Panorama dos objetivos inalterado; (4) a Evolução das Conquistas abrange **todas as modalidades de coleção contempladas pela leitura vigente, incluindo Pokédex** (Set/Master Set pela 5358, Pokédex pela 5401 com a regra das gerações mantidas da P8-H; coleções Livres não têm histórico gravado); (5) a diferença de abrangência em relação ao Panorama é **intencional**, não inconsistência nem pendência; (6) o relatório operacional R2-F "Evolução da completude" da coleção **mantém o nome** (código em `components/reports/` não alterado).
+
+### 24.2 Componentes compartilhados alterados nesta etapa
+
+- `components/charts/mmkyu-chart.tsx` (ADR-033): leitura de cores no formato do zrender (`lib/charts/hsl-token.ts`, causa comprovada do "reading 'length'", §19.1), leitura dos tokens no quadro seguinte à troca de tema e `onClick` opcional. Consumidores reverificados no navegador neste checkpoint: **Visão geral, Coleções, Acervo, relatório original "Evolução da completude" da coleção (Reinado Delta — pendência do §19 encerrada), "Sua jornada no tempo" da Pokédex (Meu progresso) e "Preço por Carta" (com série de preço, troca de tema)** — renderização correta e console sem erros. Aviso não-erro pré-existente do ECharts sobre `grid.containLabel` em `price-history-chart.tsx` e `completion-history-chart.ts` permanece (fora do escopo).
+- Navegação do Dashboard (`overview.ts`, `dashboard-view.tsx`): cinco painéis; aba ativa em vidro dourado.
+- Nenhum módulo operacional (Meu acervo, Coleções, Locais, Pokédex, Pricing) teve código alterado.
+
+### 24.3 Validações do checkpoint
+
+| Verificação | Resultado |
+|---|---|
+| Testes automatizados (`node --test`, todos os `*.test.ts`) | **1.565/1.565 PASS** |
+| Typecheck (`tsc --noEmit`) | **PASS** |
+| ESLint nos arquivos alterados (`app/page.tsx`, `components/charts`, `components/dashboard`, `lib/charts`, `lib/dashboard`) | **PASS** (sem achados) |
+| `git diff --check` | **PASS** |
+| Busca de segredos nos arquivos novos/alterados | nenhum achado |
+| Navegador (servidor de desenvolvimento): Visão geral, Coleções (alternativas Barras/Mapa/Por coleção), Acervo (Mapa), temas claro e escuro, consumidores compartilhados | **PASS por inspeção**, console sem erros |
+| `npm run lint` | **NÃO EXECUTADO** — o ambiente do agente não tem o binário SWC do Next.js ("Failed to load SWC binary for linux/x64") |
+| `npm run build` | **NÃO EXECUTADO** — mesma limitação |
+| Conferência com `origin/main` remoto | **NÃO EXECUTADA** — sem acesso de rede ao GitHub no ambiente do agente (HTTP 403 do proxy); a referência local `origin/main` aponta para `0168912` |
+
+**Gate de fechamento:** por regra do pedido, sem `npm run lint`/`build` o checkpoint **não é declarado tecnicamente aprovado** e o commit **não foi criado** nesta rodada. Pacote preparado (lista de arquivos e comandos) para execução no Windows pelo proprietário; o commit definitivo depende desses dois resultados.
+
+### 24.4 Pendências não bloqueantes registradas
+
+- Traduções das condições locais ao Dashboard; promoção ao vocabulário canônico em aberto (§23.2).
+- Indicadores do Acervo dependentes de leitura nova ou decisão funcional (§22.4: B2, C4, C5, F1).
+- Desempenho medido só no servidor de desenvolvimento (≈ 5 s por painel com dados reais); medição em produção pendente.
+
+## 13. Histórico de decisões
+
+| Data | ID | Tipo | Registro |
+|---|---|---|---|
+| 2026-10-29 | — | APROVADO | Sequência Collection → Pokédex → Dashboard → Conexão Inteligente; Dashboard sintético e transversal (ROADMAP 2.53) |
+| 2026-12-03 | — | APROVADO | Etapa 2 CLOSED; Etapa 3 liberada para descoberta (ROADMAP 4.45) |
+| 2026-12-03 | North Star, DASH-01 a DASH-07 | APROVADO | Pedido `DASH-DISCOVERY-01` |
+| 2026-12-03 | P-01–P-05, §7–§10, O-01–O-12, Q-01–Q-11 | PROPOSTO / EM AVALIAÇÃO | Esta descoberta; aguardam avaliação independente e decisão do proprietário |
+| 2026-12-03 | Implementação incremental; Q-01; Q-03 (necessidade); Q-09 | APROVADO | Pedido `DASH-V1-01`: começar pelos indicadores com SQL e contratos já homologados; a autorização não aprova antecipadamente os demais indicadores propostos |
+| 2026-12-03 | DASH-V1-01 | IMPLEMENTADO / TESTADO (local) | §14; homologação visual e funcional pendente |
+| 2026-12-03 | DASH-V1-01: KPIs iniciais e direção geral | APROVADO parcialmente | Avaliação do proprietário: KPIs bem recebidos; composição pesada demais; pedido de refino e das 3 cartas mais valiosas (`DASH-V1-02`) |
+| 2026-12-03 | DASH-V1-02 | IMPLEMENTADO / TESTADO (local) | §15; homologação visual pendente |
+| 2026-12-03 | "Prontas para conquistar" pertence ao Dashboard Pokédex, não à Visão geral | APROVADO | Decisão do proprietário (`DASH-V1-03`); substitui o posicionamento do DASH-V1-01/02. Métrica e leitura (5211) inalteradas; entra no escopo do incremento funcional do Dashboard Pokédex |
+| 2026-12-03 | Visão geral sem margens laterais excessivas (largura fluida) | APROVADO (requisito) | Avaliação do proprietário (`DASH-V1-03`) |
+| 2026-12-03 | DASH-V1-03 | IMPLEMENTADO / TESTADO (local) | §16; homologação visual pendente |
+| 2026-12-04 | Visão geral atual preservada como **baseline provisório**; revisão definitiva depois de Coleções, Pokédex e Valor | APROVADO | Decisão do proprietário (`DASH-V1-04`) |
+| 2026-12-04 | Avançar para os dashboards especializados, começando por **Coleções** (GO com SQL e contratos existentes); Pokédex e Valor não iniciados | APROVADO | Decisão do proprietário (`DASH-V1-04`) |
+| 2026-12-04 | DASH-V1-04 — painel Coleções | IMPLEMENTADO / TESTADO (local) | §17; homologação visual pendente |
+| 2026-12-04 | Indicadores do painel Coleções satisfatórios; **Panorama dos objetivos preservado**; composição dos blocos inferiores rejeitada (densa, repetitiva) | APROVADO (avaliação) | Proprietário (`DASH-V1-04A`) |
+| 2026-12-04 | DASH-V1-04A — redesign dos blocos inferiores | IMPLEMENTADO / TESTADO (local) | §18; homologação visual pendente |
+| 2026-12-04 | DASH-V1-04A rejeitado visualmente (gráficos grandes, painéis desproporcionais, mais pesado; erros do Next.js); Panorama segue aprovado | APROVADO (decisão) | Proprietário (`DASH-V1-04B`) |
+| 2026-12-04 | DASH-V1-04B — correção do erro de execução e blocos analíticos compactos | IMPLEMENTADO / TESTADO (local) | §19; homologação visual pendente |
+| 2026-12-04 | DASH-V1-04C — classificação das 10 visualizações de referência (01, 02, 10 alternativas; 05, 06 agora; 04 não recomendar; 07, 08, 09 adiar) | PROPOSTO | §20.1; aguarda auditoria independente e decisão do proprietário |
+| 2026-12-04 | DASH-V1-04C — radial, calendário e alternativas por troca de visualização | IMPLEMENTADO / TESTADO (local) | §20; homologação visual pendente |
+| 2026-12-04 | Radial "Mais perto da conclusão" removido por redundância com a Completude comparada | APROVADO (decisão) | Proprietário (`DASH-V1-04D`); supera a classificação do item 05 em §20.1 |
+| 2026-12-04 | DASH-UX-04 — Não redundância analítica (vale também para Pokédex e Valor) | APROVADO | Proprietário (`DASH-V1-04D`); §4.1 |
+| 2026-12-04 | Composição do painel Coleções: comparada · faltantes · evolução lado a lado; Ritmo de conquistas de ponta a ponta (substitui a grade 2 × 2 proposta na mesma rodada) | APROVADO (decisão) | Proprietário (`DASH-V1-04D`) |
+| 2026-12-04 | DASH-V1-04D — remoção do radial e nova composição | IMPLEMENTADO / TESTADO (local) | §21; homologação visual pendente |
+| 2026-12-04 | DASH-08 — Acervo obrigatório na V1 (cinco dashboards) | APROVADO | Proprietário (`DASH-V1-05`); amplia DASH-02 |
+| 2026-12-04 | Matriz de indicadores do Acervo (§22.4) | PROPOSTO | Aguarda auditoria independente e decisão do proprietário |
+| 2026-12-04 | DASH-V1-05 — Dashboard Acervo, primeiro incremento | IMPLEMENTADO / TESTADO (local) | §22; homologação visual e funcional pendente |
+| 2026-12-04 | DASH-V1-05A — refinamento visual premium do Acervo (GO controlado) | APROVADO (autorização) | Proprietário |
+| 2026-12-04 | DASH-V1-05A — destaques por Card Set (padrão) + mapa (alternativa), três níveis de superfície, grade 5·4·3 / 8·4 | IMPLEMENTADO / TESTADO (local) | §23; homologação visual pendente |
+| 2026-12-04 | Dashboard Acervo — baseline DASH-V1-05A | **HOMOLOGADO (visual)** | Proprietário; homologação funcional/técnica definitiva pendente das verificações do §24.3–§24.4 |
+| 2026-12-04 | Visão geral como baseline visual provisório | APROVADO | Proprietário (`DASH-V1-CHECKPOINT-01`); revisão integrada ao final da V1 |
+| 2026-12-04 | Dashboard Pokédex como próximo incremento | APROVADO | Proprietário; não iniciado |
+| 2026-12-04 | DASH-V1-CHECKPOINT-01 — consolidação e validação | TESTADO (parcial) | §24; lint/build pendentes no Windows; commit não criado |
+| 2026-12-04 | DASH-COL-01 — "Evolução das Conquistas" (título) abrangendo todas as modalidades com histórico, inclusive Pokédex; diferença do Panorama intencional | APROVADO | Proprietário; só título e documentação; §24.1 |
+
+## Revision History
+
+| Versão | Descrição |
+|---|---|
+| 0.1 | **Criação (2026-12-03, `DASH-DISCOVERY-01`).** Fundação documental da Etapa 3: North Star e DASH-01–DASH-07 (APROVADO); princípios; escopo e exclusões; inventário de capacidades e maturidade dos dados verificado no LIVE (somente leitura); propostas por dashboard, com Valor aprofundado; oportunidades O-01–O-12; direções de UX e navegação; priorização; questões Q-01–Q-11. Nada implementado. |
+| 0.2 | **Implementação incremental autorizada e DASH-V1-01 (2026-12-03).** Rótulos IMPLEMENTADO/TESTADO/HOMOLOGADO; Q-01, Q-03 (como necessidade) e Q-09 aprovados; nova §14 com a primeira entrega (página inicial, navegação temática provisória no topo, Visão geral com seis blocos de contratos homologados), evidências e limitações. Nada publicado nem homologado. |
+| 0.3 | **DASH-V1-02 (2026-12-03).** Avaliação do proprietário registrada (KPIs aprovados como primeiro passo; composição pesada); nova §15: Visão geral mais leve (faixa única de indicadores, painel valor + 3 cartas mais valiosas, foco sem bloco escuro), reuso de R1-C + R1-F numa única leitura (sem SQL novo), o que foi absorvido da referência "Glassy", evidências e pendências. Nada publicado nem homologado. |
+| 0.4 | **DASH-V1-03 (2026-12-03).** Nova §16: pesquisa de skills e referências de dashboard (inventário, uso, recomendação), diagnóstico e correção das margens laterais (largura fluida por container), "Prontas para conquistar" movida para o escopo do Dashboard Pokédex (APROVADO), matriz de visualizações, cobertura segmentada, valor por Card Set e sinais de referência nas cartas (tudo de R1-C/R1-F, sem SQL novo), evidências e questões. Nada publicado nem homologado. |
+| 0.5 | **DASH-V1-04 (2026-12-04).** Decisões do proprietário (Visão geral como baseline provisório; avançar para os dashboards especializados, começando por Coleções); nova §17: painel Coleções com contratos reutilizados (5182, 5358), matriz de indicadores, decisões visuais, estados, evidências e pendências. Nada publicado nem homologado. |
+| 0.6 | **DASH-V1-04A (2026-12-04).** Avaliação do proprietário (Panorama preservado; blocos inferiores densos); nova §18: alternativas A/B, colunas comparativas, treemap de faltantes, evolução anotada, "Set mais novo", correções no `MMKYUChart` (clique, cores na troca de tema). Indicadores e contratos inalterados. Nada homologado. |
+| 0.7 | **DASH-V1-04B (2026-12-04).** Rejeição visual do V1-04A registrada; causa comprovada do erro de execução (cores dos tokens em sintaxe que o zrender não interpreta) e correção no `MMKYUChart`; blocos analíticos compactos (5·3·4). Indicadores e contratos inalterados. Nada homologado. |
+| 0.8 | **DASH-V1-04C (2026-12-04).** Nova §20: avaliação das 10 visualizações de referência (pergunta, contratos, redundância, custo, celular, classificação); implementados "Mais perto da conclusão" (radial de um anel) e "Ritmo de conquistas" (calendário que distingue sem avanço de sem registro); alternativas por troca de visualização (Barras, Mapa, Por coleção) sem substituir as formas aprovadas; donut não recomendado; 07, 08 e 09 adiados. Sem leituras novas. Nada homologado. |
+| 0.9 | **DASH-V1-04D (2026-12-04).** Avaliação do proprietário: radial "Mais perto da conclusão" rejeitado por redundância com a Completude comparada; princípio DASH-UX-04 (não redundância analítica) aprovado em §4.1; nova §21: remoção do radial; composição ajustada pelo proprietário (completude comparada, faltantes e evolução lado a lado; Ritmo de conquistas de ponta a ponta); legenda do calendário ao lado da grade; evidências. Leituras e regras inalteradas. Nada homologado. |
+| 0.10 | **DASH-V1-05 (2026-12-04).** DASH-08 aprovado (Acervo obrigatório; cinco dashboards na V1; §3, §5); nova §22: visão do Dashboard Acervo, unidades canônicas, fontes homologadas, matriz de indicadores, composição implementada (Panorama, composição por Set/raridade/exemplares por carta, organização física e conservação), diagnóstico Panorama × Evolução de Coleções (fora do escopo), evidências e questões abertas. Sem SQL nova. Nada homologado. |
+| 0.11 | **DASH-V1-05A (2026-12-04).** Nova §23: avaliação da primeira versão do Acervo, alternativas avaliadas, composição em três níveis (5·4·3 / 8·4), destaques por Card Set como padrão e mapa como alternativa, colunas de exemplares por carta refinadas, organização física em três colunas com ação "sem local", raridade e conservação compactas; nomes de raridade repetidos desambiguados pelo código (regra da R1-H). Mesmos indicadores e leituras. Nada homologado. |
+| 0.12 | **DASH-V1-CHECKPOINT-01 (2026-12-04).** Nova §24: estado consolidado dos cinco dashboards (Visão geral baseline provisório; Acervo homologado visualmente, baseline 05A; Coleções em avaliação; Pokédex próximo; Valor pendente; Conexões na V2), componentes compartilhados reverificados (inclusive o relatório de evolução da coleção, pendência do §19 encerrada), validações do checkpoint e gate (lint/build não executáveis no ambiente do agente → commit não criado), pendências não bloqueantes. |
+| 0.13 | **DASH-COL-01 (2026-12-04).** Título "Evolução das Conquistas" no Dashboard Coleções; registrado que o gráfico abrange todas as modalidades com histórico (inclusive Pokédex) e que a diferença em relação ao Panorama é intencional; retirada a classificação dessa diferença como pendência no checkpoint (§24.1, §24.4); nota de resolução no §22.6 (histórico preservado). Relatório R2-F mantém o nome. |

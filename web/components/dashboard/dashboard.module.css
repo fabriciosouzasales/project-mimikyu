@@ -1,0 +1,2577 @@
+/*
+ * Dashboard do Colecionador — DASH-V1-01, refinado no DASH-V1-02. Direção visual Q-09 (aprovada):
+ * modular, glass com profundidade e efeitos moderados, identidade MMKYU preservada.
+ * DASH-V1-02 ("mais leve"): faixa única de indicadores no lugar de três cartões, números menores,
+ * ações secundárias como texto, sombras e bordas mais suaves, sem bloco escuro (o foco virou vidro
+ * com um véu dourado) e as cartas mais valiosas como contraponto visual aos números.
+ *
+ * - Sem fotografia de fundo: a profundidade vem de um "palco" de luz desenhado só com tokens
+ *   (gradientes radiais quentes + dourado MMKYU), atrás de cartões translúcidos.
+ * - Vidro com transparência controlada: superfície do tema a ~68–74% + desfoque moderado; o texto
+ *   fica sempre sobre a superfície (legibilidade antes do efeito). Sem `backdrop-filter` (ou com
+ *   `prefers-reduced-transparency`), o cartão vira superfície sólida — nada depende do efeito.
+ * - Dourado só onde há significado: painel ativo, progresso, número herói e foco.
+ * - Movimento: só `transform`/`box-shadow` em 180 ms no hover; desligado com reduced-motion.
+ * Tokens: `app/globals.css` (claro e escuro). Fora dos tokens, só neutros translúcidos: a borda e o
+ * realce de vidro (branco) e o selo de posição sobre a imagem da carta.
+ */
+
+.root {
+  --dash-card-radius: 1.375rem;
+  --dash-glass: hsl(var(--surface) / 0.66);
+  /* Borda de vidro clara + realce interno (linguagem da referência "Glassy", 2026-12-03). */
+  --dash-edge: hsl(0 0% 100% / 0.75);
+  --dash-divider: hsl(var(--border) / 0.7);
+  --dash-highlight: inset 0 1px 0 hsl(0 0% 100% / 0.85);
+  --dash-shadow: 0 1px 2px hsl(var(--foreground) / 0.04), 0 12px 32px -22px hsl(var(--foreground) / 0.22);
+  --dash-shadow-hover: 0 1px 3px hsl(var(--foreground) / 0.05), 0 18px 38px -22px hsl(var(--foreground) / 0.3);
+  position: relative;
+  isolation: isolate;
+  /* DASH-V1-03: largura fluida. Antes, max-width 96rem + margin auto centralizava uma coluna de até
+   * 1536 px (margens de ~140 px de cada lado em 1920). O respiro lateral já vem do <main> do shell
+   * (p-6 = 24 px); aqui nada é somado na horizontal. Só um teto alto contra linhas ilegíveis em
+   * monitores ultralargos (acima de ~2.600 px úteis). */
+  max-width: 160rem;
+  padding: 0.25rem 0 2.5rem;
+  container-type: inline-size;
+}
+
+:global(.dark) .root {
+  --dash-glass: hsl(var(--surface) / 0.62);
+  --dash-edge: hsl(0 0% 100% / 0.09);
+  --dash-divider: hsl(var(--border) / 0.85);
+  --dash-highlight: inset 0 1px 0 hsl(0 0% 100% / 0.07);
+  --dash-shadow: 0 1px 2px hsl(0 0% 0% / 0.3), 0 16px 36px -24px hsl(0 0% 0% / 0.7);
+  --dash-shadow-hover: 0 1px 3px hsl(0 0% 0% / 0.35), 0 20px 40px -24px hsl(0 0% 0% / 0.8);
+}
+
+/* Palco: luz quente e um halo dourado atrás da grade — é o que o vidro "desfoca". */
+.root::before {
+  content: "";
+  position: absolute;
+  /* A luz cobre a área inteira do <main> do shell, não só a caixa do Dashboard: o <main> tem
+   * p-6 (1,5rem), e um palco recortado nesse recuo deixava uma "quebra" de iluminação visível nas
+   * bordas lateral e superior (DASH-V1-03, apontado pelo proprietário). -1,5rem leva o palco até a
+   * borda do padding do <main> — sem passar dela, logo sem rolagem horizontal. */
+  inset: -1.5rem;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(42rem 26rem at 12% 6%, hsl(var(--primary) / 0.16), transparent 70%),
+    radial-gradient(36rem 28rem at 88% 22%, hsl(28 60% 70% / 0.16), transparent 72%),
+    radial-gradient(40rem 30rem at 50% 92%, hsl(var(--primary) / 0.1), transparent 70%);
+}
+
+:global(.dark) .root::before {
+  background:
+    radial-gradient(42rem 26rem at 12% 6%, hsl(var(--primary) / 0.16), transparent 70%),
+    radial-gradient(36rem 28rem at 88% 22%, hsl(24 50% 38% / 0.18), transparent 72%),
+    radial-gradient(40rem 30rem at 50% 92%, hsl(var(--primary) / 0.07), transparent 70%);
+}
+
+/* ---- cabeçalho ---- */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-bottom: 1.25rem;
+}
+
+.date {
+  margin: 0 0 0.375rem;
+  font-size: 0.8125rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.date::first-letter {
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0;
+  font: 800 clamp(1.5rem, 1.15rem + 1.2vw, 2.125rem) / 1.1 var(--font-heading);
+  letter-spacing: -0.025em;
+  color: hsl(var(--foreground));
+  text-wrap: balance;
+}
+
+.lede {
+  margin: 0.375rem 0 0;
+  max-width: 40rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: hsl(var(--muted-foreground));
+}
+
+/* ---- navegação temática (Q-01: horizontal, topo — posição inicial reversível) ---- */
+.tabs {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.3125rem;
+  border: 1px solid var(--dash-edge);
+  border-radius: 999px;
+  background: var(--dash-glass);
+  box-shadow: var(--dash-highlight), var(--dash-shadow);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.375rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: hsl(var(--muted-foreground));
+  text-decoration: none;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease;
+}
+
+.tab:hover {
+  color: hsl(var(--foreground));
+  background: hsl(var(--foreground) / 0.06);
+}
+
+.tab:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+/* Aba ativa em vidro dourado (pedido do proprietário): dourado translúcido sobre a cápsula, com
+ * desfoque, contorno fino e brilho no topo — no lugar do dourado sólido. Texto escuro no claro;
+ * claro no escuro (o dourado do texto não teria contraste sobre o vidro dourado). */
+.tab[aria-current="page"] {
+  color: hsl(var(--primary-ink));
+  background: linear-gradient(180deg, hsl(var(--primary) / 0.42), hsl(var(--primary) / 0.24));
+  box-shadow:
+    inset 0 0 0 1px hsl(var(--primary) / 0.5),
+    inset 0 1px 0 hsl(0 0% 100% / 0.35),
+    0 6px 16px -8px hsl(var(--primary) / 0.65);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  backdrop-filter: blur(10px) saturate(160%);
+}
+
+:global(.dark) .tab[aria-current="page"] {
+  color: hsl(var(--foreground));
+  background: linear-gradient(180deg, hsl(var(--primary) / 0.34), hsl(var(--primary) / 0.16));
+  box-shadow:
+    inset 0 0 0 1px hsl(var(--primary) / 0.45),
+    inset 0 1px 0 hsl(0 0% 100% / 0.14),
+    0 6px 16px -8px hsl(var(--primary) / 0.55);
+}
+
+@media (max-width: 639px) {
+  .header {
+    align-items: stretch;
+  }
+
+  /* Cinco painéis (DASH-08) numa linha só, colunas iguais. */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    width: 100%;
+    gap: 0.125rem;
+  }
+
+  .tab {
+    padding: 0 0.125rem;
+    font-size: 0.75rem;
+  }
+}
+
+/* ---- grade da Visão geral (por largura do container, não da janela) ----
+ * < 46rem: uma coluna. 46–72rem: valor | cartas; Sets e completude em linha inteira.
+ * 72–100rem: valor (5) | cartas (7); Sets (7) | completude (5). ≥ 100rem: valor | cartas | Sets |
+ * completude, os quatro numa linha (uma linha inteira só para as barras ficava rarefeita). */
+.board {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 0.875rem;
+}
+
+.areaStrip,
+.areaValue,
+.areaTop,
+.areaSets,
+.areaNear {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+/* Os blocos de Sets e de completude ajustam o conteúdo à PRÓPRIA largura (no 1920 eles dividem a
+ * linha em quatro e ficam estreitos como no celular). */
+.areaSets,
+.areaNear {
+  container-type: inline-size;
+}
+
+@container (min-width: 46rem) {
+  .areaValue {
+    grid-column: span 6;
+  }
+
+  .areaTop {
+    grid-column: span 6;
+  }
+}
+
+@container (min-width: 72rem) {
+  .board {
+    gap: 1rem;
+  }
+
+  .areaValue {
+    grid-column: span 5;
+  }
+
+  .areaTop {
+    grid-column: span 7;
+  }
+
+  .areaSets {
+    grid-column: span 7;
+  }
+
+  .areaNear {
+    grid-column: span 5;
+  }
+}
+
+@container (min-width: 100rem) {
+  .areaValue,
+  .areaTop,
+  .areaSets,
+  .areaNear {
+    grid-column: span 3;
+  }
+}
+
+/* ---- superfície de vidro (faixa e cartões) ---- */
+.strip,
+.card {
+  border: 1px solid var(--dash-edge);
+  border-radius: var(--dash-card-radius);
+  background: var(--dash-glass);
+  box-shadow: var(--dash-highlight), var(--dash-shadow);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+  backdrop-filter: blur(16px) saturate(135%);
+}
+
+/* Entrada: cada bloco sobe 6 px e aparece ao chegar do servidor (só transform/opacity). */
+@media (prefers-reduced-motion: no-preference) {
+  .strip,
+  .card {
+    animation: rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .card[aria-busy="true"] {
+    animation: none;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .strip,
+  .card,
+  .tabs {
+    background: hsl(var(--surface));
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .strip,
+  .card,
+  .tabs {
+    background: hsl(var(--surface));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ---- faixa de indicadores (Acervo · Coleções · Pokédex) ---- */
+.strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1rem 1.25rem 0.875rem;
+}
+
+.stat + .stat {
+  border-left: 1px solid var(--dash-divider);
+}
+
+@container (max-width: 40rem) {
+  .strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stat + .stat {
+    border-left: 0;
+    border-top: 1px solid var(--dash-divider);
+  }
+
+  /* Celular: cada indicador vira uma linha compacta — rótulo e contexto à esquerda, número à direita. */
+  .stat {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1rem;
+    align-items: start;
+    padding: 0.875rem 1rem 0.75rem;
+  }
+
+  .stat > * {
+    grid-column: 1;
+  }
+
+  .stat > .statNumber {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    text-align: right;
+  }
+
+  .stat > .bar {
+    grid-column: 1 / -1;
+  }
+
+  .stat .statUnit {
+    display: block;
+    margin: 0.125rem 0 0;
+    font-size: 0.6875rem;
+  }
+
+  .stat .statLabel {
+    margin-bottom: 0.25rem;
+  }
+
+  .stat .textLink {
+    padding-top: 0.25rem;
+  }
+}
+
+.statLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  margin: 0 0 0.5rem;
+  font: 600 0.8125rem/1.2 var(--font-sans);
+  color: hsl(var(--muted-foreground));
+}
+
+.statIcon {
+  display: inline-grid;
+  color: hsl(var(--primary-ink));
+}
+
+.statIcon svg {
+  width: 0.9375rem;
+  height: 0.9375rem;
+}
+
+.statNumber {
+  margin: 0;
+  font: 750 clamp(1.5rem, 1.25rem + 0.7vw, 1.875rem) / 1.05 var(--font-heading);
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--foreground));
+}
+
+.statUnit {
+  margin-left: 0.3125rem;
+  font: 600 0.8125rem/1 var(--font-sans);
+  letter-spacing: 0;
+  color: hsl(var(--muted-foreground));
+}
+
+/* ---- cartão ---- */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  padding: 1.125rem 1.25rem;
+}
+
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.375rem 0.75rem;
+  margin-bottom: 0.625rem;
+}
+
+.cardTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  margin: 0;
+  font: 600 0.8125rem/1.2 var(--font-sans);
+  color: hsl(var(--muted-foreground));
+}
+
+.cardIcon {
+  display: inline-grid;
+  color: hsl(var(--primary-ink));
+}
+
+.cardIcon svg {
+  width: 0.9375rem;
+  height: 0.9375rem;
+}
+
+.headNote {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.subhead {
+  margin: 0 0 0.75rem;
+  font: 600 0.8125rem/1.2 var(--font-sans);
+  color: hsl(var(--muted-foreground));
+}
+
+/* ---- patrimônio: valor + cobertura ---- */
+.valueCard {
+  background:
+    radial-gradient(26rem 14rem at 0% 0%, hsl(var(--primary) / 0.12), transparent 70%),
+    var(--dash-glass);
+}
+
+.coverage {
+  margin-top: 1rem;
+}
+
+/* Quando o bloco é mais alto que o conteúdo (linha com as cartas), a cobertura desce para a base:
+ * valor no topo, leitura de confiança embaixo — sem vão no meio. */
+.valueCard .coverage {
+  margin-top: auto;
+  padding-top: 0.875rem;
+}
+
+.valueCard .textLink {
+  margin-top: 0;
+}
+
+.coverageHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 0 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+}
+
+.coverageValue {
+  font: 750 1rem/1 var(--font-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+.coverageValue small {
+  font: 500 0.75rem/1 var(--font-sans);
+  color: hsl(var(--muted-foreground));
+}
+
+/* Barra segmentada: cor + padrão (não só cor) distinguem as bases de preço. */
+.segbar,
+.stackbar {
+  display: flex;
+  gap: 2px;
+  height: 0.625rem;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.seg,
+.stackSeg {
+  min-width: 3px;
+  flex-basis: 0;
+}
+
+.seg[data-kind="variant"],
+.swatch[data-kind="variant"] {
+  background: hsl(var(--primary));
+}
+
+.seg[data-kind="fallback"],
+.swatch[data-kind="fallback"] {
+  background: repeating-linear-gradient(-45deg, hsl(var(--primary) / 0.85) 0 3px, hsl(var(--primary) / 0.35) 3px 6px);
+}
+
+.seg[data-kind="unpriced"],
+.swatch[data-kind="unpriced"] {
+  background: repeating-linear-gradient(-45deg, hsl(var(--foreground) / 0.28) 0 2px, hsl(var(--foreground) / 0.08) 2px 5px);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1rem;
+  margin: 0.625rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.75rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.legendValue {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--foreground));
+}
+
+.swatch {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 0.1875rem;
+  vertical-align: -0.0625rem;
+}
+
+/* ---- patrimônio: onde está o valor (uma matiz em intensidades + "outros" neutro) ---- */
+.stackbar {
+  height: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.root [data-tone="0"] {
+  --tone: hsl(var(--primary));
+}
+
+.root [data-tone="1"] {
+  --tone: hsl(var(--primary) / 0.74);
+}
+
+.root [data-tone="2"] {
+  --tone: hsl(var(--primary) / 0.54);
+}
+
+.root [data-tone="3"] {
+  --tone: hsl(var(--primary) / 0.42);
+}
+
+.root [data-tone="4"] {
+  --tone: hsl(var(--primary) / 0.3);
+}
+
+.root [data-tone="5"] {
+  --tone: hsl(var(--primary) / 0.2);
+}
+
+.root [data-tone="6"] {
+  --tone: hsl(var(--primary) / 0.14);
+}
+
+.root [data-tone="others"] {
+  --tone: hsl(var(--foreground) / 0.14);
+}
+
+.stackSeg,
+.swatch[data-tone] {
+  background: var(--tone);
+}
+
+.setList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.setLink {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto 3.25rem;
+  align-items: center;
+  column-gap: 0.625rem;
+  row-gap: 0.3125rem;
+  padding: 0.375rem 0.5rem;
+  margin: 0 -0.5rem;
+  border-radius: 0.625rem;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+
+.setLink:hover {
+  background: hsl(var(--foreground) / 0.045);
+}
+
+.setLink:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 1px;
+}
+
+.setName {
+  overflow: hidden;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: hsl(var(--foreground));
+}
+
+.setName small {
+  margin-left: 0.375rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: hsl(var(--muted-foreground));
+}
+
+/* Celular: o nome do Set quebra em até duas linhas em vez de virar reticências. */
+@container (max-width: 30rem) {
+  .setName {
+    display: -webkit-box;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    line-height: 1.25;
+  }
+
+  .setName small {
+    display: none;
+  }
+}
+
+.setValue {
+  font-size: 0.8125rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--foreground));
+}
+
+.setShare {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: hsl(var(--muted-foreground));
+}
+
+.setBar {
+  grid-column: 2 / -1;
+  height: 0.25rem;
+  border-radius: 999px;
+  background: hsl(var(--foreground) / 0.06);
+  overflow: hidden;
+}
+
+.setBar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: hsl(var(--primary) / 0.7);
+}
+
+.heroNumber {
+  margin: 0.125rem 0 0;
+  font: 800 clamp(2rem, 1.6rem + 1.3vw, 2.75rem) / 1 var(--font-heading);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--foreground));
+  overflow-wrap: anywhere;
+}
+
+.heroCents {
+  color: hsl(var(--muted-foreground) / 0.8);
+  font-weight: 700;
+}
+
+.topList {
+  display: grid;
+  /* Três colunas iguais com teto: as cartas encolhem no celular e não passam de 6,5rem nas telas
+   * largas (o espaço que sobra vai para o respiro entre elas, não para cartas gigantes). */
+  grid-template-columns: repeat(3, minmax(0, 6.5rem));
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.topItem {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* Botão "Ampliar" (CardZoomTrigger) — mesmo comportamento do .zoomTrigger das coleções. */
+.topZoom {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 0.5rem;
+  cursor: zoom-in;
+}
+
+.topZoom:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 3px;
+}
+
+.topArt {
+  position: relative;
+  display: block;
+  aspect-ratio: 8 / 11;
+  border-radius: 4.5% / 3.3%;
+  overflow: hidden;
+  background: hsl(var(--surface-muted));
+  box-shadow: 0 1px 2px hsl(0 0% 0% / 0.12), 0 10px 22px -14px hsl(0 0% 0% / 0.55);
+  transition:
+    transform 180ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 180ms ease;
+}
+
+@media (hover: hover) {
+  .topZoom:hover .topArt,
+  .topZoom:focus-visible .topArt {
+    transform: translateY(-3px) rotate(-0.4deg);
+    box-shadow: 0 2px 4px hsl(0 0% 0% / 0.14), 0 16px 28px -14px hsl(0 0% 0% / 0.6);
+  }
+}
+
+.topRank {
+  position: absolute;
+  top: 0.375rem;
+  left: 0.375rem;
+  display: grid;
+  place-items: center;
+  min-width: 1.375rem;
+  height: 1.375rem;
+  padding: 0 0.3125rem;
+  border-radius: 999px;
+  background: hsl(0 0% 6% / 0.72);
+  font: 750 0.6875rem/1 var(--font-heading);
+  font-variant-numeric: tabular-nums;
+  color: hsl(0 0% 100%);
+}
+
+.topItem:first-child .topRank {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
+.topText {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.topName {
+  overflow: hidden;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: hsl(var(--foreground));
+}
+
+.topSub {
+  overflow: hidden;
+  font-size: 0.6875rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: hsl(var(--muted-foreground));
+  font-variant-numeric: tabular-nums;
+}
+
+.topValue {
+  margin-top: 0.125rem;
+  font: 750 0.875rem/1.2 var(--font-heading);
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--foreground));
+}
+
+
+/* ---- texto de apoio ---- */
+.meta {
+  margin: 0.375rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: hsl(var(--muted-foreground));
+  font-variant-numeric: tabular-nums;
+}
+
+.metaStrong {
+  color: hsl(var(--foreground));
+  font-weight: 600;
+}
+
+.note {
+  margin: 0.625rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: hsl(var(--muted-foreground));
+}
+
+/* Barra de cobertura/progresso: preenchimento dourado e restante listrado (mesma linguagem da P8). */
+.bar {
+  position: relative;
+  display: block;
+  height: 0.375rem;
+  margin-top: 0.75rem;
+  border-radius: 999px;
+  overflow: hidden;
+  background: repeating-linear-gradient(
+    -45deg,
+    hsl(var(--foreground) / 0.07) 0 4px,
+    hsl(var(--foreground) / 0.02) 4px 8px
+  );
+}
+
+.barFill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, hsl(var(--primary) / 0.85), hsl(var(--primary)));
+}
+
+/* ---- ações ---- */
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.3125rem;
+  min-height: 2rem;
+  margin-top: auto;
+  padding-top: 0.625rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: hsl(var(--primary-ink));
+  text-decoration: none;
+}
+
+.cardHead .textLink {
+  flex-shrink: 0;
+  margin-top: 0;
+  padding-top: 0;
+  white-space: nowrap;
+}
+
+.textLink svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  transition: transform 160ms ease;
+}
+
+.textLink:hover {
+  text-decoration: underline;
+  text-decoration-color: hsl(var(--primary) / 0.5);
+  text-underline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .textLink:hover svg {
+    transform: translateX(2px);
+  }
+}
+
+.textLink:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.875rem;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.375rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--dash-edge);
+  background: hsl(var(--surface) / 0.75);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  text-decoration: none;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.action:hover {
+  border-color: hsl(var(--primary) / 0.6);
+  background: hsl(var(--surface));
+}
+
+.action:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+.action svg {
+  width: 0.9375rem;
+  height: 0.9375rem;
+}
+
+.actionPrimary {
+  border-color: transparent;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
+.actionPrimary:hover {
+  border-color: transparent;
+  background: hsl(var(--primary-hover));
+}
+
+/* ---- completude das coleções: barras verticais em pílula (modelo de referência do proprietário) ----
+ * Trilho translúcido + preenchimento de baixo para cima; neutro (carvão no claro, claro no escuro) e
+ * dourado só na coleção mais perto da completude. Rótulo = código; percentual no hover/foco e
+ * sempre visível no destaque. Muitas coleções: rolagem horizontal só dentro do gráfico. */
+.colChart {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(2.5rem, 1fr);
+  gap: 0.375rem;
+  height: 9rem;
+  /* O selo de percentual é um pouco mais largo que uma coluna estreita: o recuo lateral o acomoda
+   * sem criar rolagem quando as barras cabem. */
+  margin: 0.25rem -0.375rem 0;
+  padding: 0 0.375rem 0.25rem;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.colItem {
+  min-width: 0;
+}
+
+.colLink {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  height: 100%;
+  padding: 0.25rem 0;
+  border-radius: 0.75rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.colLink:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+.colValue {
+  padding: 0.1875rem 0.4375rem;
+  border-radius: 999px;
+  font: 650 0.6875rem/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: hsl(var(--muted-foreground));
+  opacity: 0;
+  transform: translateY(2px);
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+
+.colLink:hover .colValue,
+.colLink:focus-visible .colValue,
+.colItem[data-closest] .colValue {
+  opacity: 1;
+  transform: none;
+}
+
+.colItem[data-closest] .colValue {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
+.colTrack {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  /* Mesma largura das colunas da "Completude comparada" do painel Coleções (pedido do
+   * proprietário): 52% da faixa de cada coleção, no máximo 22 px; a barra preenche o trilho. */
+  width: min(52%, 1.375rem);
+  padding: 0;
+  border-radius: 999px;
+  background: hsl(var(--foreground) / 0.07);
+  box-shadow:
+    inset 0 1px 2px hsl(0 0% 0% / 0.12),
+    inset 0 -1px 0 hsl(0 0% 100% / 0.08);
+}
+
+.colFill {
+  width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, hsl(var(--foreground) / 0.88), hsl(var(--foreground) / 0.72));
+  box-shadow: 0 2px 6px -2px hsl(0 0% 0% / 0.35);
+  transition: filter 160ms ease;
+}
+
+.colLink:hover .colFill {
+  filter: brightness(1.12);
+}
+
+.colItem[data-closest] .colFill {
+  background: linear-gradient(180deg, hsl(var(--primary-hover)), hsl(var(--primary)));
+  box-shadow: 0 4px 14px -4px hsl(var(--primary) / 0.7);
+}
+
+.colLabel {
+  font: 600 0.6875rem/1.1 var(--font-sans);
+  white-space: nowrap;
+  color: hsl(var(--muted-foreground));
+}
+
+.colItem[data-closest] .colLabel {
+  font-weight: 750;
+  color: hsl(var(--foreground));
+}
+
+.colFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.625rem;
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--dash-divider);
+}
+
+.colFooterText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.75rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.colFooterName {
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: 650;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: hsl(var(--foreground));
+}
+
+/* Selo escuro (claro no tema escuro), como o "$112k" da referência. */
+.colBadge {
+  flex-shrink: 0;
+  padding: 0.4375rem 0.875rem;
+  border-radius: 999px;
+  background: hsl(var(--foreground));
+  font: 700 0.75rem/1 var(--font-sans);
+  white-space: nowrap;
+  color: hsl(var(--background));
+  text-decoration: none;
+}
+
+.colBadge:hover {
+  background: hsl(var(--foreground) / 0.86);
+}
+
+.colBadge:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+/* Celular: colunas mais estreitas para caberem ~9 coleções sem rolar; rótulos menores. */
+@container (max-width: 30rem) {
+  .colChart {
+    grid-auto-columns: minmax(1.75rem, 1fr);
+    gap: 0.1875rem;
+    height: 9rem;
+    margin-inline: -0.875rem;
+    padding-inline: 0.875rem;
+  }
+
+  .colLabel {
+    font-size: 0.5rem;
+    letter-spacing: -0.02em;
+  }
+
+  .colValue {
+    padding: 0.1875rem 0.3125rem;
+    font-size: 0.625rem;
+  }
+
+  .colFooter {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .colValue,
+  .colFill {
+    transition: none;
+  }
+}
+
+/* =====================================================================================
+ * DASH-V1-04 — painel Coleções. Mesma linguagem da Visão geral (vidro, dourado com disciplina,
+ * barras em pílula), composição própria: panorama largo, comparação horizontal + pendências,
+ * evolução temporal com o gráfico à esquerda e as mudanças à direita.
+ * ===================================================================================== */
+.areaWide,
+.areaCompare,
+.areaMissing,
+.areaEvolution,
+.areaCalendar {
+  grid-column: 1 / -1;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+/* Composição abaixo do Panorama (decisão do proprietário, DASH-V1-04D):
+ *   linha 2 — completude comparada (5) · faltantes (3) · evolução (4), lado a lado;
+ *   linha 3 — ritmo de conquistas de ponta a ponta.
+ * No meio (46–72rem): comparada (7) · faltantes (5), evolução e calendário em linha inteira;
+ * no celular (< 46rem), empilhados. */
+@container (min-width: 46rem) {
+  .areaCompare {
+    grid-column: span 7;
+  }
+
+  .areaMissing {
+    grid-column: span 5;
+  }
+}
+
+@container (min-width: 72rem) {
+  .areaCompare {
+    grid-column: span 5;
+  }
+
+  .areaMissing {
+    grid-column: span 3;
+  }
+
+  .areaEvolution {
+    grid-column: span 4;
+  }
+}
+
+/* ---- panorama ---- */
+.panorama {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+@container (min-width: 52rem) {
+  .panorama {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.2fr);
+    align-items: end;
+    gap: 2rem;
+  }
+
+  .panoramaModes,
+  .miniStats {
+    padding-left: 2rem;
+    border-left: 1px solid var(--dash-divider);
+  }
+}
+
+.panoramaHero,
+.panoramaModes {
+  min-width: 0;
+}
+
+.panoramaModes .legend {
+  margin-top: 0.5rem;
+}
+
+.miniStats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+
+.miniStats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.miniStats dt {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: hsl(var(--muted-foreground));
+}
+
+.miniStats dd {
+  margin: 0;
+  font: 750 1.625rem/1.1 var(--font-heading);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--foreground));
+}
+
+.miniStats dd small {
+  font: 600 0.8125rem/1 var(--font-sans);
+  letter-spacing: 0;
+  color: hsl(var(--muted-foreground));
+}
+
+.miniStats span {
+  font-size: 0.6875rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.panorama > .note {
+  grid-column: 1 / -1;
+}
+
+/* ---- seletor segmentado (ordenação explícita) ---- */
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  align-self: flex-start;
+  margin-bottom: 0.875rem;
+  padding: 0.1875rem;
+  border: 1px solid var(--dash-divider);
+  border-radius: 999px;
+  background: hsl(var(--foreground) / 0.03);
+}
+
+.cardHead .segmented {
+  margin-bottom: 0;
+}
+
+.segmentedItem {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0 0.75rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: hsl(var(--muted-foreground));
+  text-decoration: none;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.segmentedItem:hover {
+  color: hsl(var(--foreground));
+  background: hsl(var(--foreground) / 0.06);
+}
+
+.segmentedItem:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+.segmentedItem[aria-current="true"] {
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+}
+
+/* ---- DASH-V1-04A: gráficos com menos ruído ----
+ * Sem divisórias internas nem listas com linhas: o gráfico carrega a leitura; o rodapé é uma frase.
+ * A lista de links equivalente a cada gráfico fica oculta e aparece ao receber foco do teclado. */
+.chartLinks {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chartLinks:focus-within {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+}
+
+.chartLinks a {
+  color: hsl(var(--primary-ink));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.chartLinks a:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+
+.chartFoot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin: 0.5rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: hsl(var(--muted-foreground));
+}
+
+/* Linha discreta separando o gráfico (rótulos do eixo) da legenda — Completude comparada. */
+.chartFootRule {
+  margin-top: 0.625rem;
+  padding-top: 0.625rem;
+  border-top: 1px solid hsl(var(--foreground) / 0.06);
+}
+
+.chartFootHi {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+}
+
+.dotGold {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: hsl(var(--primary));
+}
+
+/* ---- seletor compacto, barra de composição justa e as 3 maiores faltantes ---- */
+.segmentedSmall {
+  margin-bottom: 0.25rem;
+}
+
+.segmentedSmall .segmentedItem {
+  min-height: 1.75rem;
+  padding: 0 0.625rem;
+  font-size: 0.6875rem;
+}
+
+.stackbarTight {
+  height: 0.5rem;
+  margin: 0.625rem 0 0.5rem;
+}
+
+.missingTop {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Linha bem discreta entre os Card Sets (pedido do proprietário). */
+.missingTop > li + li {
+  border-top: 1px solid hsl(var(--foreground) / 0.06);
+}
+
+.missingLink {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto 3.25rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.375rem;
+  margin: 0 -0.375rem;
+  border-radius: 0.5rem;
+  font-size: 0.8125rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.missingLink:hover {
+  background: hsl(var(--foreground) / 0.045);
+}
+
+.missingLink:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 1px;
+}
+
+.missingCode {
+  font-weight: 650;
+  color: hsl(var(--foreground));
+}
+
+.missingNum {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--foreground));
+}
+
+.missingShare {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: hsl(var(--muted-foreground));
+}
+
+.missingOthers {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+  font-size: 0.75rem;
+  color: hsl(var(--muted-foreground));
+}
+
+/* ---- DASH-V1-04C: alternância de visualização ---- */
+.viewSwitch {
+  position: absolute;
+  top: 0.875rem;
+  right: 1rem;
+  display: inline-flex;
+  gap: 0.125rem;
+  padding: 0.125rem;
+  border: 1px solid var(--dash-divider);
+  border-radius: 999px;
+  background: hsl(var(--foreground) / 0.03);
+}
+
+.viewSwitchItem {
+  min-height: 1.625rem;
+  padding: 0 0.5625rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: hsl(var(--muted-foreground));
+  cursor: pointer;
+}
+
+.viewSwitchItem:hover {
+  color: hsl(var(--foreground));
+}
+
+.viewSwitchItem:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+.viewSwitchItem[aria-pressed="true"] {
+  background: hsl(var(--primary) / 0.2);
+  color: hsl(var(--primary-ink));
+}
+
+.viewSwitchRegion {
+  min-width: 0;
+}
+
+/* DASH-V1-04D: seletor na mesma linha dos controles do bloco (ordenação à esquerda, forma do
+ * gráfico à direita), com ícones em vez de texto. */
+.viewToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.viewToolbar .segmented {
+  margin-bottom: 0;
+}
+
+.viewSwitch.viewSwitchInline {
+  position: static;
+  flex-shrink: 0;
+}
+
+.viewSwitchIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.875rem;
+  padding: 0 0.4375rem;
+}
+
+.viewSwitchIcon svg {
+  width: 0.9375rem;
+  height: 0.9375rem;
+}
+
+/* Cartão estreito (celular, < 22rem): o seletor não cabe ao lado do título. Ele sai do canto e vira
+ * uma faixa de largura total logo abaixo do título (antes das ordenações), com botões de mesma
+ * largura; as ordenações da comparação também ocupam a largura toda, numa linha só. Acima de 22rem
+ * (inclusive cartões de ~450 px em tablet) o seletor fica no canto superior direito. */
+@container (max-width: 22rem) {
+  .cardHead {
+    order: -2;
+  }
+
+  .viewSwitch {
+    position: static;
+    order: -1;
+    display: flex;
+    width: 100%;
+    margin: 0 0 0.625rem;
+  }
+
+  .viewSwitchItem {
+    flex: 1 1 0;
+  }
+
+  .segmentedSmall {
+    display: flex;
+    flex-wrap: nowrap;
+    width: 100%;
+    margin-bottom: 0.375rem;
+  }
+
+  .segmentedSmall .segmentedItem {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 0 0.375rem;
+  }
+
+  /* Na barra de ferramentas, ordenação e seletor de ícones dividem a mesma linha. */
+  .viewToolbar {
+    flex-wrap: nowrap;
+  }
+
+  .viewToolbar .segmentedSmall {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+  }
+
+  .viewSwitch.viewSwitchInline {
+    order: 0;
+    width: auto;
+    margin: 0;
+  }
+
+  .viewSwitchInline .viewSwitchItem {
+    flex: none;
+  }
+}
+
+/* 01 — barras "bullet": uma escala, linhas finas, sem divisórias */
+/* Barras: no máximo 5 linhas visíveis, o resto por rolagem — a alternativa não aumenta a altura do
+ * cartão nem abre vazio nos blocos vizinhos (pedido do proprietário). Linha = 1.5rem fixa. A lista
+ * recua as margens laterais para que o realce de hover/foco não seja cortado pela rolagem. */
+.bulletList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  max-height: calc(5 * 1.5rem + 4 * 0.125rem);
+  margin: 0.25rem -0.375rem 0;
+  padding: 0 0.375rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--foreground) / 0.18) transparent;
+  list-style: none;
+}
+
+.bulletRow {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) 3.25rem;
+  align-items: center;
+  gap: 0.5rem;
+  height: 1.5rem;
+  padding: 0 0.375rem;
+  margin: 0 -0.375rem;
+  border-radius: 0.5rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.bulletRow:hover {
+  background: hsl(var(--foreground) / 0.045);
+}
+
+.bulletRow:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 1px;
+}
+
+.bulletCode {
+  font-size: 0.6875rem;
+  font-weight: 650;
+  color: hsl(var(--muted-foreground));
+}
+
+.bulletTrack {
+  position: relative;
+  height: 0.375rem;
+  border-radius: 999px;
+  background: hsl(var(--foreground) / 0.08);
+}
+
+/* Marca da meta (100%) no fim do trilho. */
+.bulletTrack::after {
+  content: "";
+  position: absolute;
+  top: -0.1875rem;
+  right: 0;
+  width: 2px;
+  height: 0.75rem;
+  border-radius: 1px;
+  background: hsl(var(--foreground) / 0.35);
+}
+
+.bulletFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: hsl(var(--foreground) / 0.62);
+}
+
+.bulletFill[data-hi] {
+  background: hsl(var(--primary));
+}
+
+.bulletPct {
+  font-size: 0.6875rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: hsl(var(--foreground));
+}
+
+/* 10 — pequenos múltiplos */
+.sparkList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.125rem 1.25rem;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sparkRow {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) 2.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.5rem;
+}
+
+.sparkCode {
+  font-size: 0.6875rem;
+  font-weight: 650;
+  color: hsl(var(--muted-foreground));
+}
+
+.spark {
+  width: 100%;
+  height: 1.25rem;
+  overflow: visible;
+}
+
+.sparkPath {
+  fill: none;
+  stroke: hsl(var(--foreground) / 0.55);
+  stroke-width: 1.5;
+}
+
+.sparkDelta {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: hsl(var(--muted-foreground));
+}
+
+.sparkDelta[data-up] {
+  color: hsl(var(--primary-ink));
+}
+
+/* 06 — calendário de conquistas */
+.calendar {
+  display: flex;
+  gap: 3px;
+  margin-top: 0.625rem;
+  overflow-x: auto;
+}
+
+.calendarWd,
+.calendarWeek {
+  display: grid;
+  grid-template-rows: repeat(7, 1rem);
+  gap: 3px;
+}
+
+.calendarWd span {
+  font-size: 0.5625rem;
+  line-height: 1rem;
+  color: hsl(var(--muted-foreground));
+  padding-right: 0.25rem;
+}
+
+.calendarCell {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 3px;
+  background: hsl(var(--foreground) / 0.07);
+}
+
+.calendarCell[data-state="outside"] {
+  background: none;
+}
+
+.calendarCell[data-state="unrecorded"] {
+  background: repeating-linear-gradient(-45deg, hsl(var(--foreground) / 0.12) 0 2px, transparent 2px 4px);
+  box-shadow: inset 0 0 0 1px hsl(var(--foreground) / 0.1);
+}
+
+.calendarCell[data-state="objective"] {
+  box-shadow: inset 0 0 0 1.5px hsl(var(--muted-foreground) / 0.6);
+}
+
+.calendarCell[data-level="1"] {
+  background: hsl(var(--primary) / 0.35);
+}
+
+.calendarCell[data-level="2"] {
+  background: hsl(var(--primary) / 0.55);
+}
+
+.calendarCell[data-level="3"] {
+  background: hsl(var(--primary) / 0.8);
+}
+
+.calendarCell[data-level="4"] {
+  background: hsl(var(--primary));
+}
+
+/* Ritmo de conquistas (linha inteira): à esquerda o número com a legenda logo abaixo; à direita o
+ * calendário. Em cartão estreito, empilhados. As células mantêm 1rem — o cartão não as amplia. */
+.calendarSummary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.calendarSummary .calendarLegend {
+  margin-bottom: 0.25rem;
+}
+
+@container (min-width: 46rem) {
+  .calendarCard {
+    display: grid;
+    grid-template-columns: minmax(14rem, max-content) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 2.5rem;
+  }
+
+  .calendarCard > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .calendarCard .calendar {
+    margin-top: 0;
+  }
+}
+
+.calendarLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.75rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.calendarLegend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+}
+
+.calendarLegend .calendarCell {
+  width: 0.625rem;
+  height: 0.625rem;
+}
+
+/* Evolução: legenda única do trecho tracejado (as conquistas já vêm anotadas no gráfico). */
+.evoKey {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.evoDash {
+  width: 1rem;
+  border-top: 1.5px dashed hsl(var(--primary) / 0.7);
+}
+
+.calendarTotal {
+  margin: -0.25rem 0 0;
+  font-size: 0.8125rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.calendarTotal strong {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--foreground));
+}
+
+.calendarNote {
+  margin: 0;
+  font-size: 0.6875rem;
+  color: hsl(var(--muted-foreground));
+}
+
+/* ---- estados ---- */
+.state {
+  margin: 0.125rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: hsl(var(--muted-foreground));
+}
+
+.stateError {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  color: hsl(var(--foreground));
+}
+
+.stateError svg {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.125rem;
+  color: hsl(var(--destructive));
+}
+
+.inlineLink {
+  font-weight: 600;
+  color: hsl(var(--primary-ink));
+  text-decoration: underline;
+  text-decoration-color: hsl(var(--primary) / 0.45);
+  text-underline-offset: 3px;
+}
+
+.skeleton {
+  display: block;
+  border-radius: 999px;
+  background: hsl(var(--foreground) / 0.08);
+}
+
+.skeletonHero {
+  height: 2.5rem;
+  width: 65%;
+  margin-top: 0.25rem;
+  border-radius: 0.625rem;
+}
+
+.skeletonNumber {
+  height: 1.75rem;
+  width: 40%;
+  border-radius: 0.5rem;
+}
+
+.skeletonLine {
+  height: 0.6875rem;
+  width: 55%;
+  margin-top: 0.75rem;
+}
+
+.skeletonShort {
+  width: 35%;
+}
+
+.skeletonCard {
+  aspect-ratio: 8 / 11;
+  margin-top: 0.75rem;
+  border-radius: 0.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton {
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topArt,
+  .textLink svg {
+    transition: none;
+  }
+
+  .topZoom:hover .topArt,
+  .textLink:hover svg {
+    transform: none;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* ---- painéis em construção ---- */
+.pending {
+  max-width: 44rem;
+}
+
+.pendingTitle {
+  margin: 0 0 0.5rem;
+  font: 750 1.125rem/1.25 var(--font-heading);
+  color: hsl(var(--foreground));
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* =====================================================================================
+ * DASH-V1-05 / 05A — painel Acervo. Mesma linguagem de Coleções (vidro, dourado com disciplina,
+ * pílulas). Hierarquia em três níveis: Panorama (herói, `valueCard`) → análises centrais
+ * (`cardTier2`: Card Set, exemplares por carta, organização física) → complementares
+ * (`cardTier3`: raridade, conservação). Grade (≥ 72rem): Card Set 4 · exemplares por carta 4 ·
+ * raridade 4 (larguras iguais, pedido do proprietário) / organização 8 · conservação 4. 46–72rem: 6 · 6 / raridade 6 · conservação 6 /
+ * organização 12. < 46rem: empilhados na ordem do documento.
+ * ===================================================================================== */
+.areaAcSets,
+.areaAcRarity,
+.areaAcRepeats,
+.areaAcPlaces,
+.areaAcCondition {
+  grid-column: 1 / -1;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+/* 46–72rem: Card Set · exemplares por carta; raridade · conservação (complementares lado a lado,
+ * conservação sobe com `order`); organização física em linha inteira, nas três colunas internas. */
+@container (min-width: 46rem) {
+  .areaAcSets,
+  .areaAcRepeats,
+  .areaAcRarity,
+  .areaAcCondition {
+    grid-column: span 6;
+  }
+
+  .areaAcCondition {
+    order: 1;
+  }
+
+  .areaAcPlaces {
+    order: 2;
+  }
+}
+
+@container (min-width: 72rem) {
+  /* Pedido do proprietário: os três da segunda faixa com a mesma largura (4 · 4 · 4). */
+  .areaAcSets,
+  .areaAcRepeats,
+  .areaAcRarity {
+    grid-column: span 4;
+  }
+
+  .areaAcPlaces {
+    order: 0;
+    grid-column: span 8;
+  }
+
+  .areaAcCondition {
+    order: 0;
+    grid-column: span 4;
+  }
+}
+
+/* Níveis de superfície (só neste painel; o Design System não muda). Central: um brilho dourado
+ * muito discreto no topo e a sombra um grau acima. Complementar: vidro mais leve, sombra menor. */
+.cardTier2 {
+  background:
+    radial-gradient(30rem 10rem at 50% -4rem, hsl(var(--primary) / 0.07), transparent 70%),
+    var(--dash-glass);
+  box-shadow: var(--dash-highlight), var(--dash-shadow-hover);
+}
+
+.cardTier3 {
+  background: hsl(var(--surface) / 0.5);
+  box-shadow: var(--dash-highlight), 0 1px 2px hsl(var(--foreground) / 0.04);
+}
+
+.statCompact {
+  margin: 0 0 0.625rem;
+  font-size: 0.8125rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.statCompact strong {
+  margin-right: 0.25rem;
+  font: 750 1.375rem/1 var(--font-heading);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--foreground));
+}
+
+.legendLink {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: hsl(var(--foreground) / 0.25);
+  text-underline-offset: 3px;
+}
+
+.legendLink:hover {
+  color: hsl(var(--foreground));
+}
+
+.legendLink:focus-visible {
+  border-radius: 0.25rem;
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+/* Legenda-chave compacta (raridade, conservação): rótulo à esquerda, número + % à direita, sem
+ * divisórias. */
+.keyList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.75rem;
+}
+
+.keyList li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.25rem;
+}
+
+.keyLabel {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: hsl(var(--muted-foreground));
+}
+
+.keyLabel strong {
+  font-weight: 700;
+  color: hsl(var(--foreground));
+}
+
+.keyValue {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: hsl(var(--foreground));
+}
+
+.keyValue small {
+  display: inline-block;
+  min-width: 2.75rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  text-align: right;
+  color: hsl(var(--muted-foreground));
+}
+
+/* Raridade: todas as categorias na lista; 7 linhas visíveis (1.25rem + 0.25rem de vão — o espaço
+ * livre do cartão comporta a 7ª, pedido do proprietário) e o resto por rolagem interna fina — o
+ * cartão não cresce. Focável para rolar pelo teclado. */
+.keyListScroll {
+  max-height: calc(7 * 1.25rem + 6 * 0.25rem);
+  padding-right: 0.375rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--foreground) / 0.18) transparent;
+}
+
+.keyListScroll:focus-visible {
+  border-radius: 0.375rem;
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 3px;
+}
+
+/* Onde está o acervo — destaques (padrão): faixa proporcional + ranking editorial dos 5 maiores. */
+.setHi {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.setHiLead {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.setHiLead strong {
+  margin-right: 0.25rem;
+  font: 750 1.5rem/1 var(--font-heading);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--foreground));
+}
+
+.setRank {
+  display: flex;
+  flex-direction: column;
+  gap: 0.0625rem;
+  margin: 0.125rem -0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.setRankRow {
+  display: grid;
+  grid-template-columns: auto 3.75rem minmax(0, 1fr) auto 3.25rem;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.75rem;
+  padding: 0 0.5rem;
+  border-radius: 0.625rem;
+  font-size: 0.8125rem;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+
+.setRankRow:hover {
+  background: hsl(var(--foreground) / 0.05);
+}
+
+.setRankRow:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 1px;
+}
+
+.setRankCode {
+  font-weight: 750;
+  color: hsl(var(--foreground));
+}
+
+.setRankName {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: hsl(var(--muted-foreground));
+}
+
+.setRankValue {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--foreground));
+}
+
+.setRankShare {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: hsl(var(--muted-foreground));
+}
+
+.setRankOthers .setRankCode,
+.setRankOthers .setRankValue {
+  font-weight: 600;
+  color: hsl(var(--muted-foreground));
+}
+
+/* Exemplares por carta: colunas compactas (largura das de Coleções), gradiente dourado nas faixas
+ * com repetição, "1×" em neutro; % das cartas diferentes sob cada rótulo. */
+.histo {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.375rem;
+  height: 9rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.histoItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3125rem;
+  min-width: 0;
+}
+
+.histoValue {
+  font: 700 0.75rem/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--foreground));
+}
+
+.histoTrack {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  width: min(52%, 1.375rem);
+  border-radius: 999px;
+  background: hsl(var(--foreground) / 0.07);
+  box-shadow: inset 0 1px 2px hsl(0 0% 0% / 0.12);
+}
+
+.histoFill {
+  width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, hsl(var(--primary)), hsl(var(--primary) / 0.62));
+  box-shadow: 0 2px 6px -2px hsl(var(--primary) / 0.55);
+  transition: filter 160ms ease;
+}
+
+.histoItem:hover .histoFill {
+  filter: brightness(1.1);
+}
+
+.histoItem[data-single] .histoFill {
+  background: linear-gradient(180deg, hsl(var(--foreground) / 0.6), hsl(var(--foreground) / 0.38));
+  box-shadow: none;
+}
+
+.histoLabel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.0625rem;
+  font: 650 0.6875rem/1.1 var(--font-sans);
+  color: hsl(var(--foreground));
+}
+
+.histoLabel small {
+  font-size: 0.625rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--muted-foreground));
+}
+
+/* Organização física: cobertura · tipos (com ícone) · maiores locais, em três colunas sem cartões
+ * internos; empilha quando o cartão é estreito. */
+.placesBody {
+  display: grid;
+  gap: 1.25rem;
+}
+
+@container (min-width: 40rem) {
+  .placesBody {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 1.5rem;
+  }
+
+  /* Seletor composto: a regra base de `.kindList` (padding 0) vem depois e anulava o recuo. */
+  .placesBody > .kindList,
+  .placesBody > .placesTop {
+    padding-left: 1.5rem;
+    border-left: 1px solid var(--dash-divider);
+  }
+}
+
+.placesCoverage,
+.placesTop {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pillAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  width: fit-content;
+  min-height: 2rem;
+  margin-top: 0.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid hsl(var(--primary) / 0.35);
+  border-radius: 999px;
+  background: hsl(var(--primary) / 0.1);
+  font-size: 0.75rem;
+  font-weight: 650;
+  color: hsl(var(--primary-ink));
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+
+.pillAction:hover {
+  background: hsl(var(--primary) / 0.18);
+}
+
+.pillAction:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+.pillAction svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.kindList {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kindList li {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+.kindIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.625rem;
+  background: color-mix(in srgb, var(--tone) 22%, transparent);
+  color: hsl(var(--primary-ink));
+}
+
+.kindIcon svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.kindText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.kindLabel {
+  overflow: hidden;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: hsl(var(--foreground));
+}
+
+.kindMeta {
+  font-size: 0.6875rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.kindValue {
+  font-size: 0.875rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: hsl(var(--foreground));
+}
+
+.kindValue small {
+  margin-left: 0.125rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: hsl(var(--muted-foreground));
+}
+
+.placesHead {
+  margin: 0 0 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: hsl(var(--muted-foreground));
+}
+
+/* Todos os locais com exemplares: 5 linhas visíveis (1.875rem + 0.0625rem de vão), o resto por
+ * rolagem interna fina — o cartão não cresce. Focável para rolar pelo teclado. */
+.placeList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.0625rem;
+  max-height: calc(5 * 1.875rem + 4 * 0.0625rem);
+  margin: 0 -0.5rem;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--foreground) / 0.18) transparent;
+  list-style: none;
+}
+
+.placeList:focus-visible {
+  border-radius: 0.5rem;
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+.placeList li {
+  flex-shrink: 0;
+}
+
+.placeRow {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 1.875rem;
+  padding: 0 0.5rem;
+  border-radius: 0.625rem;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+
+.placeRow:hover {
+  background: hsl(var(--foreground) / 0.05);
+}
+
+.placeRow:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 1px;
+}
+
+.placeName {
+  overflow: hidden;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: hsl(var(--foreground));
+}
+
+.placeCount {
+  font-size: 0.8125rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: hsl(var(--foreground));
+}
+
+.placeCount small {
+  margin-left: 0.125rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: hsl(var(--muted-foreground));
+}
+
+/* Conservação: barra única proporcional; legenda-chave com sigla e nome (texto, não só cor). */
+.condBar {
+  display: flex;
+  gap: 2px;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.condSeg,
+.condDot {
+  border-radius: 999px;
+  background: hsl(var(--foreground) / 0.3);
+}
+
+.condSeg {
+  min-width: 3px;
+}
+
+.condDot {
+  flex-shrink: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+}
+
+.condSeg[data-cond="M"],
+.condSeg[data-cond="NM"],
+.condDot[data-cond="M"],
+.condDot[data-cond="NM"] {
+  background: hsl(var(--primary));
+}
+
+.condSeg[data-cond="LP"],
+.condDot[data-cond="LP"] {
+  background: hsl(var(--primary) / 0.6);
+}
+
+.condSeg[data-cond="MP"],
+.condDot[data-cond="MP"] {
+  background: hsl(var(--primary) / 0.42);
+}
+
+.condSeg[data-cond="HP"],
+.condDot[data-cond="HP"] {
+  background: hsl(var(--foreground) / 0.38);
+}
+
+.condSeg[data-cond="DMG"],
+.condDot[data-cond="DMG"] {
+  background: hsl(var(--foreground) / 0.24);
+}
+
+/* Barras segmentadas logo abaixo de um número em destaque (Raridade, Organização física). */
+.statNumber + .segbar {
+  margin-top: 0.625rem;
+}
+
+/* Conservação: o nome com a tradução quebra linha em cartão estreito (nunca cortado). */
+.condKey .keyLabel {
+  white-space: normal;
+}

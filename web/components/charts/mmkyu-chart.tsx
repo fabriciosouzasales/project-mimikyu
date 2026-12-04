@@ -5,6 +5,7 @@ import * as echarts from "echarts/core";
 import { SVGRenderer } from "echarts/renderers";
 import type { EChartsCoreOption } from "echarts/core";
 import { useTheme } from "next-themes";
+import { zrenderHsl } from "@/lib/charts/hsl-token";
 
 /**
  * Fundação técnica do Apache ECharts no MMKYU Collector (ADR-033,
@@ -110,9 +111,15 @@ type ChartTokens = {
 function readLiveTokens(): ChartTokens {
   if (typeof window === "undefined") return PRINT_TOKENS;
   const styles = getComputedStyle(document.documentElement);
+  // Sintaxe com vírgulas ("hsl(37, 68%, 58%)"), não a de espaços do CSS ("hsl(37 68% 58%)"): o
+  // parser de cores do zrender só entende a primeira e devolve `undefined` para a segunda. A cor
+  // estática ainda aparecia (o SVG repassa a string ao navegador), mas qualquer transição animada de
+  // cor (hover/ênfase, atualização da option) interpolava `undefined` e quebrava com
+  // "Cannot read properties of undefined (reading 'length')" em `interpolate1DArray`, e transparências
+  // derivadas do token caíam para preto (DASH-V1-04B, causa comprovada).
   const read = (name: string, fallback: string) => {
     const raw = styles.getPropertyValue(name).trim();
-    return raw ? `hsl(${raw})` : fallback;
+    return raw ? zrenderHsl(raw) : fallback;
   };
   return {
     textColor: read("--foreground", PRINT_TOKENS.textColor),
@@ -185,7 +192,11 @@ export function useChartTokens(printSafe = false): ChartTokens & { isDark: boole
   const [tokens, setTokens] = useState<ChartTokens>(PRINT_TOKENS);
 
   useEffect(() => {
-    setTokens(printSafe ? PRINT_TOKENS : readLiveTokens());
+    // Lê no próximo quadro: na troca de tema, o efeito deste hook (filho) roda antes de o
+    // `next-themes` (pai) aplicar a classe `dark` no <html> — ler na hora devolvia as cores do tema
+    // anterior (gráfico claro no tema escuro e vice-versa até recarregar). DASH-V1-04A.
+    const frame = requestAnimationFrame(() => setTokens(printSafe ? PRINT_TOKENS : readLiveTokens()));
+    return () => cancelAnimationFrame(frame);
   }, [printSafe, resolvedTheme]);
 
   return { ...tokens, isDark: !printSafe && resolvedTheme === "dark" };
@@ -207,6 +218,12 @@ export type MMKYUChartProps = {
   printSafe?: boolean;
   /** `setOption(option, { notMerge })` — `true` (default) substitui a option inteira; evita resíduo de séries/eixos de uma option anterior estruturalmente diferente. */
   notMerge?: boolean;
+  /**
+   * Clique num elemento do gráfico (DASH-V1-04A — navegação a partir de um ponto/coluna). Opcional e
+   * aditivo: sem a prop, nada é registrado. O handler mais recente é sempre o usado (ref), sem
+   * recriar a instância.
+   */
+  onClick?: (params: { data?: { href?: string } } & Record<string, unknown>) => void;
 };
 
 export function MMKYUChart({
@@ -216,8 +233,11 @@ export function MMKYUChart({
   height = 260,
   printSafe = false,
   notMerge = true,
+  onClick,
 }: MMKYUChartProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const onClickRef = useRef(onClick);
+  onClickRef.current = onClick;
   const chartRef = useRef<ReturnType<typeof echarts.init> | null>(null);
   const { resolvedTheme } = useTheme();
 
@@ -265,6 +285,7 @@ export function MMKYUChart({
         })
       : echarts.init(container, buildTheme(tokens), { renderer: "svg" });
     chartRef.current = chart;
+    chart.on("click", (params) => onClickRef.current?.(params as never));
 
     if (printSafe) {
       return () => {
