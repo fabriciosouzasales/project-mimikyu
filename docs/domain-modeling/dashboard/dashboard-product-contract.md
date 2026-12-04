@@ -4,8 +4,8 @@
 |---|---|
 | **Documento** | Fundação de produto do Dashboard do Colecionador — visão, decisões, escopo, descoberta e questões abertas |
 | **Arquivo** | `docs/domain-modeling/dashboard/dashboard-product-contract.md` |
-| **Versão** | 0.13 |
-| **Status** | **IMPLEMENTAÇÃO INCREMENTAL AUTORIZADA** (2026-12-03). **DASH-V1-01 IMPLEMENTADO localmente** (Visão geral inicial + navegação temática; §14), **refinado no DASH-V1-02** (Visão geral mais leve + 3 cartas mais valiosas; §15) e no **DASH-V1-03** (largura fluida, patrimônio analítico, "Prontas" movida para o Dashboard Pokédex; §16). **Painel Coleções IMPLEMENTADO localmente no DASH-V1-04** (§17), blocos inferiores redesenhados no DASH-V1-04A (§18, **rejeitado**) e **refeitos de forma compacta no DASH-V1-04B** (§19). Nada publicado nem homologado. Descoberta: `DASH-DISCOVERY-01`. Só os itens marcados **APROVADO** valem como requisito; o resto continua **PROPOSTO**, **EM AVALIAÇÃO** ou **DEPENDENTE**. |
+| **Versão** | 0.18 |
+| **Status** | **IMPLEMENTAÇÃO INCREMENTAL AUTORIZADA** (2026-12-03). **DASH-V1-01 IMPLEMENTADO localmente** (Visão geral inicial + navegação temática; §14), **refinado no DASH-V1-02** (Visão geral mais leve + 3 cartas mais valiosas; §15) e no **DASH-V1-03** (largura fluida, patrimônio analítico, "Prontas" movida para o Dashboard Pokédex; §16). **Painel Coleções IMPLEMENTADO localmente no DASH-V1-04** (§17), blocos inferiores redesenhados no DASH-V1-04A (§18, **rejeitado**) e **refeitos de forma compacta no DASH-V1-04B** (§19). **Dashboard Pokédex (DASH-V1-06 → 06C) IMPLEMENTADO e VISUAL HOMOLOGADO em 04/12/2026** (§25–§29), ainda não commitado. Descoberta: `DASH-DISCOVERY-01`. Só os itens marcados **APROVADO** valem como requisito; o resto continua **PROPOSTO**, **EM AVALIAÇÃO** ou **DEPENDENTE**. |
 | **Autoridade** | Regras de domínio continuam nos contratos de origem: completude (5188, C-01–C-37), Pokédex (`05d` §Pokédex P7–P9), relatórios e valor estimado (`domain-modeling/collections/reports-product-contract.md`, D7.6), Pricing (`05f-pricing.md`, regra NM), Wishlist (`wishlist-product-contract.md`). O Dashboard **apresenta e interpreta**; não redefine nenhuma regra. Em divergência, os contratos de origem vencem. |
 | **Fora de escopo** | Dashboard Conexões (V2, DASH-04), SQL, migrations, contratos, arquitetura técnica, telas definitivas, protótipos de produção. |
 | **Documentos relacionados** | `docs/ROADMAP.md` (Etapa 3), `docs/README.md`, `docs/05d-colecoes-e-usuarios.md`, `docs/05f-pricing.md`, `domain-modeling/collections/north-star-2026-10-16.md`, `domain-modeling/collections/reports-product-contract.md`, `domain-modeling/collections/wishlist-product-contract.md`, `adr/ADR-033-echarts-visualization-standard.md`, `standards/STD-004-frontend-standards.md` |
@@ -849,6 +849,261 @@ Decisões transversais registradas: DASH-08 (Acervo obrigatório, §3/§5) e **D
 - Indicadores do Acervo dependentes de leitura nova ou decisão funcional (§22.4: B2, C4, C5, F1).
 - Desempenho medido só no servidor de desenvolvimento (≈ 5 s por painel com dados reais); medição em produção pendente.
 
+## 25. Dashboard Pokédex — descoberta funcional e primeiro incremento — DASH-V1-06 (2026-12-04)
+
+**Estado:** GO do proprietário (APROVADO); matriz PROPOSTA; primeiro incremento IMPLEMENTADO e TESTADO localmente; **não homologado**. Base versionada: `69b1523` (checkpoint DASH-V1-CHECKPOINT-01 + DASH-COL-01, publicado). Nenhuma SQL, RPC, migration, alteração no LIVE ou em módulo operacional.
+
+### 25.1 Objetivo
+
+Perspectiva analítica da jornada rumo à Pokédex Nacional: "Como está minha jornada para conquistar todas as espécies e quais são as melhores oportunidades para avançar?" A operação continua em **Meu progresso** e **O que falta**; o painel leva para lá.
+
+### 25.2 Fontes homologadas (Etapa 2) — reutilizadas sem regra nova
+
+| Fonte | Contrato | Uso no painel |
+|---|---|---|
+| R1 `get_my_collection` (5188 dentro) | P7/P8-A | conquistadas e objetivo — o número do cabeçalho da coleção; só devolve coleção do próprio titular |
+| 5201 `get_my_pokedex_generation_options` | P8-A | gerações do objetivo, espécies e conquistadas por geração; Σ espécies = total da Pokédex Nacional (nunca 1.025 fixo) |
+| 5211 `get_my_pokedex_bulk_link_preview` (`readReadyToConquer`) | P8-A | prontas para conquistar (carta livre da mesma espécie no acervo), por geração |
+| 5399 `get_my_pokedex_missing_summary` | P8-B (D1–D6) | as três situações do que falta — **Pronto no acervo / Em outra coleção / Sem carta reconhecida**, partição do banco (soma = faltantes) |
+| 5401 `get_my_pokedex_progress_history` (`loadEvolution`) | P8-H | histórico diário; nada antes do primeiro registro; lacunas nunca ligadas |
+| `buildProgress`, `nextMilestone`, `recommendationText` | P8-A (P8-02) | marco seguinte (25/50/75/100%), "possível com as prontas", próximo objetivo por regra determinística |
+| `trainerJourney` | P8-UX | dez níveis homologados (Iniciante → Lendário), limiares ⌈N·(k−1)/10⌉ sobre o total nacional; Lendário só com todas as espécies |
+| `EvolutionChart` (compacto) | P8-H | o mesmo gráfico homologado de Meu progresso, sem alteração |
+
+Coleção exibida: as Pokédex **próprias e ativas** (5182), as mesmas que Meu progresso oferece ao titular; padrão = a com mais espécies conquistadas; com mais de uma, seletor por pílulas (`?pokedex=<id>`, validado contra a lista do titular — id alheio nunca é usado).
+
+### 25.3 Matriz de indicadores
+
+| # | Indicador | Pergunta | Fonte / regra | Visualização | Destino | Classificação |
+|---|---|---|---|---|---|---|
+| P1 | Conquistadas / objetivo e % | Onde estou? | R1 | número-herói + barra nacional | Meu progresso | **IMPLEMENTAR AGORA** |
+| P2 | Prontas no acervo e "possível" | Quanto avanço só com o que já tenho? | 5211; possível = conquistadas + prontas (P8-A) | segmento listrado na barra + mini-indicador | — | **IMPLEMENTAR AGORA** |
+| P3 | Próximo marco | Quanto falta para o próximo marco? | `nextMilestone` | texto + selo "alcançável com as prontas" | — | **IMPLEMENTAR AGORA** |
+| P4 | Faltam · gerações concluídas | Quanto resta? | R1 · 5201 | mini-indicadores | — | **IMPLEMENTAR AGORA** |
+| P5 | Conquistas por geração | Que gerações estão mais/menos avançadas? | 5201 + 5211 | linhas finas comparáveis (conquistadas + prontas, n/total, %) | O que falta da geração | **IMPLEMENTAR AGORA** |
+| P6 | Situações do que falta | Que tipo de ação gera avanço? | 5399 (partição) | barra de partição + três linhas com explicação | O que falta por situação | **IMPLEMENTAR AGORA** |
+| P7 | Próximo objetivo recomendado | Por onde começar? | `recommendationText` (P8-02) | frase destacada | — | **IMPLEMENTAR AGORA** |
+| P8 | Evolução verificável | Como avancei? | 5401 | gráfico compacto homologado (P8-H) + "+N desde dd/mm" | Histórico completo | **IMPLEMENTAR AGORA** |
+| P9 | Nível do treinador | Em que nível estou e quanto falta? | `trainerJourney` (P8-UX) | nome + escada de dez degraus + barra até o próximo | — | **IMPLEMENTAR AGORA** |
+| P10 | Rostos das espécies prontas | Quais exatamente? | 5400 | — | — | **ADIAR** (leitura extra; já em Meu progresso) |
+| P11 | Espécies favoritas/desejadas | — | — | — | — | **DEPENDENTE DE CONTRATO** (adiadas na Etapa 2) |
+| P12 | Ritmo diário de capturas da Pokédex | Com que frequência avanço? | 5401 | — | — | **NÃO RECOMENDAR aqui** (já no Ritmo de conquistas de Coleções, DASH-UX-04) |
+| P13 | Recomendação de compra | — | — | — | — | **NÃO RECOMENDAR** (fora do escopo; sem regra) |
+
+### 25.4 Composição
+
+- **Faixa 1 — Panorama Nacional** (linha inteira, herói): 59% · 612 de 1.025 espécies da Pokédex Nacional; barra com conquistadas e prontas (listrado); Próximo marco 75% (faltam 157, "além das prontas"); Faltam 413 · Gerações 0 de 9 · Possível 65%.
+- **Faixa 2 (≥ 72rem 7 · 5):** **Conquistas por geração** — nove linhas finas (I Kanto 107/151 70% … IX Paldea 0/120 0%), cada uma abre "O que falta" da geração; **Próximas conquistas** — 413 faltam: Prontos 58 · Em outra coleção 49 · Sem carta 306 (soma = 413), cada linha abre a situação; recomendação "Avançar na Geração VIII · Galar" (17 prontos, 34% → 52%).
+- **Faixa 3 (8 · 4):** **Evolução da jornada** — +153 espécies desde 30/11, gráfico compacto da P8-H, link "Histórico completo"; **Jornada do treinador** — Treinador, nível 6 de 10, escada de dez degraus, faltam 3 para Especialista.
+- 46–72rem: 7 · 5 / 7 · 5; < 46rem: empilhados. Superfícies: Panorama herói, centrais `cardTier2`, treinador `cardTier3` (os níveis do DASH-V1-05A).
+- Alternativas avaliadas: radial nacional grande (descartado: o pedido e DASH-UX-04); nove cartões de geração (descartado: área demais); colunas por geração como em Meu progresso (descartado: repetiria a página operacional); **linhas finas** escolhidas (comparação direta, denominador sempre visível, compacto).
+
+### 25.5 Evidências (2026-12-04)
+
+- **Números iguais aos de Meu progresso** (mesma coleção "Minha Pokédex"): 612 / 1.025 (59%), próximo marco 75% faltam 157, 58 prontas, 49 em outras coleções, 306 sem carta, Treinador nível 6 — faltam 3 para Especialista, recomendação Geração VIII · Galar 34% → 52%, percentuais por geração 70/71/69/64/75/86/67/34/0.
+- Testes 1.567/1.567 PASS (2 novos); typecheck PASS; ESLint e detector sem achados; `git diff --check` limpo.
+- Navegador: 1920 claro e escuro (painel sem rolagem), 1440 escuro, 1024, 768 e 375 claro — sem rolagem horizontal; console sem erros.
+- Performance: as mesmas leituras de Meu progresso (R1 + 5201 + 5399 em paralelo, depois 5211 + 5401 em paralelo), `React.cache` por coleção (uma leitura para os cinco blocos); medida só no servidor de desenvolvimento — não homologada.
+
+### 25.6 Limitações e questões abertas
+
+- Usuário sem Pokédex, sem histórico ou com falha parcial: estados cobertos no código e nos testes puros; não exercitados com dados reais (o LIVE tem uma Pokédex com histórico).
+- O ponto "agora" do gráfico compacto da P8-H aparece separado do último registro (comportamento do componente homologado, não alterado).
+- Seletor de coleção só com mais de uma Pokédex própria (não exercitado: uma só no LIVE).
+- Decisões do proprietário: P10 (rostos das prontas) no Dashboard? Ordem dos blocos da faixa 2.
+
+## 26. Refinamento visual premium do Dashboard Pokédex — DASH-V1-06A (2026-12-04)
+
+Só apresentação. Nenhuma leitura, regra de conquista, situação, marco ou nível nova: as mesmas fontes da §25 (R1, 5201, 5211, 5399, 5401; `buildProgress`, `nextMilestone`, `trainerJourney`, `missingHref`). Nada homologado.
+
+### 26.1 Diagnóstico por bloco
+
+| Bloco | Problema no DASH-V1-06 | Decisão |
+|---|---|---|
+| Evolução da jornada (M1, P0) | Gráfico da P8-H ocupava a maior área com só 4 observações; linha contínua sugeria evolução diária; "+153 desde 30/11" sem dizer o que soma | **Linha do tempo de observações**: um passo por fechamento registrado + "agora" (tracejado), barra proporcional à variação, lacuna dita como "entre … e …"; frase "+153 entre o 1º registro (30/11) e agora" decomposta em "121 em registros diários · +32 desde o último registro (03/12), ainda não registradas"; aviso "diferença entre observações — não a data exata de cada conquista"; até 7 passos ("+N anteriores" no histórico) |
+| Próximas conquistas (M2, P0) | Três situações com o mesmo peso; as 58 prontas não se destacavam | **Herói de ação**: 58 em destaque + CTA "Ver as 58 prontas" (rota P8-B `situacao=AVAILABLE`); abaixo, "As 413 que faltam, por situação" com sublinhas explícitas — "carta presa em outra coleção" (49) não aparece como disponível |
+| Jornada do treinador (M3, P1) | Escada de dez degraus pouco expressiva | Emblema do nível (6), nome, "desde 513 espécies", próximo nível com barra e "faltam 3", trilha de dez pontos (feito/atual/próximo, com título); nível máximo tratado ("Lendário — todas as espécies"). Só os limiares canônicos da P8-UX |
+| Gerações (M4, P1) | Linhas corretas mas sem destaque nem legenda das prontas | **A — lista refinada** (escolhida) × B — matriz (descartada: 9 células perdem o denominador e a comparação de comprimento). Numeral, região, etiquetas "Completa" / "Mais avançada" (maior razão entre as incompletas) / "Maior potencial" (geração da recomendação), barra conquistadas + prontas, n/total, % com uma casa e "+N" prontas; título e `aria-label` com a leitura completa; legenda conquistadas / prontas / restantes |
+| Panorama (M5, P1) | "59%" (612/1.025 = 59,7%); marco nacional confundível com nível do treinador | 59,7%; marca do 75% na barra; nota "Marcos de 25%, 50%, 75% e 100% do objetivo — diferentes dos níveis do treinador"; selo "as 58 prontas não bastam" / "alcançável com as prontas" |
+| Identidade (M6, P2) | — | Dourado só no herói das prontas, no emblema e nas barras; tokens existentes; sem dependência nova |
+
+### 26.2 Política de percentual
+
+O `progressPercent` canônico trunca para inteiro (nunca mostra 100% incompleto). O Dashboard mostra **uma casa decimal, truncada** (`percentTenths`): 612/1.025 → 59,7%; 1.024/1.025 → 99,9%; só o completo é 100%; algo conquistado nunca vira 0,0% (`<0,1%`). Mesmos numeradores e denominadores; só apresentação.
+
+### 26.3 Composição
+
+Panorama em linha inteira; ≥ 46rem: Gerações 7 · Próximas conquistas 5 / Evolução 7 · Treinador 5 (a evolução deixou de ser a maior área); < 46rem empilhados; em contêiner < 30rem a linha da geração quebra a etiqueta abaixo do nome.
+
+### 26.4 Evidências (2026-12-04)
+
+- Números iguais a Meu progresso (§25.5); linha do tempo 459 (30/11) → +19 → +43 → +59 → +32 agora; 121 + 32 = 153.
+- Testes 1.569/1.569 PASS (2 novos: percentual e linha do tempo — inclusive a ordem mais-recente-primeiro da P8-H); typecheck PASS; ESLint e detector sem achados; `git diff --check` limpo. `npm run lint`/`build` NÃO EXECUTADOS (sandbox).
+- Navegador: 1920, 1366, 1024, 768 e 375 (claro e escuro) sem rolagem horizontal nem elemento fora do cartão; etiquetas das gerações sem corte em 375 após ajuste; 15 links focáveis; console sem erros.
+
+### 26.5 Limitações e questões abertas
+
+- Linha do tempo com objetivo alterado mostra a variação das gerações mantidas (regra da P8-H); não exercitado com dados reais.
+- Nível máximo e seletor de várias Pokédex: cobertos no código, não exercitados no LIVE.
+- Decisões do proprietário: homologação visual; manter o gráfico completo só no histórico.
+
+## 27. Correção analítica e refinamento visual do Dashboard Pokédex — DASH-V1-06B (2026-12-04)
+
+Só apresentação e redação. Nenhuma leitura, regra de conquista, de recomendação, de marco ou de nível nova; a regra canônica `recommend` (P8-02) e `trainerJourney` (P8-UX) continuam intocadas. Nada homologado.
+
+### 27.1 C1 — mensagem sobre Galar (P0, integridade)
+
+- **Diagnóstico.** O texto vinha de `recommendationText` (Etapa 2) e dizia "a geração que fica mais perto de completar". O critério efetivo de `recommend` é outro: (1) se as prontas completam alguma geração, a com menos faltantes; (2) senão, **entre as gerações com pelo menos uma pronta**, a de maior fração possível `(conquistadas + prontas) / espécies` (desempate: mais prontas, depois ordem nacional); (3) sem prontas, a incompleta com menos faltantes. No LIVE só Galar (17) e Paldea (41) têm prontas; Galar chega a 50/96 = 52,0% e Paldea a 41/120 = 34,1% — por isso Galar. Kalos (62/72 = 86,1%) não entra porque não tem prontas. A escolha está correta; a frase comparava com todas as gerações sem dizer isso.
+- **Correção (só no Dashboard).** `dashboardRecommendation` reescreve o texto a partir do mesmo `Recommendation`: "Oportunidade em Galar. Conquistando as 17 espécies prontas, você pode avançar de 34,3% para 52,0% na Geração VIII, com cartas que já possui. Entre as gerações com espécies prontas, é a que chega ao maior percentual." Empates → "uma das"; sem a leitura das prontas (5211) não há recomendação. Percentuais com uma casa truncada (§26.2): 33/96 = 34,375% → 34,3%; 50/96 = 52,08% → 52,0% (o exemplo do pedido usava arredondamento, 34,4% e 52,1%).
+- **Etiquetas das gerações.** "Maior potencial" (ambígua) virou **"Oportunidade"** (a geração do próximo objetivo); "Mais avançada" = maior percentual conquistado entre as incompletas (empates recebem a etiqueta; geração completa nunca). Cada etiqueta tem o seu critério no texto acessível da linha.
+- **Fora do escopo, registrado.** A mesma frase de `recommendationText` continua em "Meu progresso" (`my-progress-view.tsx`, módulo homologado da Etapa 2). Não alterada nesta rodada; correção depende de autorização.
+
+### 27.2 C2 — altura do Panorama Nacional
+
+Medido a 1366 px (escuro): Coleções 187 px · Acervo 164 px · Pokédex **204 → 192 px** (1920: 205 → 173 px). O excesso vinha da legenda separada e da nota de duas linhas. A legenda virou parte da linha de apoio (612 de 1.025 · 58 prontas · marco 75%), a barra ficou mais fina e a nota do marco passou a uma linha ("Marco do objetivo, não nível do treinador."). Sem altura fixa; Coleções e Acervo não foram tocados.
+
+### 27.3 C3 — Evolução da jornada
+
+| Alternativa | Avaliação |
+|---|---|
+| A — linha acumulada ponto a ponto | Clara, mas uma reta entre fechamentos distantes sugere crescimento gradual que ninguém observou |
+| **B — degraus acumulados (escolhida)** | Segue a semântica da 5401: dentro de um intervalo comprovado o valor fica **mantido** até o dia anterior ao fechamento que mudou; a variação aparece no dia do fechamento. Mostra o acumulado, a variação e o tempo real |
+| C — timeline editorial de marcos | Boa para poucos registros, não escala para meses (era a solução do 06A) |
+
+Apresentação: cabeçalho "+153 espécies desde o 1º registro" com "+121 registradas (30/11–03/12)" e "+32 desde o último registro"; eixo x proporcional ao calendário; pontos sólidos = registros diários (início em cinza); **agora** = anel tracejado ligado ao último dia comprovado por traço tracejado; lacunas = faixa sombreada + ligação tracejada (nunca linha contínua nem zero); rótulos que colidiriam somem (início, último e agora ficam); séries com mais de 40 registros só marcam as pontas; datas "dd/mm" até ~10 meses, depois "mmm/aa"; reduções descem a linha. SVG próprio (sem dependência), lista acessível dos registros e nota "Diferença entre observações, não a data de cada conquista".
+
+### 27.4 C4 — Jornada do treinador
+
+- **Símbolos (SVG próprios, sem assets externos):** medalhas (níveis 1–3), estrelas (4–6), troféus (7–9), coroa (10 — Lendário). Pokébolas não foram usadas para não reproduzir desenho de marca.
+- **Estados:** alcançado (dourado preenchido), atual (dourado intenso com brilho e ponto com halo), próximo (contorno e ponto tracejado), bloqueado (cinza). A trilha se preenche até o nível atual.
+- **Seta "Você está aqui":** selo + seta sobre o marco do nível atual, centrada no ponto (desvio medido 0 px); nos níveis 1 e 10 o selo encosta na borda em vez de transbordar (seta continua centrada). `aria-current="step"` e rótulo acessível em cada marco; dica por foco de teclado e hover.
+- **Barra:** avanço dentro do nível, `(612 − 513) / (615 − 513)` = 97% (regra da P8-UX), com as pontas rotuladas "Treinador · 513" e "Especialista · 615" e "Faltam 3 espécies"; no nível máximo, "Jornada concluída" sem próximo nível.
+
+### 27.5 Evidências (2026-12-04)
+
+- Testes 1.576/1.576 PASS (11 no painel: recomendação real Galar × Kalos, mais prontas, ganho % × absoluto, empates, sem prontas, geração completa, evolução real, dias estáveis + lacuna + redução + 1 registro, série longa, trilha nos níveis 1/6/10). Typecheck, ESLint, detector e `git diff --check` PASS. `npm run lint`/`build` NÃO EXECUTADOS (sandbox).
+- Navegador: 1920, 1366, 1024, 768 e 375, claro e escuro — sem rolagem horizontal nem elemento fora do cartão; console sem erros; seta alinhada (também simulada nos níveis 1 e 10). Números iguais aos de §25.5.
+
+### 27.6 Limitações e questões abertas
+
+- Lacunas, reduções, mudança de objetivo e séries longas: cobertas por testes puros, não exercitadas com dados reais.
+- Dica por foco: validada por inspeção (foco programático não aciona `:focus-visible`).
+- Decisões do proprietário: corrigir a frase de "Meu progresso" (Etapa 2); confirmar o truncamento (34,3% / 52,0%); homologação visual.
+
+## 28. Consistência numérica e integridade histórica do Dashboard Pokédex — DASH-V1-06C (2026-12-04)
+
+Correção controlada. Panorama Nacional, Conquistas por geração, Próximas conquistas e Jornada do treinador preservados (só os números mudaram de formatação). Regras P8-02, P8-UX, marcos, consultas e SQL intocados. Nada homologado.
+
+### 28.1 Política de percentual (APROVADO pelo proprietário nesta rodada; substitui o truncamento da §26.2)
+
+Uma casa decimal com **arredondamento convencional** (meio para cima), calculado em aritmética inteira sobre numerador e denominador exatos (`percentOneDecimal`, `lib/pokedex/progress.ts`). Salvaguardas: incompleto nunca aparece como 100% (teto "99,9%"); algo conquistado nunca aparece como "0,0%" ("<0,1%"); completo = "100%". Só apresentação — `progressPercent`, `buildProgress`, marcos, níveis e a escolha da P8-02 continuam nos números inteiros. O Dashboard (`percentTenths`) e a recomendação de Meu progresso usam **a mesma função**.
+
+| Proporção | Antes (truncado) | Agora |
+|---|---:|---:|
+| 33/96 (Galar) | 34,3% | 34,4% |
+| 50/96 (Galar possível) | 52,0% | 52,1% |
+| 670/1.025 (possível nacional) | 65,3% | 65,4% |
+| 612/1.025 | 59,7% | 59,7% |
+
+### 28.2 Evolução da jornada — observações discretas
+
+- **Diagnóstico.** O 06B ligava os registros por uma linha contínua (com trechos horizontais e rampas): sugeria trajetória e estabilidade entre fotografias.
+- **Alternativas.** A — pontos com ligações tracejadas secundárias (**escolhida**); B — timeline acumulada proporcional ao tempo (equivalente em leitura, mas perde a percepção de crescimento acumulado); C — degraus com intervalos não observados (o trecho horizontal ainda comunica estabilidade).
+- **Representação.** Cada registro é um ponto sólido (data real × total observado; o 1º em cinza), com o valor ou a variação acima. Entre registros há só uma ligação fina e pontilhada ("diferença"), mais apagada quando atravessa período sem registro, que também recebe faixa sombreada. Nenhum ponto intermediário, trecho horizontal ou rampa é desenhado. O **agora** continua com anel tracejado, traço dourado próprio e rótulo "agora"; nunca é tratado como registro. Legenda: registro · diferença · agora, sem registro; nota "Entre registros, só a diferença — não o caminho." Cabeçalho preservado (+N desde o 1º registro = registradas + desde o último registro).
+- **Escala.** Um registro (ponto central, sem ligação), dois, vários, lacunas, sem variação, reduções, mudança de objetivo (variação das gerações mantidas) e séries longas (rótulos sem colisão, marcadores só nas pontas acima de 40) — testes puros.
+
+### 28.3 Meu progresso — ajuste de precisão semântica (autorização excepcional desta rodada)
+
+Só a redação do bloco "próximo objetivo": a frase "É a geração que fica mais perto de completar com as cartas que você já tem." foi trocada por `recommendationComparison`, que diz o universo comparado pela P8-02 — "Entre as gerações com espécies prontas, é a que alcança o maior percentual." (empate → "uma das que alcançam"; completar → "entre as gerações que as prontas completam…"; sem prontas → "a geração incompleta com menos espécies faltando", sem "Oportunidade"). Os percentuais da frase "17 espécies prontas… de 34,4% a 52,1%" passam a uma casa. `recommendationText` recebe as gerações (parâmetro opcional) e perdeu a expressão "mais perto de completar". Seleção, consultas, layout, navegação e demais blocos inalterados; homologações da Etapa 2 preservadas.
+
+### 28.4 Evidências (2026-12-04)
+
+- Testes 1.577/1.577 PASS (percentuais 33/96, 50/96, 670/1.025, 612/1.025, 0, 100%, 1/8, 1/16, 99,9% e <0,1%; mesma frase e mesmos percentuais em Meu progresso, inclusive leitura do componente; P8-02 com empate, mais prontas, ganho % × absoluto, sem prontas, completa; histórico real, lacuna, redução, sem variação, 1 e 2 registros, série longa; trilha 1/6/10). Typecheck, ESLint (incluindo `progress.ts` e `my-progress-view.tsx`), detector e `git diff --check` PASS. `npm run lint`/`build` NÃO EXECUTADOS (sandbox) — pendentes no Windows.
+- Navegador: 1920, 1366, 1024, 768 e 375, claro e escuro — sem rolagem horizontal nem elemento fora do cartão; alturas 1920: 173 · 409 · 409 · 307 · 307; console limpo em aba nova. Meu progresso conferido: "17 espécies prontas no seu acervo levam a geração de 34,4% a 52,1%. Entre as gerações com espécies prontas, é a que alcança o maior percentual."
+- O LIVE mudou durante a rodada (613 espécies, +154): os números exibidos acompanham a fonte.
+
+### 28.4a Ajuste do proprietário após a revisão visual (2026-12-04)
+
+Decisão do proprietário: a ligação entre os registros volta a ser **linha dourada contínua até o último registro**; o trecho até o "agora" continua **tracejado** (projeção sem registro). Lacunas sem registro, quando existirem, seguem tracejadas e apagadas sobre a faixa sombreada. Pontos, rótulos, "agora" distinto e nota "Entre registros, só a diferença — não o caminho." mantidos; legenda: registro · evolução · agora, sem registro. Só CSS e legenda; testes e dados inalterados.
+
+### 28.4b Nova ordem dos blocos — decisão do proprietário (2026-12-04)
+
+Depois do Panorama Nacional: 1. Jornada do treinador · 2. Conquistas por geração · 3. Evolução da jornada · 4. Próximas conquistas. Só a posição mudou (ordem no DOM; larguras mantidas: treinador 5 · gerações 7 / evolução 7 · próximas 5; no celular, empilhados nessa ordem). Efeito colateral: cada faixa iguala a altura dos dois cartões, então treinador (1366: 405 px) e evolução (427 px) ganham espaço vazio abaixo do conteúdo.
+
+### 28.4c Proporção igual — decisão do proprietário (2026-12-04)
+
+Os quatro blocos depois do Panorama ocupam metade da largura cada (6 · 6 / 6 · 6 a partir de 46rem; empilhados abaixo). Medido: 1920 px → 900 px cada (alturas 405 / 409); 1024 px → 445 px cada (alturas 554 / 460, as gerações quebram a etiqueta em duas linhas); 768 px e 375 px empilhados; sem rolagem horizontal; console limpo.
+
+### 28.4d Cinco gerações visíveis — decisão do proprietário (2026-12-04)
+
+"Conquistas por geração" mostra cinco linhas; as demais ficam na rolagem da lista (linha de altura fixa, recorte sempre entre linhas; foco por teclado rola até a linha). Medido: 1920 px — linha 34 px, lista 178 px, cartão 306 px; 1024 e 375 px — linha 60 px (barra na segunda linha), lista 308 px. Com os dados atuais, as gerações VI–IX (inclusive "Mais avançada" e "Oportunidade") ficam abaixo da dobra da lista.
+
+### 28.4e Nota do treinador removida — decisão do proprietário (2026-12-04)
+
+Retirada a nota "Pelas espécies conquistadas da Pokédex Nacional; Lendário exige todas." do cartão Jornada do treinador. A regra (P8-UX) não muda; os limiares continuam nos rótulos acessíveis de cada marco.
+
+### 28.4f Próximas conquistas mais baixo — decisão do proprietário (2026-12-04)
+
+Mesmo conteúdo, nova disposição: o destaque (58 prontas) e o botão "Ver as 58 prontas" dividem a mesma faixa; as três situações ficam lado a lado quando o cartão tem ≥ 36rem (empilhadas abaixo disso). Medido: 1920 px — de 409 para ≤ 307 px (iguala a Evolução da jornada na faixa); 1366 px — 362 px; 375 px — empilhado como antes. Sem rolagem horizontal; console limpo.
+
+### 28.4g Espaço entre símbolo e marco — decisão do proprietário (2026-12-04)
+
+Na trilha do treinador, 7 px entre o símbolo de conquista e o ponto do marco (`--trail-gap`); a linha da trilha acompanha o centro dos pontos (conferido em 1920 e 375 px).
+
+### 28.5 Limitações
+
+- Os demais percentuais de Meu progresso (cabeçalho, colunas das gerações) seguem a regra inteira homologada (59%, 34%…), fora do escopo desta rodada; a mesma proporção pode aparecer com precisões diferentes (59% em Meu progresso, 59,8% no Dashboard), nunca com valores contraditórios no mesmo nível de precisão.
+- Título do bloco em Meu progresso mantido ("Avançar na Geração VIII · Galar").
+
+## 29. Fechamento do Dashboard Pokédex — DASH-V1-POKEDEX-CLOSEOUT-01 (2026-12-04)
+
+### 29.1 Estado
+
+| Dimensão | Estado |
+|---|---|
+| DASH-V1-06 — Dashboard Pokédex (incrementos 06, 06A, 06B, 06C e ajustes diretos do proprietário) | IMPLEMENTADO · TESTADO (local) · **VISUAL HOMOLOGADO pelo proprietário em 04/12/2026** |
+| Homologação funcional integral | **Não declarada.** Números conferidos contra Meu progresso e as fontes da Etapa 2 com os dados LIVE de um único titular; estados vazios, falhas parciais, nível máximo, várias Pokédex, lacunas e mudança de objetivo cobertos só por testes puros |
+| Versionamento | Não commitado; `npm run lint`/`build` pendentes no Windows |
+
+A composição homologada é a **final** abaixo; as composições intermediárias das §25–§28 (gerações 7 · próximas 5 / evolução 7 · treinador 5, linha do tempo em colunas, degraus acumulados, pontos com ligação pontilhada) são histórico, não a configuração vigente.
+
+### 29.2 Composição final aprovada
+
+1. **Panorama Nacional** (linha inteira, compacto — §27.2): percentual nacional com uma casa; barra conquistadas + prontas (listrado) + marca do próximo marco; linha "N de 1.025 · prontas · marco"; próximo marco do objetivo com selo "alcançável / não bastam" e nota "Marco do objetivo, não nível do treinador."; Faltam · Gerações concluídas · Possível.
+2. **Jornada do treinador** (metade) · **Conquistas por geração** (metade).
+   - Treinador: emblema do nível, nome, "Nível N de 10 · conquistadas"; trilha de dez marcos com símbolos (medalhas 1–3, estrelas 4–6, troféus 7–9, coroa 10), 7 px entre símbolo e marco, estados alcançado/atual/próximo/bloqueado, selo e seta "VOCÊ ESTÁ AQUI" sobre o nível atual; próximo nível, "Faltam N espécies", barra de avanço dentro do nível com as pontas rotuladas. Sem nota de rodapé (§28.4e).
+   - Gerações: nove linhas (cinco visíveis, demais na rolagem — §28.4d) com numeral, região, etiquetas "Completa" / "Oportunidade" / "Mais avançada", barra conquistadas + prontas, n/total, % com uma casa e "+N" prontas; cada linha abre "O que falta" da geração.
+3. **Evolução da jornada** (metade) · **Próximas conquistas** (metade).
+   - Evolução: "+N espécies desde o 1º registro", "+registradas (intervalo)" e "+desde o último registro"; pontos = registros reais (1º em cinza), linha dourada contínua entre registros consecutivos, trecho tracejado até o "agora" (anel tracejado, nunca um registro), lacunas tracejadas sobre faixa sombreada; legenda registro · evolução · agora, sem registro; nota "Entre registros, só a diferença — não o caminho."; link "Histórico completo".
+   - Próximas: destaque das prontas e botão "Ver as N prontas" na mesma faixa; "As N que faltam, por situação" (barra de partição + Prontos · Em outra coleção · Sem carta, lado a lado com largura); recomendação P8-02.
+4. Abaixo de 46rem, empilhado nessa mesma ordem.
+
+### 29.3 Decisões consolidadas
+
+- **Percentuais:** uma casa, arredondamento convencional sobre os números exatos (`percentOneDecimal`), teto 99,9% para incompleto e "<0,1%" para conquista mínima; mesma função no Dashboard e na recomendação de Meu progresso; só apresentação (§28.1, APROVADO).
+- **Recomendação:** regra canônica P8-02 intocada — entre as gerações com pelo menos uma pronta, a de maior percentual possível; a redação diz o universo comparado ("Entre as gerações com espécies prontas, é a que alcança o maior percentual"), trata empates e nunca chama de "Oportunidade" o caso sem prontas; Meu progresso usa a mesma frase (§27.1, §28.3).
+- **Etiquetas:** "Oportunidade" = geração da recomendação; "Mais avançada" = maior percentual conquistado entre as incompletas (empates incluídos); "Completa".
+- **Integridade histórica:** só fechamentos reais da 5401; nada antes do 1º registro; a diferença entre registros não vira data de conquista; o "agora" não é registro; lacunas nunca contínuas; mudança de objetivo usa a variação das gerações mantidas (regra da P8-H) (§28.2, §28.4a).
+- **Gamificação:** dez níveis e limiares canônicos da P8-UX (⌈N·(k−1)/10⌉; Lendário = todas as espécies); seta posicionada pelo nível atual (pontas encostadas nos níveis 1 e 10); barra = avanço dentro do nível; sem XP, pontos ou recompensas.
+- **Composição:** ordem e proporção definidas pelo proprietário (§28.4b, §28.4c); Próximas conquistas compactado (§28.4f).
+
+### 29.4 Indicadores e fontes (sem SQL nova)
+
+R1 `get_my_collection` (conquistadas/objetivo) · 5201 `get_my_pokedex_generation_options` (gerações, espécies, total nacional) · 5211 (prontas por geração) · 5399 `get_my_pokedex_missing_summary` (três situações) · 5401 `get_my_pokedex_progress_history` (registros) · `buildProgress`, `nextMilestone`, `recommend` (P8-02), `trainerJourney` (P8-UX). Sessão do titular; `React.cache` por coleção; nenhuma permissão, RPC ou dependência nova.
+
+### 29.5 Evidências do fechamento (2026-12-04)
+
+- Conferência ao vivo (1920 px, escuro), igual à captura homologada: 613 de 1.025 (59,8%) · faltam 412 = 58 prontas + 48 em outra coleção + 306 sem carta · possível 65,5% (671/1.025) · próximo marco 75%, faltam 156 · Nível 6 Treinador, faltam 2 para Especialista · +154 desde o 1º registro = +121 registradas + 33 desde 03/12 · soma das gerações = 613 · Oportunidade em Galar 34,4% → 52,1%. Meu progresso mostra os mesmos 613 / 156 / 58 / 48 / 306 / Nível 6 e a mesma frase da recomendação.
+- Testes 1.577/1.577 PASS (painel, `progress`, `evolution`: 44 nos arquivos diretamente envolvidos); typecheck, ESLint dos 9 arquivos de código alterados, detector e `git diff --check` PASS; 5 painéis do Dashboard e Meu progresso abrem sem erro de console; Pokédex em claro e escuro, 1920 e 375 sem rolagem horizontal. `npm run lint`/`build` NÃO EXECUTADOS (sandbox).
+
+### 29.6 Pendências não bloqueantes
+
+- Meu progresso mantém percentuais inteiros fora da recomendação (59% × 59,8% no Dashboard).
+- Gerações em destaque podem ficar abaixo da dobra da lista de cinco.
+- Estados raros (sem Pokédex, falha da 5211, nível 10, várias Pokédex, lacunas, mudança de objetivo, séries longas) sem exercício com dados reais.
+- Performance medida só no servidor de desenvolvimento.
+- **Próximo incremento: Dashboard Valor** (depois do commit deste checkpoint). Etapa 3 **não** concluída.
+
 ## 13. Histórico de decisões
 
 | Data | ID | Tipo | Registro |
@@ -887,6 +1142,14 @@ Decisões transversais registradas: DASH-08 (Acervo obrigatório, §3/§5) e **D
 | 2026-12-04 | Dashboard Pokédex como próximo incremento | APROVADO | Proprietário; não iniciado |
 | 2026-12-04 | DASH-V1-CHECKPOINT-01 — consolidação e validação | TESTADO (parcial) | §24; lint/build pendentes no Windows; commit não criado |
 | 2026-12-04 | DASH-COL-01 — "Evolução das Conquistas" (título) abrangendo todas as modalidades com histórico, inclusive Pokédex; diferença do Panorama intencional | APROVADO | Proprietário; só título e documentação; §24.1 |
+| 2026-12-04 | DASH-V1-06 — GO para descoberta e primeiro incremento do Dashboard Pokédex | APROVADO (autorização) | Proprietário |
+| 2026-12-04 | Matriz de indicadores da Pokédex (§25.3) | PROPOSTO | Aguarda auditoria e decisão do proprietário |
+| 2026-12-04 | DASH-V1-06 — Dashboard Pokédex, primeiro incremento | IMPLEMENTADO / TESTADO (local) | §25; homologação visual pendente |
+| 2026-12-04 | DASH-V1-06A — refinamento visual premium do Dashboard Pokédex (linha do tempo de observações, herói das prontas, emblema do treinador, gerações A, percentual com uma casa truncada) | IMPLEMENTADO / TESTADO (local) | §26; homologação visual pendente |
+| 2026-12-04 | DASH-V1-06B — redação da recomendação fiel ao critério P8-02 (sem mudar a regra), etiquetas "Oportunidade"/"Mais avançada", Panorama compacto, evolução em degraus acumulados, trilha simbólica do treinador com "Você está aqui" | IMPLEMENTADO / TESTADO (local) | §27; homologação visual pendente |
+| 2026-12-04 | DASH-V1-06C — percentuais com uma casa e arredondamento convencional (Dashboard Pokédex + recomendação de Meu progresso) | APROVADO (proprietário) | §28.1; substitui o truncamento da §26.2 |
+| 2026-12-04 | DASH-V1-06C — evolução por observações discretas; frase comparativa da P8-02 também em Meu progresso | IMPLEMENTADO / TESTADO (local) | §28; homologação visual pendente |
+| 2026-12-04 | DASH-V1-06 — Dashboard Pokédex (06 → 06C + ajustes do proprietário): composição final §29.2 | **HOMOLOGADO VISUALMENTE** (proprietário) | §29; homologação funcional integral não declarada; commit pendente |
 
 ## Revision History
 
@@ -905,3 +1168,8 @@ Decisões transversais registradas: DASH-08 (Acervo obrigatório, §3/§5) e **D
 | 0.11 | **DASH-V1-05A (2026-12-04).** Nova §23: avaliação da primeira versão do Acervo, alternativas avaliadas, composição em três níveis (5·4·3 / 8·4), destaques por Card Set como padrão e mapa como alternativa, colunas de exemplares por carta refinadas, organização física em três colunas com ação "sem local", raridade e conservação compactas; nomes de raridade repetidos desambiguados pelo código (regra da R1-H). Mesmos indicadores e leituras. Nada homologado. |
 | 0.12 | **DASH-V1-CHECKPOINT-01 (2026-12-04).** Nova §24: estado consolidado dos cinco dashboards (Visão geral baseline provisório; Acervo homologado visualmente, baseline 05A; Coleções em avaliação; Pokédex próximo; Valor pendente; Conexões na V2), componentes compartilhados reverificados (inclusive o relatório de evolução da coleção, pendência do §19 encerrada), validações do checkpoint e gate (lint/build não executáveis no ambiente do agente → commit não criado), pendências não bloqueantes. |
 | 0.13 | **DASH-COL-01 (2026-12-04).** Título "Evolução das Conquistas" no Dashboard Coleções; registrado que o gráfico abrange todas as modalidades com histórico (inclusive Pokédex) e que a diferença em relação ao Panorama é intencional; retirada a classificação dessa diferença como pendência no checkpoint (§24.1, §24.4); nota de resolução no §22.6 (histórico preservado). Relatório R2-F mantém o nome. |
+| 0.14 | **DASH-V1-06 (2026-12-04).** Nova §25: Dashboard Pokédex — objetivo, fontes homologadas da Etapa 2 reutilizadas sem regra nova (R1, 5201, 5211, 5399, 5401, `buildProgress`, `trainerJourney`, `EvolutionChart`), matriz, composição (Panorama Nacional; gerações 7 · próximas conquistas 5; evolução 8 · treinador 4), evidências (números iguais a Meu progresso) e limitações. Nada homologado. |
+| 0.15 | **DASH-V1-06A (2026-12-04).** Nova §26: refinamento visual do Dashboard Pokédex — diagnóstico por bloco, linha do tempo de observações no lugar do gráfico, herói das 58 prontas, emblema do treinador, gerações como lista refinada (A), percentual com uma casa truncada, composição 7 · 5 / 7 · 5, evidências. Sem regra nova; nada homologado. |
+| 0.16 | **DASH-V1-06B (2026-12-04).** Nova §27: diagnóstico da frase sobre Galar (critério real da P8-02: entre gerações com prontas) e redação corrigida só no Dashboard; etiquetas com critério; Panorama 204 → 192 px; alternativas da evolução (A/B/C) e degraus acumulados escolhidos; símbolos e seta da trilha do treinador; evidências. Sem regra nova; nada homologado. |
+| 0.17 | **DASH-V1-06C (2026-12-04).** Nova §28: arredondamento convencional com uma casa (mesma função no Dashboard e em Meu progresso), evolução por observações discretas (pontos reais, ligações secundárias, agora distinto), precisão semântica da recomendação em Meu progresso (P8-02 preservada), evidências e limitações. Nada homologado. |
+| 0.18 | **DASH-V1-POKEDEX-CLOSEOUT-01 (2026-12-04).** Nova §29: Dashboard Pokédex VISUAL HOMOLOGADO pelo proprietário; composição final; decisões consolidadas (percentual, P8-02, etiquetas, integridade histórica, gamificação); fontes; evidências do fechamento; pendências não bloqueantes; próximo incremento Valor. Ajustes diretos §28.4a–g registrados. |

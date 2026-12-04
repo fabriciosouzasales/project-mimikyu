@@ -225,6 +225,47 @@ export function percentText(owned: number, total: number): string {
   return progressPercentText(owned, total);
 }
 
+const ONE_DECIMAL = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+/**
+ * DASH-V1-06C — percentual de APRESENTAÇÃO com uma casa, arredondamento convencional (meio para cima)
+ * sobre numerador e denominador exatos, em aritmética inteira (sem erro de ponto flutuante):
+ * 33/96 → 34,4%; 50/96 → 52,1%; 612/1.025 → 59,7%. Só o completo é "100%" (incompleto nunca passa de
+ * "99,9%"); algo conquistado nunca vira "0,0%" ("<0,1%"). Não participa de nenhuma regra: escolhas,
+ * marcos e níveis continuam nos números inteiros.
+ */
+export function percentOneDecimal(part: number, total: number): string {
+  if (total <= 0) return "—";
+  const p = Math.max(0, Math.trunc(part));
+  const t = Math.trunc(total);
+  if (p >= t) return "100%";
+  let tenths = Math.floor((p * 2000 + t) / (2 * t));
+  if (tenths >= 1000) tenths = 999;
+  if (tenths === 0 && p > 0) return "<0,1%";
+  return `${ONE_DECIMAL.format(tenths / 10)}%`;
+}
+
+/**
+ * Frase comparativa do próximo objetivo, dizendo o UNIVERSO comparado pela regra P8-02 (intocada):
+ * completar → entre as gerações que as prontas completam; avançar → entre as gerações com espécies
+ * prontas (as sem prontas não entram); buscar → entre as incompletas. Empate no critério → "uma das".
+ */
+export function recommendationComparison(recommendation: Recommendation, generations: readonly GenerationProgress[]): string | null {
+  if (!("generation" in recommendation)) return null;
+  const g = recommendation.generation;
+  const others = generations.filter((x) => !x.complete && x.code !== g.code);
+  if (recommendation.kind === "complete_with_ready") {
+    const tied = others.some((x) => x.ready > 0 && x.ready >= x.missing && x.missing === g.missing);
+    return `Entre as gerações que as prontas completam, é ${tied ? "uma das que pedem" : "a que pede"} menos espécies.`;
+  }
+  if (recommendation.kind === "advance_with_ready") {
+    const tied = others.some((x) => x.ready > 0 && (x.owned + x.ready) * g.total === (g.owned + g.ready) * x.total);
+    return `Entre as gerações com espécies prontas, é ${tied ? "uma das que alcançam" : "a que alcança"} o maior percentual.`;
+  }
+  const tied = others.some((x) => x.missing === g.missing);
+  return `É ${tied ? "uma das gerações incompletas" : "a geração incompleta"} com menos espécies faltando: ${N.format(g.missing)}.`;
+}
+
 export function generationLabel(generation: Pick<GenerationProgress, "title" | "region">): string {
   return generation.region ? `${generation.title} · ${generation.region}` : generation.title;
 }
@@ -236,27 +277,28 @@ export function milestoneText(milestone: Milestone): string {
 }
 
 /** Título e explicação do próximo objetivo — a regra aparece em palavras, sem pontuação nem ranking. */
-export function recommendationText(recommendation: Recommendation): { title: string; reason: string } {
+export function recommendationText(recommendation: Recommendation, generations: readonly GenerationProgress[] = []): { title: string; reason: string } {
+  const comparison = recommendationComparison(recommendation, generations);
   switch (recommendation.kind) {
     case "complete_with_ready": {
       const g = recommendation.generation;
       return {
         title: `Completar a ${generationLabel(g)}`,
-        reason: `Faltam ${pokemonCount(g.missing)} e você já tem cartas livres para ${g.missing === 1 ? "ele" : "todos"}. É a geração que seu acervo completa com menos passos.`,
+        reason: `Faltam ${pokemonCount(g.missing)} e você já tem cartas livres para ${g.missing === 1 ? "ele" : "todos"}. ${comparison}`,
       };
     }
     case "advance_with_ready": {
       const g = recommendation.generation;
       return {
         title: `Avançar na ${generationLabel(g)}`,
-        reason: `Com ${pokemonCount(g.ready)} prontos no seu acervo, ela vai de ${percentText(g.owned, g.total)} para ${percentText(g.owned + g.ready, g.total)} — a geração que fica mais perto de completar.`,
+        reason: `Com ${pokemonCount(g.ready)} prontos no seu acervo, ela vai de ${percentOneDecimal(g.owned, g.total)} para ${percentOneDecimal(g.owned + g.ready, g.total)}. ${comparison}`,
       };
     }
     case "closest_missing": {
       const g = recommendation.generation;
       return {
         title: `Buscar os que faltam na ${generationLabel(g)}`,
-        reason: `Seu acervo não tem cartas livres para os Pokémon que faltam agora. Esta é a geração mais perto de completar: faltam ${pokemonCount(g.missing)}.`,
+        reason: `Seu acervo não tem cartas livres para os Pokémon que faltam agora. ${comparison}`,
       };
     }
     case "all_complete":

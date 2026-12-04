@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Suspense } from "react";
 import type { CompareOrder } from "@/lib/dashboard/collections-panel";
 import { DASHBOARD_PANELS, type DashboardPanel, greeting, panelHref, todayText } from "@/lib/dashboard/overview";
-import { MY_POKEDEX_PROGRESS_PATH } from "@/lib/pokedex/progress";
 import {
   CardSkeleton,
   CollectionsStat,
@@ -16,6 +15,7 @@ import {
 } from "./overview-blocks";
 import { AcervoPanel } from "./acervo-panel";
 import { CollectionsPanel } from "./collections-panel";
+import { PokedexPanel } from "./pokedex-panel";
 import styles from "./dashboard.module.css";
 
 /**
@@ -33,7 +33,20 @@ import styles from "./dashboard.module.css";
  *   indicador simulado e sem tratá-los como concluídos.
  * Contrato de produto: `docs/domain-modeling/dashboard/dashboard-product-contract.md`.
  */
-export function DashboardView({ panel, name, at, order = "recentes" }: { panel: DashboardPanel; name: string | null; at: Date; order?: CompareOrder }) {
+export function DashboardView({
+  panel,
+  name,
+  at,
+  order = "recentes",
+  pokedex = null,
+}: {
+  panel: DashboardPanel;
+  name: string | null;
+  at: Date;
+  order?: CompareOrder;
+  /** `?pokedex=` (painel Pokédex): coleção Pokédex própria pedida; a leitura confere se é do titular. */
+  pokedex?: string | null;
+}) {
   const retryHref = panelHref(panel);
   return (
     <div className={styles.root}>
@@ -53,6 +66,8 @@ export function DashboardView({ panel, name, at, order = "recentes" }: { panel: 
         <Overview retryHref={retryHref} />
       ) : panel === "acervo" ? (
         <AcervoPanel retryHref={retryHref} />
+      ) : panel === "pokedex" ? (
+        <PokedexPanel requested={pokedex} retryHref={pokedex ? `${retryHref}&pokedex=${pokedex}` : retryHref} />
       ) : panel === "colecoes" ? (
         <CollectionsPanel order={order} retryHref={order === "recentes" ? retryHref : `${retryHref}&ordem=${order}`} />
       ) : (
@@ -121,12 +136,7 @@ function Overview({ retryHref }: { retryHref: string }) {
   );
 }
 
-const PENDING: Record<Exclude<DashboardPanel, "visao-geral" | "acervo" | "colecoes">, { title: string; text: string; links: { href: string; label: string }[] }> = {
-  pokedex: {
-    title: "Painel Pokédex — em construção",
-    text: "Este painel faz parte da V1 do Dashboard e chega num próximo incremento. Por enquanto, o progresso, as gerações e as espécies prontas estão em Meu progresso.",
-    links: [{ href: MY_POKEDEX_PROGRESS_PATH, label: "Abrir Meu progresso" }],
-  },
+const PENDING: Record<Exclude<DashboardPanel, "visao-geral" | "acervo" | "colecoes" | "pokedex">, { title: string; text: string; links: { href: string; label: string }[] }> = {
   valor: {
     title: "Painel Valor — em construção",
     text: "Este painel faz parte da V1 do Dashboard e chega num próximo incremento, com a análise completa do valor estimado. Por enquanto, o valor por Set, as cartas mais valiosas e a cobertura de preços estão nos relatórios do Meu acervo.",
@@ -134,7 +144,7 @@ const PENDING: Record<Exclude<DashboardPanel, "visao-geral" | "acervo" | "coleco
   },
 };
 
-function PendingPanel({ panel }: { panel: Exclude<DashboardPanel, "visao-geral" | "acervo" | "colecoes"> }) {
+function PendingPanel({ panel }: { panel: Exclude<DashboardPanel, "visao-geral" | "acervo" | "colecoes" | "pokedex"> }) {
   const content = PENDING[panel];
   return (
     <section className={`${styles.card} ${styles.pending}`} aria-labelledby="dash-pendente">

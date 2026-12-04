@@ -130,7 +130,8 @@ test("recomendação: avançar onde o acervo deixa mais perto de completar (real
   const text = recommendationText(model.recommendation);
   assert.equal(text.title, "Avançar na Geração VI · R6");
   assert.match(text.reason, /58 Pokémon prontos/);
-  assert.match(text.reason, /de 0% para 80%/);
+  assert.match(text.reason, /de 0,0% para 80,\d%/);
+  assert.doesNotMatch(text.reason, /mais perto de completar/);
 });
 
 function gen(code: string, ordinal: number, total: number, owned: number, ready: number): GenerationProgress {

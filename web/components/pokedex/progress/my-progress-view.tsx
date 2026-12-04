@@ -21,8 +21,10 @@ import {
   type ProgressModel,
   generationLabel,
   myPokedexProgressHref,
+  percentOneDecimal,
   percentText,
   pokemonCount,
+  recommendationComparison,
   recommendationText,
 } from "@/lib/pokedex/progress";
 import { trainerJourney } from "@/lib/pokedex/trainer-levels";
@@ -337,7 +339,9 @@ function NextConquest({
   }
 
   const recommendation = model.recommendation;
-  const { title, reason } = recommendationText(recommendation);
+  const { title, reason } = recommendationText(recommendation, model.generations);
+  // DASH-V1-06C: frase comparativa com o universo da regra P8-02 (sem mudar a escolha).
+  const comparison = recommendationComparison(recommendation, model.generations);
   const generation = "generation" in recommendation ? recommendation.generation : null;
   const withReady = recommendation.kind === "complete_with_ready" || recommendation.kind === "advance_with_ready";
   const shown = withReady && faces ? faces.items.slice(0, FACES) : [];
@@ -353,18 +357,14 @@ function NextConquest({
         {generation && withReady ? (
           <p className={page.nextLead}>
             <strong>{N.format(generation.ready)}</strong> {generation.ready === 1 ? "espécie pronta" : "espécies prontas"} no seu acervo levam a geração de{" "}
-            <strong>{percentText(generation.owned, generation.total)}</strong> a <strong>{percentText(generation.owned + generation.ready, generation.total)}</strong>
+            <strong>{percentOneDecimal(generation.owned, generation.total)}</strong> a <strong>{percentOneDecimal(generation.owned + generation.ready, generation.total)}</strong>
             {recommendation.kind === "complete_with_ready" ? " — completa." : "."}
           </p>
         ) : (
           <p className={page.text}>{reason}</p>
         )}
         {generation && withReady ? (
-          <p className={page.text}>
-            {recommendation.kind === "complete_with_ready"
-              ? "É a geração que seu acervo completa com menos passos."
-              : "É a geração que fica mais perto de completar com as cartas que você já tem."}
-          </p>
+          <p className={page.text}>{comparison}</p>
         ) : null}
 
         <div className={page.nextActions}>
