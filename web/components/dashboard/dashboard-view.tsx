@@ -16,6 +16,7 @@ import {
 import { AcervoPanel } from "./acervo-panel";
 import { CollectionsPanel } from "./collections-panel";
 import { PokedexPanel } from "./pokedex-panel";
+import { ValuePanel } from "./value-panel";
 import styles from "./dashboard.module.css";
 
 /**
@@ -29,8 +30,8 @@ import styles from "./dashboard.module.css";
  *   DASH-V1-03: largura fluida (sem coluna central estreita); patrimônio em três blocos da mesma
  *   leitura (valor + cobertura, 3 cartas mais valiosas, valor por Card Set); "Prontas para
  *   conquistar" saiu da Visão geral (pertence ao Dashboard Pokédex, decisão do proprietário).
- * - Coleções, Pokédex e Valor: acessíveis, com o estado do incremento dito com clareza — sem
- *   indicador simulado e sem tratá-los como concluídos.
+ * - Coleções (DASH-V1-04), Acervo (DASH-V1-05), Pokédex (DASH-V1-06) e Valor (DASH-V1-07A, "Patrimônio
+ *   explicado") — cada um com a sua leitura homologada; nenhum indicador simulado.
  * Contrato de produto: `docs/domain-modeling/dashboard/dashboard-product-contract.md`.
  */
 export function DashboardView({
@@ -71,7 +72,7 @@ export function DashboardView({
       ) : panel === "colecoes" ? (
         <CollectionsPanel order={order} retryHref={order === "recentes" ? retryHref : `${retryHref}&ordem=${order}`} />
       ) : (
-        <PendingPanel panel={panel} />
+        <ValuePanel retryHref={retryHref} />
       )}
     </div>
   );
@@ -133,32 +134,5 @@ function Overview({ retryHref }: { retryHref: string }) {
         </Suspense>
       </div>
     </div>
-  );
-}
-
-const PENDING: Record<Exclude<DashboardPanel, "visao-geral" | "acervo" | "colecoes" | "pokedex">, { title: string; text: string; links: { href: string; label: string }[] }> = {
-  valor: {
-    title: "Painel Valor — em construção",
-    text: "Este painel faz parte da V1 do Dashboard e chega num próximo incremento, com a análise completa do valor estimado. Por enquanto, o valor por Set, as cartas mais valiosas e a cobertura de preços estão nos relatórios do Meu acervo.",
-    links: [{ href: "/colecoes/acervo", label: "Relatórios do Meu acervo" }],
-  },
-};
-
-function PendingPanel({ panel }: { panel: Exclude<DashboardPanel, "visao-geral" | "acervo" | "colecoes" | "pokedex"> }) {
-  const content = PENDING[panel];
-  return (
-    <section className={`${styles.card} ${styles.pending}`} aria-labelledby="dash-pendente">
-      <h2 id="dash-pendente" className={styles.pendingTitle}>
-        {content.title}
-      </h2>
-      <p className={styles.state}>{content.text}</p>
-      <div className={styles.actions}>
-        {content.links.map((link) => (
-          <Link key={link.href} href={link.href} className={styles.action}>
-            {link.label}
-          </Link>
-        ))}
-      </div>
-    </section>
   );
 }

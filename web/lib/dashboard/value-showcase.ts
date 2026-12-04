@@ -24,7 +24,7 @@
  */
 import { readVariantPrices } from "../pricing/variant-pricing-queries.ts";
 import { type Rpc, inventoryPriceInput, readInventoryItems } from "../reports/acervo-set-inventory-queries.ts";
-import { type SetInventoryPriceInput, buildSetInventoryReport } from "../reports/acervo-set-inventory.ts";
+import { type SetInventoryPriceInput, type SetInventoryReport, buildSetInventoryReport } from "../reports/acervo-set-inventory.ts";
 import { type AcervoValueReport, buildAcervoValueReport } from "../reports/acervo-value.ts";
 import { type TopCardLine, type TopCardsReport, buildTopCardsReport } from "../reports/top-cards.ts";
 
@@ -36,6 +36,8 @@ export type ValueShowcase = {
   value: AcervoValueReport | null;
   /** R1-F completo (o Dashboard usa `showcaseLines`). */
   top: TopCardsReport;
+  /** DASH-V1-07A: o inventário com preços por item (mesma leitura) — base do painel Valor. */
+  inventory: SetInventoryReport;
 };
 
 export async function readValueShowcase(
@@ -61,7 +63,7 @@ export async function readValueShowcase(
   if (!value || !top.complete) {
     console.warn("[dashboard] valor do acervo parcial", { prices: priceRead.status, top: top.incompleteReason, ms: Date.now() - startedAt });
   }
-  return { value, top };
+  return { value, top, inventory };
 }
 
 /** As posições exibidas na Visão geral (as 3 primeiras do Top 10, na mesma ordem). */

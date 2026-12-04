@@ -4,8 +4,8 @@
 |---|---|
 | **Documento** | Fundação de produto do Dashboard do Colecionador — visão, decisões, escopo, descoberta e questões abertas |
 | **Arquivo** | `docs/domain-modeling/dashboard/dashboard-product-contract.md` |
-| **Versão** | 0.18 |
-| **Status** | **IMPLEMENTAÇÃO INCREMENTAL AUTORIZADA** (2026-12-03). **DASH-V1-01 IMPLEMENTADO localmente** (Visão geral inicial + navegação temática; §14), **refinado no DASH-V1-02** (Visão geral mais leve + 3 cartas mais valiosas; §15) e no **DASH-V1-03** (largura fluida, patrimônio analítico, "Prontas" movida para o Dashboard Pokédex; §16). **Painel Coleções IMPLEMENTADO localmente no DASH-V1-04** (§17), blocos inferiores redesenhados no DASH-V1-04A (§18, **rejeitado**) e **refeitos de forma compacta no DASH-V1-04B** (§19). **Dashboard Pokédex (DASH-V1-06 → 06C) IMPLEMENTADO e VISUAL HOMOLOGADO em 04/12/2026** (§25–§29), ainda não commitado. Descoberta: `DASH-DISCOVERY-01`. Só os itens marcados **APROVADO** valem como requisito; o resto continua **PROPOSTO**, **EM AVALIAÇÃO** ou **DEPENDENTE**. |
+| **Versão** | 0.22 |
+| **Status** | **IMPLEMENTAÇÃO INCREMENTAL AUTORIZADA** (2026-12-03). **DASH-V1-01 IMPLEMENTADO localmente** (Visão geral inicial + navegação temática; §14), **refinado no DASH-V1-02** (Visão geral mais leve + 3 cartas mais valiosas; §15) e no **DASH-V1-03** (largura fluida, patrimônio analítico, "Prontas" movida para o Dashboard Pokédex; §16). **Painel Coleções IMPLEMENTADO localmente no DASH-V1-04** (§17), blocos inferiores redesenhados no DASH-V1-04A (§18, **rejeitado**) e **refeitos de forma compacta no DASH-V1-04B** (§19). **Dashboard Pokédex (DASH-V1-06 → 06C) IMPLEMENTADO e VISUAL HOMOLOGADO em 04/12/2026** (§25–§29), ainda não commitado. Descoberta: `DASH-DISCOVERY-01`. Só os itens marcados **APROVADO** valem como requisito; o resto continua **PROPOSTO**, **EM AVALIAÇÃO** ou **DEPENDENTE**. **Dashboard Valor (DASH-V1-07 → 07B) IMPLEMENTADO e VISUAL HOMOLOGADO em 04/12/2026** (§30–§33), ainda não commitado. |
 | **Autoridade** | Regras de domínio continuam nos contratos de origem: completude (5188, C-01–C-37), Pokédex (`05d` §Pokédex P7–P9), relatórios e valor estimado (`domain-modeling/collections/reports-product-contract.md`, D7.6), Pricing (`05f-pricing.md`, regra NM), Wishlist (`wishlist-product-contract.md`). O Dashboard **apresenta e interpreta**; não redefine nenhuma regra. Em divergência, os contratos de origem vencem. |
 | **Fora de escopo** | Dashboard Conexões (V2, DASH-04), SQL, migrations, contratos, arquitetura técnica, telas definitivas, protótipos de produção. |
 | **Documentos relacionados** | `docs/ROADMAP.md` (Etapa 3), `docs/README.md`, `docs/05d-colecoes-e-usuarios.md`, `docs/05f-pricing.md`, `domain-modeling/collections/north-star-2026-10-16.md`, `domain-modeling/collections/reports-product-contract.md`, `domain-modeling/collections/wishlist-product-contract.md`, `adr/ADR-033-echarts-visualization-standard.md`, `standards/STD-004-frontend-standards.md` |
@@ -1104,6 +1104,366 @@ R1 `get_my_collection` (conquistadas/objetivo) · 5201 `get_my_pokedex_generatio
 - Performance medida só no servidor de desenvolvimento.
 - **Próximo incremento: Dashboard Valor** (depois do commit deste checkpoint). Etapa 3 **não** concluída.
 
+## 30. Dashboard Valor — descoberta funcional, contrato analítico e proposta de UX — DASH-V1-07 (2026-12-04)
+
+**Natureza:** só investigação e documentação. Nada implementado; nenhum SQL, job, migration ou mudança de metodologia. Tudo nesta seção é **PROPOSTO**, salvo o que está marcado como **[V]** (evidência verificada) ou como decisão já aprovada em outro documento (citada). Checkpoint de partida: `42ce408` (Dashboard Pokédex) = `origin/main`, árvore limpa.
+
+### 30.1 Fontes investigadas e diagnóstico [V]
+
+| Tema | Evidência | Fonte |
+|---|---|---|
+| Fonte de preço | Uma só ativa: **JustTCG** (USD, mercado internacional agregado), refresh diário por Set (dispatcher `*/5`, `frequency_days = 1`); preço manual por carta + condição com precedência AUTOMÁTICO > MANUAL > SEM PREÇO | `05f` §A/§B; ADR-029/032; `log.md` (3967/3968) |
+| Câmbio | PTAX Venda do BCB, uma linha por dia útil, sem taxa artificial; conversão **na leitura** pela última PTAX com `rate_date ≤` data da observação; sem taxa → `FX_RATE_UNAVAILABLE`, nunca zero. Primeira cotação 03/08/2026; última **03/12/2026** (85 cotações; cron 22:00 UTC dias úteis) | `05f` P9/P10/P13.4; LIVE 2026-12-04 |
+| Granularidade | Mapeamento por carta → produto = printing + idioma (`card_variant_id` liga só o acabamento) → observação = produto × condição × tipo × moeda × mercado × data. Idioma do produto quase sempre `UNDETERMINED` | `05f` §`pricing_product`/`pricing_observation` |
+| Referência aplicada ao exemplar | **3983/3989** `get_card_variants_pricing_summary`: MARKET/NM mais recente da própria variante (`VARIANT`); senão o preço geral da carta pela hierarquia de printing + manual (`CARD_FALLBACK`, sinalizado). Condição real e idioma do exemplar **não** entram | `05f` 1.67, V1-09 |
+| Atualização | Histórico só por **mudança real de preço** (P14.3); "desatualizada" é sinal de apresentação (> 14 dias); nenhuma regra de banco descarta preço antigo | `05f` P14.3, V1-09 |
+| Falha × ausência | Falha de leitura nunca vira zero nem "sem cotação"; blocos de 100, 2 simultâneos, 1 retentativa em 57014; R1-C é **tudo ou nada** (bloco indisponível → sem total) | `05f` Pricing Resilience; §15 |
+| Leituras do titular | `get_card_pricing_snapshot` (último preço por carta), `get_card_variants_pricing_summary`, `get_cards_pricing_summary`, `get_my_binder_value_groups`, `get_my_favorite_reference_value`, `get_my_inventory_*`. **Nenhuma leitura do titular devolve histórico de preço**; o histórico só sai por RPCs `admin_*` (proibidas ao colecionador, D7.4) | LIVE `pg_proc` 2026-12-04 |
+| Inventário | `physical_card` = **um registro por exemplar** (sem coluna de quantidade), com `created_at`/`updated_at`, condição e local; **sem data nem custo de aquisição; exclusão não deixa rastro**; nenhum log de entradas/saídas do acervo (os eventos existentes são de fichário e de posições da Pokédex) | LIVE `information_schema` 2026-12-04 |
+| Histórico patrimonial | **Não existe** tabela de fotografia patrimonial (existem `collection_completion_snapshot` e `pokedex_progress_snapshot`, precedentes técnicos) | LIVE 2026-12-04; §6.4 |
+| Profundidade de preço do acervo real (todas as variantes possuídas, agregado) | 1.941 variantes possuídas; 1.799 com NM da própria variante; com histórico ≥ 7 d: 1.799; ≥ 30 d: **1.787 (92%)**; ≥ 90 d: **1.573 (81%)**; anterior a 03/08/2026: 1; atualizadas nos últimos 14 dias: 1.773; mediana de 71 observações por variante | LIVE 2026-12-04 (leitura agregada) |
+| Valor exibido hoje (Visão geral, titular) | R$ 17.193,45 · cobertura **99,8%** dos exemplares (4.391 preço da variante + **398 preço geral da carta** + 9 sem cotação = 4.798) · 52 Card Sets com valor, 1 sem cotação · Top 3 por referência unitária | navegador 2026-12-04 |
+
+### 30.2 Metodologia atual do valor estimado [V]
+
+- **Regra D7.6 / R1-C:** Σ (referência NM em BRL × exemplar físico) do **acervo inteiro do titular**, independente de coleção (cada exemplar uma vez — não há duplicação entre coleções; alocação 0..1); centavos; sem cotação ou ≤ 0 fica **fora da soma** (nunca zero) e a cobertura é sempre informada; fallback entra e é sinalizado.
+- **Composição na Visão geral (DASH-V1-02):** uma leitura 5160 + 5159 + 3989 projeta R1-C (valor, cobertura, valor por Set) e R1-F (Top 10 por **referência unitária**; o Dashboard mostra 3). Não é um contrato patrimonial completo: não há data de referência única, nem frescor exibido, nem leitura de idioma/condição.
+- **Data de referência:** cada exemplar usa a observação mais recente da sua variante, convertida pela PTAX do dia daquela observação — o total mistura datas; hoje não existe uma "data do valor" única.
+
+### 30.3 Definições patrimoniais propostas
+
+| Termo | Definição proposta |
+|---|---|
+| Preço de referência | Última observação MARKET/NM da variante (ou da carta, no fallback) na fonte ativa, em BRL pela PTAX do dia da observação |
+| Valor atribuído a um exemplar | A referência da sua variante — **igual para todos os exemplares da variante**, independente de condição real e idioma |
+| Valor de um conjunto | Σ dos valores dos exemplares cotados do conjunto, com a cobertura do conjunto |
+| **Valor estimado conhecido** (indicador principal) | Σ dos exemplares cotados do acervo do titular; rótulo "valor estimado", nunca "valor de venda", "liquidação" ou "rentabilidade" |
+| Exemplar sem avaliação | Sem nenhuma referência utilizável: fora da soma, contado na cobertura; o total é "parcial" quando houver |
+| Base de preço | `Variante` · `Carta (fallback)` · `Sem cotação` — sempre visíveis juntas |
+| Frescor | Idade da referência mais antiga usada (ou distribuição: ≤ 3 d / ≤ 14 d / > 14 d) |
+| Data do valor | "Referências observadas até dd/mm · PTAX de dd/mm" (a mais recente de cada), nunca uma data única inventada |
+
+**Respostas às 10 questões do §7 do pedido:** (1) todo exemplar físico do titular; (2) referência NM da variante, senão a da carta (sinalizada); (3) um exemplar = uma unidade (não há quantidade agregada); (4) fora da soma, contados e comunicados; (5) entram com sinal "desatualizada" (> 14 d); nenhuma exclusão automática (proposta de produto, Q-V7); (6) BRL; (7) data das referências e da PTAX, como acima; (8) "quanto o seu acervo cotado vale pela referência internacional NM, em reais"; (9) NM para todos, referência internacional, fallback, sem cotação, frescor; (10) sim — é a mesma conta do R1-C, reproduzível pelos relatórios do Meu acervo.
+
+### 30.4 Cobertura — qual métrica acompanhar
+
+Indicadores existentes **não equivalentes**: variantes do catálogo com NM (91,8%), variantes possuídas com NM próprio (1.799 / 1.941), **exemplares com referência utilizável (99,8%)**, exemplares com preço da própria variante (91,5%), Card Sets com cotação (52 de 53).
+
+**Proposta:** a métrica de confiança do titular é **exemplares cotados / exemplares do acervo**, sempre decomposta em *preço da variante · preço geral da carta · sem cotação* (o 99,8% sozinho esconde que 8,3% vêm do fallback), acompanhada do **frescor**. Cobertura em **valor** não é calculável (o valor do que não tem cotação é desconhecido) e não deve ser estimada. **Nenhum "índice de confiança" sintético** sem metodologia aprovada.
+
+### 30.5 Composição patrimonial — disponibilidade
+
+| Dimensão | Disponível hoje? | Observação |
+|---|---|---|
+| Valor por Card Set | **Sim** (R1-C; Visão geral mostra 3 + outros) | Ranking completo e participação sobre o valor cotado |
+| Valor por expansão (bloco/série) | Viável sem SQL nova se a leitura do acervo trouxer a expansão do Set — **a verificar** na implementação | Agrupamento puro de apresentação |
+| Valor por raridade / idioma | **Sim** (R1-H — 5160 + 5159 + 5355 + 3989, com coluna de cobertura e "Baixa cobertura" < 50%) | Homologado no Meu acervo |
+| Valor por coleção / alocado × sem coleção | Parcial (R2-E/F2-1 por coleção; `get_my_binder_value_groups`) | Soma por coleção exige uma leitura por coleção |
+| Valor por condição | **Não recomendar** | Referência é sempre NM: o valor "por condição" seria a contagem de exemplares × NM, enganoso |
+| Concentração (Top 10 / Top 50 / Pareto) | **Sim, sem SQL nova** (valor por item já calculado na leitura única) | Responde "quanto do valor está em poucas cartas" |
+| Quantidade × valor | **Sim** (exemplares por Set já presentes) | Mostra Sets com poucas cartas e muito valor |
+
+### 30.6 Cartas de maior valor — unitário × contribuição
+
+[V] O R1-F (e a Visão geral) ordena por **referência unitária** (uma linha por variante + idioma; a quantidade não interfere) e mostra "valor das cópias" à parte. **Proposta para o Valor:** o ranking principal passa a ser por **contribuição ao valor do acervo** (referência × exemplares da variante + idioma), que é o que responde "onde está o meu patrimônio"; o preço unitário aparece em cada linha e a "carta mais cara" vira um destaque único (não um segundo ranking). Assim o Valor não duplica as 3 cartas da Visão geral. Cada linha: arte, identidade (Set · número), variante/idioma, exemplares, unitário, contribuição, participação, base de preço e frescor; abre a carta no acervo.
+
+### 30.7 Série histórica e decomposição
+
+[V] Existe: histórico de **preço** por produto/condição (por mudança, desde 08/2026 para o acervo real) e PTAX diária desde 03/08/2026. Não existe: histórico de inventário (saídas sem rastro; sem data de aquisição), nem fotografia patrimonial.
+
+| Efeito | Separável hoje? | Como, quando houver fundação |
+|---|---|---|
+| **Mercado** (preço em USD) | Calculável para o **acervo de hoje** com preços do passado — mas **exige leitura nova do titular** (nenhuma RPC do colecionador devolve histórico) | Σ exemplares atuais × (preço USD agora − preço USD em D) |
+| **Câmbio** | Calculável à parte (PTAX agora × PTAX em D) — sem isso, a variação em BRL mistura mercado e câmbio | Separar USD × taxa |
+| **Inventário** (entradas/saídas) | **Não** — saídas não deixam rastro e não há data de aquisição | Log de entradas/saídas ou fotografia diária com vetor de itens |
+| **Cobertura** (ganhar/perder preço) | **Não** retroativamente | Fotografia com a base de preço por item |
+| **Metodologia** (regra, fallback, mapeamento) | **Não** retroativamente | Versão da regra gravada na fotografia (padrão P8-H `rule`) |
+
+**Regras de integridade (propostas, alinhadas à P8-H):** nada antes da primeira observação; nunca o inventário atual projetado no passado como se fosse o acervo daquela data (o "efeito de mercado" deve ser rotulado como tal: *"o seu acervo de hoje, a preços de D"*); nunca chamar variação de **rentabilidade** (não há custo de aquisição); lacunas ditas como lacunas.
+
+### 30.8 Registro patrimonial prospectivo (F1 / Q-03) — proposta funcional
+
+Q-03 já está **APROVADO como necessidade** (2026-12-03); a especificação não existe. Três alternativas:
+
+| | O que grava | Permite | Custo | Recomendação |
+|---|---|---|---|---|
+| **A — só totais diários** | Por titular e dia: valor estimado BRL, total em USD, PTAX usada, exemplares (total, variante, fallback, sem cotação), versão da regra | Curva do "valor observado" | Muito baixo | Insuficiente sozinho: não explica a variação |
+| **B — totais + vetor de itens por mudança** | A + (variante, idioma, exemplares, referência USD, base) só quando algo muda (padrão "por mudança" da P8-H/P14.3) | Decomposição completa mercado × câmbio × inventário × cobertura entre duas fotografias | Médio (≈ 2 mil itens por titular, gravados por diferença) | Completa, mais pesada |
+| **C — totais diários + log de entradas/saídas do acervo** | A + evento por criação/exclusão de exemplar (data, variante, idioma) | Inventário exato em qualquer data após a ativação; com o histórico de preço já existente, decompõe mercado × inventário; câmbio pela PTAX | Baixo–médio; o log também serve a outros produtos (atividade do acervo, "adicionadas no mês") | **Recomendada** (com a versão da regra e a base de preço no total diário para tratar cobertura e metodologia) |
+
+Requisitos comuns: captura diária (como R2-F/P8-H), idempotente, só do titular, sem custo de aquisição nem "rentabilidade"; a curva começa no dia da ativação ("cada dia sem captura é histórico perdido", §10); mudança de metodologia ou de cobertura vira marcador na série, nunca variação de valor silenciosa; comparabilidade só entre registros com a mesma versão de regra (ou com o efeito isolado). **Implementação depende de autorização própria (SQL, job, RLS, harness)** — fora desta rodada.
+
+### 30.9 Matriz de indicadores
+
+Destinos: **V1-AGORA** = implementar na V1 sem SQL nova · **V1-DECISÃO** = V1 após decisão do proprietário · **FUNDAÇÃO** = depende de nova fundação/leitura · **V2** · **NÃO**.
+
+| # | Indicador | Pergunta / benefício | Público | Fonte | Definição | População | Cobertura | Limitações | Atualização | Visualização | Destino operacional | Custo de leitura | Prioridade · Classe |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| I-1 | Valor estimado conhecido | Quanto vale meu acervo? | Todos | R1-C (5160+5159+3989) | Σ referência NM BRL dos exemplares cotados | Acervo do titular | 99,8% exemplares | NM, internacional, fallback | Diária (fonte) | Número herói | Relatório Valor estimado total | Alto (leitura única, ~3,5 s dev) — compartilhada com a Visão geral | P0 · **V1-AGORA** |
+| I-2 | Cobertura por base | Quanto confiar? | Todos | R1-C | exemplares variante / fallback / sem cotação | idem | — | Cobertura em valor não existe | Diária | Barra de 3 segmentos | "Sem cotação" no acervo | Incluído no I-1 | P0 · **V1-AGORA** |
+| I-3 | Frescor das referências | Os preços são recentes? | Todos | 3989 (data da observação) | Distribuição ≤ 3 d / ≤ 14 d / > 14 d e a mais antiga | Exemplares cotados | — | Data por variante [V] — a 3989 devolve `observed_at` e o inventário do relatório já o carrega (`SetInventoryPriceInput.observedAt`) | Diária | Linha + chip | — | Incluído | P0 · **V1-AGORA** |
+| I-4 | Data do valor | De quando é esse número? | Todos | 3989 + PTAX | Última observação usada · última PTAX | — | — | Não é data única | Diária | Texto curto | — | Incluído | P1 · **V1-AGORA** |
+| I-5 | Valor por Card Set (ranking completo) | Onde está o valor? | Todos | R1-C | Σ por Set + participação no valor cotado | Sets do acervo | Por Set | Participação "do valor cotado" | Diária | Barras horizontais com quantidade × valor | Relatório Valor por Set do acervo | Incluído | P0 · **V1-AGORA** |
+| I-6 | Concentração (Top 10 / Top 50 / curva) | O valor está em poucas cartas? | Médio/avançado | Itens da leitura única | Participação acumulada dos itens por contribuição | Itens cotados | — | Só o cotado | Diária | Curva de Pareto compacta + 2 números | Ranking por contribuição | Incluído | P1 · **V1-AGORA** |
+| I-7 | Cartas por contribuição | Quais cartas sustentam o patrimônio? | Todos | Itens da leitura única | referência × exemplares | Itens cotados | — | Mesmo preço para todas as condições | Diária | Lista com arte (5–10) | Carta no acervo | Incluído | P0 · **V1-AGORA** |
+| I-8 | Carta mais cara (unitário) | Qual a joia? | Todos | R1-F | Maior referência unitária | Itens cotados | — | — | Diária | Destaque único | Carta no acervo | Incluído | P2 · **V1-AGORA** |
+| I-9 | Valor por raridade / idioma | Como o valor se distribui? | Médio | R1-H (+5355) | Σ por faixa + cobertura da faixa | Acervo | Por faixa | "Baixa cobertura" < 50% | Diária | Barra empilhada ou lista | Relatório Distribuição | +1 leitura leve (5355) | P2 · **V1-DECISÃO** (risco de excesso) |
+| I-10 | Valor alocado × sem coleção / por coleção | Quanto do valor está organizado? | Médio | R2-E / binder value | Σ por coleção | Coleções próprias | — | Uma leitura por coleção | Diária | Barra | Coleção | Médio–alto | P3 · **V1-DECISÃO** |
+| I-11 | Valor das repetidas | O excesso vale quanto? | Médio | R1-G | Σ das cópias além da 1ª | Acervo | — | Sem marketplace | Diária | Número + link | Relatório Repetidas | Incluído | P3 · **V1-DECISÃO** |
+| I-12 | Efeito de mercado 7/30/90 d (USD e câmbio separados) | O mercado mexeu no meu acervo? | Médio/avançado | Histórico de preço + PTAX | Acervo atual × preço em D vs. agora | Variantes com histórico em D (30 d: 92%; 90 d: 81%) | Ver ao lado | Não é evolução real; exige **leitura nova do titular** | Diária | Número + mini-série rotulada "acervo de hoje a preços de D" | Movimentos relevantes | Alto (1,76 M observações; ponto no tempo por variante) | P2 · **FUNDAÇÃO (leitura)** |
+| I-13 | Movimentos relevantes (O-06) | O que mais subiu/caiu? | Avançado | idem I-12 | Maiores variações com piso de valor | idem | idem | Volatilidade de cartas baratas | Diária | Lista | Carta | Alto | P3 · **FUNDAÇÃO (leitura)** |
+| I-14 | Evolução patrimonial real | Meu patrimônio cresceu? | Todos | F1 (§30.8) | Série de fotografias + decomposição | A partir da ativação | — | Começa vazia | Diária | Série + decomposição | — | Baixo depois de gravado | P1 · **FUNDAÇÃO** |
+| I-15 | Custo estimado para completar (O-07) | Quanto falta investir? | Set/Master Set | Faltantes × referência | Σ referência das posições faltantes | Coleções com objetivo | Cobertura das faltantes | Referência ≠ preço de compra | Diária | Por coleção | Faltantes | Médio | P3 · **V2** (Q-11) |
+| I-16 | Valor por condição | — | — | — | — | — | — | Referência é NM | — | — | — | — | **NÃO** |
+| I-17 | Rentabilidade / lucro | — | — | — | — | — | — | Sem custo de aquisição | — | — | — | — | **NÃO** |
+| I-18 | Índice sintético de confiança | — | — | — | — | — | — | Sem metodologia aprovada | — | — | — | — | **NÃO** (até decisão) |
+
+### 30.10 Composição visual — alternativas
+
+| | Estrutura | Avaliação |
+|---|---|---|
+| **A — Patrimônio explicado (recomendada)** | 1. **Panorama patrimonial** (valor, cobertura em 3 bases, frescor, data) · 2. **Onde está o valor** (Sets: quantidade × valor) ‖ **Concentração** (Pareto + Top 10/Top 50) · 3. **Cartas que sustentam o patrimônio** (por contribuição, com arte) ‖ **Qualidade da estimativa** (fallback, sem cotação, desatualizadas, NM/internacional — com links para agir) | Responde as perguntas na ordem natural; cada bloco uma pergunta; sem área vazia; reaproveita a leitura única |
+| B — Concentração em destaque | Pareto como herói, valor secundário | Interessante para avançados; confuso para iniciantes |
+| C — Qualidade em destaque | Cobertura/frescor como herói | Correto, mas desloca a pergunta principal |
+
+**Evolução na V1:** sem F1 e sem leitura de histórico, **não** haverá bloco de evolução vazio nem gráfico fictício. Se o I-12 for autorizado, ele entra como "Mercado sobre o seu acervo" rotulado; se a F1 for ativada, a curva aparece a partir do 1º registro (como a P8-H), com o estado "o registro começou em dd/mm". **DASH-UX-04:** a Visão geral continua com o resumo (valor + 3 cartas + 3 Sets); o Valor aprofunda (ranking completo, concentração, contribuição, qualidade) sem repetir os mesmos recortes. Direção visual: vidro moderado, dourado só no valor e no destaque, barras finas, nada de linguagem de trading (sem verde/vermelho de bolsa, sem candles, sem "lucro").
+
+### 30.11 Diferenciação e Premium (sem monetização nesta rodada)
+
+| Capacidade | Valor percebido | Retenção | Diferenciação | Potencial Premium | Dependência de terceiros | Complexidade |
+|---|---|---|---|---|---|---|
+| Transparência da cobertura e do frescor | Alto | Média | **Alta** (raro em apps de checklist) | Baixo (deve ser de todos) | JustTCG | Baixa |
+| Concentração patrimonial | Médio | Média | Alta | Médio | JustTCG | Baixa |
+| Cartas por contribuição | Alto | Média | Média | Baixo | JustTCG | Baixa |
+| Histórico patrimonial confiável (F1) com decomposição | **Muito alto** | **Alta** | **Muito alta** | **Alto** | JustTCG + BCB | Média (fundação) |
+| Efeito de mercado / movimentos | Alto | Alta | Média | Alto | JustTCG | Média (leitura nova) |
+| Custo para completar | Alto | Alta | Alta | Alto | JustTCG | Média |
+| Valor Brasil / por condição | Muito alto | Alta | Muito alta | Alto | **Fonte inexistente hoje** | Alta |
+
+### 30.12 Segurança e performance
+
+- **Segurança [V]:** todas as leituras propostas para a V1 já existem e são do titular (`auth.uid()` no banco; nenhum id vindo do cliente); nenhuma RPC `admin_*` (D7.4); coleções compartilhadas fora (Q-06). Valor patrimonial é dado sensível: nunca em URL, log ou compartilhamento; F1 exige RLS só do titular e nenhuma exposição a EDITOR/compartilhados. A dependência da JustTCG/BCB é de dados de referência (sem dado do usuário enviado).
+- **Performance:** a leitura única do acervo com preços é a mais cara do Dashboard (~3,5 s em dev, §15, **não homologado**); o Valor deve **reaproveitá-la** (mesmo `React.cache`/composição da Visão geral) e carregar por blocos (`Suspense`), sem chamada a fornecedor externo na navegação. O I-12 exigiria consulta pontual no tempo sobre 1,76 M observações — exige SQL própria com plano de execução medido. A leitura agregada 5353 segue "em reavaliação" (§15).
+
+### 30.13 Proposta recomendada para a V1 (PROPOSTO)
+
+- **V1 do Valor (sem SQL nova):** I-1 a I-8 na composição A.
+- **Em paralelo, decisão do proprietário:** especificar a **F1** (alternativa C) para que a captura comece o quanto antes — é a única forma de ter evolução real; e decidir se o I-12 (leitura nova) entra na V1.
+- **Depois:** I-9/I-10/I-11 conforme espaço; I-12/I-13 com a leitura nova; I-14 quando houver registros; I-15 na V2.
+
+### 30.14 Riscos
+
+- Fallback (8,3% dos exemplares) e idioma internacional podem distorcer cartas pt-BR e variantes raras — mitigação: base de preço visível e por item.
+- Cartas não-NM (98 exemplares em 2026-12-03) superestimadas — aviso NM (Q-04).
+- PTAX indisponível em dias sem cotação → sempre a última anterior; total "tudo ou nada" pode deixar o painel sem número em falha parcial de preço.
+- Leitura mais lenta do Dashboard; volume de observações cresce todo dia.
+- Confundir "efeito de mercado" com "evolução do patrimônio" — rótulos obrigatórios.
+- Cada dia sem F1 é histórico perdido.
+
+### 30.15 Decisões pendentes do proprietário
+
+| ID | Decisão | Recomendação |
+|---|---|---|
+| Q-V1 | Ranking principal por contribuição (unitário como destaque) | Sim |
+| Q-V2 | Composição A | Sim |
+| Q-V3 | Escopo V1 = I-1 a I-8 (I-9/I-10/I-11 depois) | Sim |
+| Q-V4 | Especificar e autorizar a F1 (alternativa C) agora | Sim, rodada própria (SQL + job + RLS + harness) |
+| Q-V5 | I-12 "efeito de mercado" na V1 (exige leitura nova) | Avaliar depois da F1 |
+| Q-V6 | Separar câmbio do efeito de mercado (USD × PTAX) | Sim, quando houver I-12/F1 |
+| Q-V7 | Tratamento de referência > 14 dias: manter na soma com sinal (vigente) ou excluir | Manter com sinal |
+| Q-02, Q-04, Q-06, Q-11 | Já registradas (§11) | Mantidas |
+
+### 30.16 Próximo incremento recomendado
+
+**DASH-V1-07A — Dashboard Valor V1 (I-1 a I-8, composição A, sem SQL nova)**, depois das decisões Q-V1–Q-V3; em trilha separada, **F1 — especificação do registro patrimonial prospectivo** (Q-V4), por ser a dependência com custo de atraso irreversível.
+
+## 31. Dashboard Valor V1 — "Patrimônio explicado" — DASH-V1-07A (2026-12-04)
+
+**Estado:** IMPLEMENTADO / TESTADO (local). **Não homologado.** Sem SQL, RPC, migration, job ou dependência nova; metodologia de preço intocada.
+
+### 31.1 Encaminhamentos aplicados (consultoria; sujeitos à aprovação do proprietário)
+
+Q-V1 ranking por contribuição, maior preço unitário como destaque à parte · Q-V2 composição A · Q-V3 indicadores I-1 a I-8 · Q-V4 registro patrimonial prospectivo **não** implementado (especificação própria) · Q-V5 efeito de mercado fora · Q-V6 separação câmbio × preço internacional como requisito futuro · Q-V7 referências mantidas na soma; a idade da última **alteração** de preço não é tratada como idade da **verificação**.
+
+### 31.2 Fontes e leitura
+
+A MESMA leitura única da Visão geral (`readAcervoShowcase` → `readValueShowcase`: 5160 + 5159 + 3989 → `buildSetInventoryReport` → R1-C), com `React.cache` por requisição; `ValueShowcase` passou a expor também o inventário com preço por item (`inventory`, acréscimo sem efeito na Visão geral). Visão geral e Valor nunca são montados na mesma requisição (`?painel=`). Nenhuma consulta por exemplar, nenhum fornecedor externo na renderização. Só o titular (`auth.uid()` no banco), nada administrativo.
+
+### 31.3 Indicadores, fórmulas e populações
+
+| Bloco | Indicador | Fórmula / população |
+|---|---|---|
+| Panorama patrimonial | I-1 Valor estimado | R1-C: Σ (referência NM BRL × exemplares) dos itens cotados; centavos; sem cotação fora (nunca zero) |
+| | I-2 Base de preço | exemplares com preço da variante · preço geral da carta · sem preço (somam o acervo); "Exemplares com referência" = cotados / acervo (`valueShareText`, truncado como na Visão geral) |
+| | I-4 Referência temporal | "Calculado em dd/mm, hh:mm" (Brasília) — instante do cálculo |
+| | Apoio | Cartas cotadas (itens = carta + variante + idioma) de distintos; Card Sets com valor de Sets; exemplares fora da soma |
+| Onde está o valor | I-5 | Por Card Set com valor (ordem do R1-C): % do valor **cotado** (barra dourada) × % dos **exemplares do acervo** (barra cinza), mesma escala; seis visíveis, demais na rolagem; cada Set abre o Meu acervo filtrado |
+| Concentração do valor | I-6 | Unidade = item (carta + variante + idioma), população = itens cotados; Top 10 e Top 50 por contribuição sobre o valor cotado; nº mínimo de itens que somam metade do valor; curva de Pareto (≤ 50 pontos) com a diagonal de distribuição igual |
+| Cartas que sustentam o patrimônio | I-7 | Contribuição = referência por exemplar × exemplares do item; 8 primeiros (desempate: maior unitário, identidade); arte ampliável, nome abre o item no Meu acervo |
+| | I-8 | Maior referência por exemplar, em destaque separado (marca quando também está na lista) |
+| Qualidade da estimativa | I-2/I-3 + método | Três bases com o significado de cada uma; datas de última alteração; conversão PTAX; referência NM internacional |
+
+### 31.4 Q-V7 — tempo e câmbio (o que é comprovável)
+
+- **Data disponível:** `observed_at` da referência usada = data da **última alteração registrada** (a fonte grava preço só quando muda, P14.3). O painel diz "Últimas alterações de preço entre dd/mm/aaaa e dd/mm/aaaa" e "preço sem mudança não significa preço desatualizado". **Nenhuma contagem de "preços antigos"** é exibida; o sinal "Desatualizada > 14 dias" dos relatórios não é usado aqui.
+- **Data de verificação:** existe só no estado operacional da fonte (`pricing_set_refresh_state`, administrativo); **não há leitura do titular** — não exibida.
+- **Câmbio [V]:** a 3983/3989 converte cada observação pela última PTAX com `rate_date ≤` a data da observação; o total soma conversões de **datas diferentes**. O painel diz isso ("o total combina cotações de datas diferentes") e nunca usa "cotação de hoje". Metodologia não alterada.
+- **Data da estimativa:** instante do cálculo da página.
+
+### 31.5 Composição visual
+
+Panorama (linha inteira) → Onde está o valor (7) · Concentração (5) → Cartas que sustentam o patrimônio (7, lista em 2 colunas quando cabe) · Qualidade da estimativa (5); < 46rem empilhado. Vidro e níveis dos painéis Acervo/Pokédex; dourado só no valor, na barra de valor e no destaque; cinza para exemplares; sem verde/vermelho, sem histórico, sem linguagem de compra/venda.
+
+### 31.6 Evidências (2026-12-04)
+
+- Conferência: valor **R$ 17.193,45** = Visão geral; 4.391 + 398 + 9 = **4.798** exemplares (= acervo); 99,8% com referência; 1.944 de 1.953 itens cotados; 52 de 53 Sets com valor (o 1º, Celebração de 30 Anos: 19,3% do valor e 9,1% dos exemplares; MEP: 14,5% do valor com 2,0% dos exemplares); Top 10 = 21,4%, Top 50 = 48,7%, metade do valor em 54 itens (2,7%); 1º por contribuição Mew ex (2 × R$ 372,72); maior unitário Mega Dragonite ex (R$ 698,85); alterações de preço entre 06/10/2026 e 04/12/2026.
+- Testes 1.581/1.581 PASS (4 novos em `value-panel.test.ts`: contribuição × unitário, concentração, valor × exemplares por Set, datas; `value-showcase.test.ts` inalterado e PASS); typecheck, ESLint, detector e `git diff --check` PASS; `npm run lint`/`build` NÃO EXECUTADOS (sandbox).
+- Navegador: 1920, 1366, 1024, 768 e 375 — sem rolagem horizontal nem elemento fora do cartão; claro e escuro; console limpo.
+- Tempo (servidor de desenvolvimento, navegação completa, aquecido, 2 medições): fim da resposta transmitida do Valor ~3,1–3,6 s (primeiro byte ~0,6 s) × Visão geral ~2,9–3,0 s (primeiro byte ~0,5 s) — mesma ordem, uma única leitura. **Não homologado**; produção não medida.
+
+### 31.7 Limitações e próximos passos
+
+- Valor ainda depende da leitura mais lenta do Dashboard; sem leitura agregada nova (5353 em reavaliação).
+- Total "tudo ou nada": falha de um bloco de preço deixa os cinco blocos sem número (comportamento do R1-C).
+- Sem data de verificação do preço para o titular; sem histórico, efeito de mercado ou separação de câmbio (Q-V4–Q-V6).
+- Próximos: homologação visual; especificação da F1 (registro patrimonial prospectivo, alternativa C).
+
+## 32. Redesign visual premium e ampliação analítica do Dashboard Valor — DASH-V1-07B (2026-12-04)
+
+**Estado:** IMPLEMENTADO / TESTADO (local). **Não homologado.** Metodologia de Pricing, leituras e regras de agregação intocadas; sem SQL, RPC ou dependência nova. Inclusão de V09 e V10 autorizada pelo proprietário nesta rodada.
+
+### 32.1 Diagnóstico da V1 (07A)
+
+Aparência de relatório operacional: barras horizontais repetidas (Sets e ranking), cartões sem diferenciação, galeria com artes pequenas em lista, curva de Pareto ocupando área com pouca informação, qualidade da estimativa como texto corrido, hierarquia fraca.
+
+### 32.2 Dez indicadores
+
+| ID | Indicador | Bloco | Fórmula / população | Visualização |
+|---|---|---|---|---|
+| V01 | Valor estimado | Panorama | R1-C (centavos; sem cotação fora) | número herói |
+| V02 | Cobertura da avaliação | Panorama | exemplares variante · preço geral · sem preço (somam o acervo); nota "cobertura ≠ precisão" | barra segmentada compacta |
+| V03 | Valor por Card Set | Composição | participação no valor cotado; Sets ≥ 3% (máx. 7) com ladrilho próprio, demais em "Outros N Card Sets"; Σ áreas = 100% | treemap "squarified" 4:3 (cada Set abre o Meu acervo); lista completa em divulgação progressiva |
+| V04 | Peso no valor × peso físico | Composição | % do valor cotado × % dos exemplares do acervo, mesma escala; razão = valor ÷ físico (≥ 2× destacada; "não é valorização") | haltere (dumbbell) por Set do treemap |
+| V05 | Top 10 / Top 50 | Concentração | por contribuição, itens cotados (carta + variante + idioma) | barra acumulada Top 10 · 11–50 · demais |
+| V06 | Metade do valor | Concentração | menor nº de itens que soma 50% do valor cotado | número herói + % dos itens cotados |
+| V07 | Cartas de maior contribuição | Cartas | referência por exemplar × exemplares; 10 primeiros | 3 em destaque com arte grande + faixa rolável 4–10 |
+| V08 | Maior preço por exemplar | Cartas | maior referência unitária | selo na carta, se estiver no Top 10; senão cartão editorial ao lado |
+| V09 | Perfil de preço por exemplar | Concentração | exemplares **cotados** por faixa da referência por exemplar: até R$ 1 · R$ 1–5 · R$ 5–20 · R$ 20–100 · acima de R$ 100 (limites "acima de … até …", centavos; sem lacuna/sobreposição); valor da faixa ÷ valor cotado; sem preço à parte | histograma com duas colunas por faixa (exemplares cinza, valor dourado) |
+| V10 | Exposição ao preço geral | Qualidade | Σ valor dos itens com base `CARD_FALLBACK` (3983/3989 `price_basis`) ÷ valor cotado; exemplares à parte | barra monetária variante × preço geral + valores |
+
+### 32.3 Validação de V09 e V10 (dados reais, 2026-12-04)
+
+- **V09:** existe referência por exemplar (unitário do item, igual para todos os exemplares do item). Conta **exemplares físicos** cotados. Faixas: 2.582 (até R$ 1) · 1.921 (R$ 1–5) · 154 (R$ 5–20) · 101 (R$ 20–100) · 31 (> R$ 100) = **4.789 = exemplares cotados**; 9 sem preço à parte. As faixas propostas foram mantidas: a distribuição real é muito assimétrica (94% até R$ 5) e o par exemplares × valor mostra a inversão (as faixas altas têm poucos exemplares e muito valor). Revisão das faixas fica como decisão do proprietário.
+- **V10:** a base de cada referência vem do próprio contrato de preço (sem estimativa). Preço geral da carta = **R$ 1.011,40 (5,9% do valor) em 398 exemplares (8,3%)**; variante = R$ 16.182,05 (94,1%). Comunicado como "menos específico, não necessariamente errado"; sem índice de confiança.
+
+### 32.4 Alternativas avaliadas
+
+- **V03:** A treemap compacto (**escolhido**: área proporcional real, agrupamento "Outros" evita ladrilhos minúsculos; rótulos se adaptam ao tamanho do ladrilho) · B composição editorial (boa para poucos Sets, perde a noção de parte do todo) · C barras reforçadas (rejeitada: era o problema da V1).
+- **V04:** integrado ao treemap como haltere — duas medidas comparáveis na mesma escala, sem gráfico novo de Sets.
+- **V05/V06:** Pareto substituído por barra acumulada de três faixas + número "metade do valor" (mesma informação em ~1/3 da altura).
+- **V07/V08:** pódio de 3 com arte grande + faixa compacta rolável (evita galeria alta); unitário como selo quando coincide (sem repetir arte).
+- **Qualidade:** síntese visual (V10) + chips do método + detalhes em `<details>` (NM/idioma/condição, PTAX por data, datas = alteração).
+
+### 32.5 Composição final
+
+Panorama (inteiro) → Composição patrimonial 7 · Concentração e perfil de preço 5 → Cartas em destaque 8 · Qualidade da estimativa 4. Entre 46 e 72rem cada bloco ocupa a largura inteira (os pares ficariam estreitos); < 46rem empilhado. Dentro dos blocos: treemap e halteres lado a lado a partir de 40rem; concentração e histograma lado a lado a partir de 44rem; pódio vertical abaixo de 64rem e em lista abaixo de 36rem. **Desvio do sugerido:** V09 foi para o bloco de Concentração (perfil de preço é distribuição do valor) e o de Qualidade ficou com V10 — equilibra as alturas das faixas (1920: 381/381 e 356/356; 1366: 392/392 e 460/460).
+
+### 32.6 Evidências (2026-12-04)
+
+- Conferência: valor R$ 17.193,45 (= Visão geral); 4.391 + 398 + 9 = 4.798; Σ faixas V09 = 4.789 cotados; V10 R$ 16.182,05 + R$ 1.011,40 = R$ 17.193,45; treemap: ME5.5 19,3% · ME2.5 15,1% · ME1 14,6% · MEP 14,5% · ME2 7,2% · ME4 6,8% · ME3 6,5% · Outros 45 Sets 15,5% = 100%; MEP 14,5% do valor × 2,0% dos exemplares (7,1×); Top 10 21,4% · 11–50 27,3% · demais 1.894 itens 51,2%; metade do valor em 54 itens (2,7%).
+- Testes 1.584/1.584 PASS (7 no painel: contribuição × unitário, concentração, Sets valor × exemplares, datas, V09 limites e soma, V10 ≠ participação em exemplares, treemap com área proporcional e "Outros"); typecheck, ESLint, detector (texto em gradiente removido) e `git diff --check` PASS; `npm run lint`/`build` NÃO EXECUTADOS (sandbox).
+- Navegador: 1920, 1366, 1024, 768 e 375 sem rolagem horizontal nem elemento fora do cartão (a faixa 4–10 rola por dentro); claro e escuro; console limpo.
+- Tempo (dev, aquecido, fim da resposta transmitida): ~3,9 s numa medição a 1366 (07A: 3,1–3,6 s) — a leitura é a mesma; os cálculos novos são em memória sobre ~1.950 itens. **Não homologado.**
+
+### 32.6a Ajuste do proprietário — Concentração sem espaço vazio (2026-12-04)
+
+O bloco "Concentração e perfil de preço" passou a empilhar a concentração (54 cartas, barra Top 10/11–50/demais) e o histograma, e o histograma cresce para ocupar a altura que o vizinho (Composição) define — sem área vazia no rodapé. Lado a lado só quando o bloco tem ≥ 60rem. Medido: espaço abaixo do conteúdo = só o respiro do cartão (19 px) em 1920, 1366, 1024 e 375; sem rolagem horizontal; console limpo.
+
+### 32.6b Ajuste do proprietário — altura da faixa Composição · Concentração (2026-12-04)
+
+Treemap limitado a 13,5rem de altura; lista "Peso no valor × peso físico" com cinco Sets visíveis e os demais na rolagem; histograma com altura mínima de 4rem e respiros menores. Faixa: 1920 px 381 → 337 px; 1366 px 392 → 337 px; 1024 px 336/337; sem rolagem horizontal; console limpo.
+
+### 32.6c Ajuste do proprietário — lista de Sets ao lado da Composição; Concentração em linha própria (2026-12-04)
+
+A lista "Todos os Card Sets com valor" saiu do painel recolhível da Composição e virou o bloco **Valor por Card Set** ao lado dela (7 · 5), com cabeçalho Card Set · Valor · % valor · % ex. e rolagem própria (acompanha a altura da Composição; mínimo de 10rem). **Concentração e perfil de preço** passou para a linha seguinte, em largura inteira (concentração e histograma lado a lado). Cartas · Qualidade seguem abaixo. Medido: faixa Composição · lista 282 px (1920) e 293 px (1366); Concentração 216 px; sem rolagem horizontal; console limpo.
+
+### 32.6d Ajuste do proprietário — composição final das linhas (2026-12-04)
+
+1. Panorama patrimonial (inteiro) · 2. Composição patrimonial 7 · Valor por Card Set 5 · 3. **Concentração e perfil de preço 7** (concentração e histograma juntos, empilhados; o histograma cresce até a altura da linha) · **Qualidade da estimativa 5** · 4. **Cartas em destaque** (linha inteira). Medido: linhas 282 / 356 / 348 px em 1920 e 293 / 356 / 348 px em 1366, sem espaço vazio no rodapé de Concentração e Qualidade (só o respiro do cartão); 46–72rem e celular empilhados; sem rolagem horizontal; console limpo.
+
+### 32.6e Ajustes do proprietário — Cartas em destaque (2026-12-04)
+
+- **Ordem por preço por exemplar** (decisão do proprietário): o bloco passa a ordenar os 10 itens pela referência NM por exemplar (`unitRanking`; desempate por contribuição e identidade). Substitui, neste bloco, o encaminhamento Q-V1 (contribuição); a contribuição continua visível em cada item ("2 ex. · R$ 757,00") e na Concentração. Como o 1º já é o maior unitário, o selo e o cartão "Maior preço por exemplar" foram retirados. Observação: o critério coincide com o Top 3 da Visão geral (R1-F) nas três primeiras posições.
+- **Uma linha só:** as 10 cartas na mesma prateleira (3 em destaque, maiores e com borda dourada; 7 menores), com uma linha vertical discreta separando os dois grupos; abaixo da largura mínima a prateleira rola por dentro.
+- **Altura reduzida:** artes 6,25rem (destaque) e 4,25rem; bloco 348 → 331 px em 1920/1366.
+- **Número da posição não cortado:** respiro à esquerda e `scroll-padding` na prateleira.
+- **Linha e 4ª carta:** a linha fica na borda da 4ª coluna, equidistante do conteúdo da 3ª (~14 px) e da arte da 4ª (~18 px); colunas de destaque mais justas (1,2fr) para não sobrar vazio.
+
+### 32.7 Limitações e questões abertas
+
+- Faixas de V09 propostas, não homologadas; treemap agrupa Sets < 3% (detalhe na lista completa).
+- Selo "Maior preço por exemplar" depende de o item estar no Top 10; senão aparece o cartão editorial (não exercitado com os dados reais).
+- Estados raros (todos genéricos, um Set só, sem arte) cobertos por código e testes puros, não por dados reais.
+- Decisões do proprietário: homologação visual; faixas de V09; manter a razão "×" em V04.
+
+## 33. Fechamento do Dashboard Valor — DASH-V1-VALUE-CLOSEOUT-01 (2026-12-04)
+
+### 33.1 Estado
+
+| Dimensão | Estado |
+|---|---|
+| DASH-V1-07 — Dashboard Valor (descoberta §30, 07A §31, 07B §32 e ajustes diretos do proprietário §32.6a–e) | IMPLEMENTADO · TESTADO (local) · **VISUAL HOMOLOGADO pelo proprietário em 04/12/2026** |
+| Homologação funcional integral | **Não declarada.** Números conferidos ao vivo contra a Visão geral e por reconciliação interna (um titular); estados raros só por testes puros |
+| Versionamento | Não commitado; `npm run lint`/`build` pendentes no Windows |
+
+A composição homologada é a **final** abaixo (galeria horizontal de dez cartas incluída); as composições do 07A (lista de barras, Pareto, galeria em lista) e as intermediárias do 07B (Concentração ao lado da Composição, lista de Sets recolhível, pódio de 3 + faixa, ranking por contribuição em Cartas) são histórico.
+
+### 33.2 Composição final homologada
+
+1. **Panorama patrimonial** (linha inteira): valor estimado (V01), cobertura em três bases com a nota "cobertura ≠ precisão" (V02), cartas cotadas, Card Sets com valor, instante do cálculo.
+2. **Composição patrimonial** (7) — treemap por Card Set (V03) + halteres peso no valor × peso físico com razão (V04), cinco Sets visíveis e rolagem · **Valor por Card Set** (5) — lista completa com valor, % do valor cotado e % dos exemplares, rolagem própria.
+3. **Concentração e perfil de preço** (7) — metade do valor (V06), barra Top 10 · 11–50 · demais (V05) e histograma de faixas de preço por exemplar (V09), juntos · **Qualidade da estimativa** (5) — exposição monetária ao preço geral (V10), chips do método e detalhes progressivos (NM/idioma/condição, PTAX por data, datas = alteração).
+4. **Cartas em destaque** (linha inteira) — dez cartas numa faixa horizontal, as 3 primeiras maiores (borda dourada) separadas das 7 seguintes por linha vertical discreta; rolagem horizontal interna em telas estreitas; arte ampliável e nome que abre o item no Meu acervo (V07; V08 = 1ª posição).
+5. Entre 46 e 72rem e no celular, empilhado nessa ordem.
+
+### 33.3 Q-V1 revisada — APROVADA (proprietário, 04/12/2026)
+
+- **Cartas em destaque:** ordem pela **referência NM por exemplar** (preço unitário), decrescente; desempate por contribuição e identidade (`unitRanking`). A contribuição aparece como informação complementar ("N ex. · R$ …") e a participação no valor nas 3 primeiras.
+- **V08:** o maior preço unitário é a 1ª posição — sem destaque duplicado.
+- O Top 3 pode coincidir intencionalmente com o da Visão geral (R1-F usa o mesmo critério).
+- **Concentração (V05/V06) continua por contribuição** (referência por exemplar × exemplares). Preço unitário, contribuição, participação patrimonial e rentabilidade (inexistente) não se confundem.
+
+### 33.4 Indicadores — definições finais
+
+| ID | Definição | População / unidade |
+|---|---|---|
+| V01 | Σ referência NM (BRL) × exemplares cotados (R1-C, centavos) | exemplares físicos do titular, uma vez cada |
+| V02 | exemplares com preço da variante · preço geral da carta · sem preço; % = cotados ÷ acervo | exemplares |
+| V03 | participação de cada Card Set no valor cotado; ≥ 3% (máx. 7) com ladrilho, demais em "Outros" | Card Sets com valor |
+| V04 | % do valor cotado × % dos exemplares do acervo; razão = valor ÷ físico | Card Sets |
+| V05 | participação acumulada no valor cotado das 10 e 50 maiores **contribuições** | itens (carta + variante + idioma) cotados |
+| V06 | menor nº de itens que soma 50% do valor cotado | itens cotados |
+| V07 | 10 itens por **referência por exemplar** | itens cotados |
+| V08 | maior referência por exemplar = 1ª posição de V07 | itens cotados |
+| V09 | exemplares cotados por faixa da referência por exemplar (até R$ 1 · 1–5 · 5–20 · 20–100 · > 100; "acima de … até …", centavos) + valor da faixa | exemplares cotados; sem preço à parte |
+| V10 | Σ valor dos itens com base `CARD_FALLBACK` ÷ valor cotado | valor (não quantidade) |
+
+Metodologia preservada: JustTCG, referência NM internacional, PTAX de venda do dia de cada preço (o total combina cotações de datas diferentes), fallback para o preço geral da carta, sem preço fora da soma (nunca zero), contagem única de exemplares, só o titular. Data disponível = última **alteração** do preço (não a verificação); nenhum preço é classificado como desatualizado por isso. Valor estimado ≠ preço de venda garantido. **Histórico patrimonial prospectivo (F1) não implementado.**
+
+### 33.5 Evidências do fechamento (2026-12-04, dados LIVE do titular)
+
+- **Erro `unitRanking is not defined`:** reproduzido apenas em carregamento antigo durante a troca de import. Verificação nesta rodada: aba nova, console limpo, carregamento completo de `?painel=valor` → **nenhum erro**; navegação Valor → Visão geral → Valor pela barra de painéis → **nenhum erro**; o import `unitRanking` existe em `value-panel.tsx` e a função é exportada por `value-panel.ts`; typecheck PASS. Diagnóstico: erro transitório do HMR durante a edição, **não reproduzível**.
+- **Conferência:** V01 R$ 17.399,15 = Visão geral; V02 4.391 + 398 + 9 = 4.798; V03 ladrilhos somam R$ 17.399,15; V04 MEP 14,6% do valor × 2,0% dos exemplares; V05 Top 10 21,5% · 11–50 27,3% · demais 51,1% (truncados); V06 54 itens (2,7% de 1.944); V07 709,68 > 378,50 > 337,16 > 332,49 > 319,97 > 310,40 > 256,89 > 236,50 > 215,63 > 215,44 (decrescente); V08 Mega Dragonite ex = 1º; V09 2.582 + 1.919 + 156 + 101 + 31 = 4.789 = cotados (9 fora); V10 R$ 16.373,53 + R$ 1.025,62 = R$ 17.399,15 (5,9% do valor em 8,3% dos exemplares). Imagens das 10 cartas carregadas.
+- **Testes:** 1.585/1.585 PASS (8 no painel: contribuição × unitário, concentração, Sets valor × exemplares, datas, V09, V10, treemap, ranking por preço unitário; Visão geral `value-showcase`, `overview` e R1-C PASS). Typecheck, ESLint, detector e `git diff --check` PASS. `npm run lint`/`build` NÃO EXECUTADOS (sandbox).
+- **Navegador:** 1920, 1366, 1024, 768 e 375, claro e escuro — sem rolagem horizontal da página; a faixa de cartas rola por dentro (375 px: 293 de 1.208 px); posição nº 1 inteira; 83 controles focáveis (links, botões, `summary`), nenhum fora da ordem de tabulação; 10 títulos de carta. Visão geral, Acervo, Coleções e Pokédex sem erro de bloco nem de console.
+- **Segurança:** nenhuma alteração em `package.json`, `database/` ou `supabase/`; nenhum cliente privilegiado, RPC `admin_*` ou leitura nova — só a leitura do titular já usada pela Visão geral.
+- **Desempenho (dev, aquecido, fim da resposta transmitida, 3 medições):** Valor 3,35–3,42 s (1º byte ~0,6 s) × Visão geral 3,04–3,09 s (1º byte ~0,55 s): +~0,3 s pelas agregações em memória e pelos blocos a mais, mesma leitura. **Não homologado**; produção não medida.
+
+### 33.6 Pendências
+
+- **Bloqueantes para o commit:** `npm run lint` e `npm run build` no Windows.
+- **Não bloqueantes:** `contributionRanking`/`highestUnit` seguem exportados e testados, sem uso na interface; faixas de V09 como propostas da implementação; total "tudo ou nada" (R1-C); estados raros sem dados reais; F1 (histórico patrimonial) a especificar; performance de produção. Etapa 3 **não** concluída.
+
 ## 13. Histórico de decisões
 
 | Data | ID | Tipo | Registro |
@@ -1150,6 +1510,12 @@ R1 `get_my_collection` (conquistadas/objetivo) · 5201 `get_my_pokedex_generatio
 | 2026-12-04 | DASH-V1-06C — percentuais com uma casa e arredondamento convencional (Dashboard Pokédex + recomendação de Meu progresso) | APROVADO (proprietário) | §28.1; substitui o truncamento da §26.2 |
 | 2026-12-04 | DASH-V1-06C — evolução por observações discretas; frase comparativa da P8-02 também em Meu progresso | IMPLEMENTADO / TESTADO (local) | §28; homologação visual pendente |
 | 2026-12-04 | DASH-V1-06 — Dashboard Pokédex (06 → 06C + ajustes do proprietário): composição final §29.2 | **HOMOLOGADO VISUALMENTE** (proprietário) | §29; homologação funcional integral não declarada; commit pendente |
+| 2026-12-04 | DASH-V1-07 — Dashboard Valor: descoberta, definições patrimoniais, matriz I-1–I-18, composição A, F1 alternativa C | PROPOSTO | §30; decisões Q-V1–Q-V7 pendentes; implementação não autorizada |
+| 2026-12-04 | DASH-V1-07A — Dashboard Valor V1 "Patrimônio explicado" (I-1 a I-8; encaminhamentos Q-V1–Q-V7 da consultoria) | IMPLEMENTADO / TESTADO (local) | §31; homologação visual e aprovação das Q-V pendentes |
+| 2026-12-04 | DASH-V1-07B — inclusão de V09 (faixas de preço) e V10 (exposição ao preço geral) | APROVADO (proprietário) | §32; sem SQL nova |
+| 2026-12-04 | DASH-V1-07B — redesign do Valor: dez indicadores, treemap + halteres, concentração + histograma, pódio de cartas, qualidade em síntese + detalhes | IMPLEMENTADO / TESTADO (local) | §32; homologação visual pendente |
+| 2026-12-04 | Q-V1 revisada — Cartas em destaque por preço de referência unitário; concentração segue por contribuição | APROVADO (proprietário) | §33.3 |
+| 2026-12-04 | DASH-V1-07 — Dashboard Valor (07, 07A, 07B + ajustes): composição final §33.2 | **HOMOLOGADO VISUALMENTE** (proprietário) | §33; homologação funcional integral não declarada; commit pendente |
 
 ## Revision History
 
@@ -1173,3 +1539,7 @@ R1 `get_my_collection` (conquistadas/objetivo) · 5201 `get_my_pokedex_generatio
 | 0.16 | **DASH-V1-06B (2026-12-04).** Nova §27: diagnóstico da frase sobre Galar (critério real da P8-02: entre gerações com prontas) e redação corrigida só no Dashboard; etiquetas com critério; Panorama 204 → 192 px; alternativas da evolução (A/B/C) e degraus acumulados escolhidos; símbolos e seta da trilha do treinador; evidências. Sem regra nova; nada homologado. |
 | 0.17 | **DASH-V1-06C (2026-12-04).** Nova §28: arredondamento convencional com uma casa (mesma função no Dashboard e em Meu progresso), evolução por observações discretas (pontos reais, ligações secundárias, agora distinto), precisão semântica da recomendação em Meu progresso (P8-02 preservada), evidências e limitações. Nada homologado. |
 | 0.18 | **DASH-V1-POKEDEX-CLOSEOUT-01 (2026-12-04).** Nova §29: Dashboard Pokédex VISUAL HOMOLOGADO pelo proprietário; composição final; decisões consolidadas (percentual, P8-02, etiquetas, integridade histórica, gamificação); fontes; evidências do fechamento; pendências não bloqueantes; próximo incremento Valor. Ajustes diretos §28.4a–g registrados. |
+| 0.19 | **DASH-V1-07 (2026-12-04).** Nova §30: descoberta do Dashboard Valor — diagnóstico das fontes de Pricing (JustTCG, PTAX, 3983/3989, sem histórico de preço para o titular, inventário sem rastro de saídas), metodologia do valor estimado, definições patrimoniais, métrica de cobertura, composição disponível, unitário × contribuição, decomposição de efeitos, F1 (alternativas A/B/C), matriz de 18 indicadores, composições A/B/C, Premium, segurança, performance, riscos e decisões Q-V1–Q-V7. Tudo PROPOSTO. |
+| 0.20 | **DASH-V1-07A (2026-12-04).** Nova §31: Dashboard Valor V1 implementado localmente — leitura única reaproveitada, fórmulas e populações, Q-V7 (alteração × verificação; PTAX por data de observação), composição, evidências, tempos e limitações. Não homologado. |
+| 0.21 | **DASH-V1-07B (2026-12-04).** Nova §32: diagnóstico visual da V1, dez indicadores (V01–V10) com fórmulas e populações, validação real de V09/V10, alternativas, composição final e desvio justificado, evidências, tempos e limitações. Não homologado. |
+| 0.22 | **DASH-V1-VALUE-CLOSEOUT-01 (2026-12-04).** Nova §33: Dashboard Valor VISUAL HOMOLOGADO; composição final; Q-V1 revisada (cartas por preço unitário, concentração por contribuição); definições finais V01–V10; diagnóstico do erro `unitRanking` (transitório, não reproduzível); conferência, testes, regressão, segurança, desempenho e pendências. |
