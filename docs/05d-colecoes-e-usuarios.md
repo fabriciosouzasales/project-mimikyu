@@ -4,7 +4,7 @@
 |--------|-------|
 | **Documento** | Modelo de Dados — Coleções e Usuários |
 | **Arquivo** | `docs/05d-colecoes-e-usuarios.md` |
-| **Versão** | 3.89 | **Pokédex P8-H — HOMOLOGADA (2026-12-03).** N2 homologada por decisão expressa do proprietário, com base nas capturas diárias automáticas do job 209; curva suavizada de "Conquistadas" e grade com opacidade 0,15 homologadas nos temas claro e escuro. Anterior (3.88): encerramento da P9. |
+| **Versão** | 3.90 | **Etapa 2 — Pokédex: CLOSED (2026-12-03).** P7 homologada formalmente pelo proprietário (limitações aceitas); P8 (com a P8-H) e P9 encerradas e homologadas; limitações preservadas; Etapa 3 — Dashboard liberada para descoberta. Anterior (3.89): P8-H homologada. |
 | 3.50 | **V1-13 — E3-5, revisão final (2026-11-25, `E3-5 — SHARED ACTIVITY HISTORY | FINAL REVIEW & LOCAL CLOSEOUT-01`).** V1: "Por: Você" removido do histórico do titular (autor não comprovado pela 5269). V2: mensagens de indisponível e de acesso não confirmado sem causa afirmada. Versionada; homologação pendente. |
 | 3.51 | **V1-13 — E3-6, Master Set e Pokédex do participante (2026-11-25, `E3-6 — SHARED MASTER SET & POKÉDEX | LOCAL IMPLEMENTATION-01`).** Seção "E2–E4" registra os contratos conferidos da 5323/5324/5380, as grades do titular reutilizadas para EDITOR e VIEWER (só leitura, sem quantidades), a regra de zero linhas e o impedimento contratual da edição da Pokédex pelo EDITOR (sem id de exemplar nas leituras autorizadas), sem SQL, não homologado. |
 | 3.52 | **V1-13 — E3-6, avaliação contratual (2026-11-25, `E3-6 — FULL COLLABORATIVE EDITING | CONTRACT EVOLUTION ASSESSMENT-01`).** Registra a decisão de edição colaborativa completa, as lacunas L1–L6 e a proposta 5390–5392 (PROPOSTO, sem SQL). |
@@ -1269,6 +1269,8 @@ Sempre visível, inclusive sem a flag (só leitura):
 
 **Fronteiras:** estatísticas e evolução são da P8; relacionar espécies da Pokédex Nacional a cartas e coleções é da P9. Coleções arquivadas não entram na entrada (continuam na Biblioteca).
 
+**Homologação (2026-12-03):** P7-01 a P7-08 implementados; **P7 homologada formalmente pelo proprietário em 03/12/2026**, sem lacuna funcional identificada (diagnóstico `P8H-CLOSEOUT / P7-READINESS-01`). Limitações aceitas, **não testadas nem aprovadas individualmente**: estado vazio sem validação visual com dados reais; escolha entre várias coleções sem cobertura real completa; coleções compartilhadas e papéis VIEWER/EDITOR sem validação funcional completa com participantes reais.
+
 ## V1-04 — Excluir coleção vazia (correção da lacuna, 2026-11-29)
 
 **Lacuna:** a V1-04 foi registrada como concluída com arquivar e reativar na interface, mas a exclusão só existia no banco (`5039 delete_collection` v1.4, LIVE). Correção só de frontend, **sem SQL novo, sem migration e sem mudança na função**.
@@ -1394,6 +1396,20 @@ Sempre visível, inclusive sem a flag (só leitura):
 - **Responsividade:** P9-1 e P9-2B homologadas visualmente pelo proprietário. P9-2B inspecionada a 1366, 768 e 375 px, nos temas claro e escuro. P9-1 inspecionada a 1366 (claro e escuro) e 375 px e, complementarmente, a 768 px no estado "pronta para conquistar" (#723 Dartrix, tema escuro): sem rolagem horizontal nem bloqueador. Não observados a 768 px: conquistada, em outra coleção, sem exemplar e tema claro. Várias Pokédex próprias: cenário indisponível nos dados reais. Botão "Conquistar nesta coleção" a 768 px com 36 px de altura: acima do mínimo AA (24 px), abaixo dos 44 px recomendados para toque — melhoria potencial, não bloqueante.
 - **Privacidade:** proteções implementadas — leituras por sessão (`auth.uid()` no banco), sem id de usuário vindo do cliente, sem cache compartilhado, nenhuma permissão ampliada. Testes automatizados com dados simulados (parse das respostas e limites de entrada). Validação negativa no banco (5900) com um segundo titular **sem exemplares**: ele não vê nada do titular. **Não realizados:** teste positivo entre dois titulares com acervos preenchidos e teste pela interface com dois titulares e com participante de coleção compartilhada. O isolamento não está comprovado integralmente pela interface.
 - **Fora da P9 (Etapa 2 — Pokédex ainda não formalmente encerrada):** homologação final da P7 pendente; P8-H com N2 pendente e não dispensado (a janela original de 02/12 venceu, sem registro de execução). A passagem para o Dashboard continua condicionada ao encerramento formal da etapa.
+
+## Etapa 2 — Pokédex: encerramento (2026-12-03)
+
+**CLOSED — requisitos concluídos e homologados.** O escopo aprovado foi entregue e aceito pelo proprietário; o encerramento não significa ausência de oportunidades futuras.
+
+| Incremento | Estado | Referências |
+|---|---|---|
+| P7 — Minha coleção | P7-01 a P7-08 implementados; homologada formalmente em 03/12/2026, com limitações aceitas | `a68cdea`; seção "Pokédex P7" |
+| P8 — Meu progresso | Meu Progresso, O que falta, Jornada do Treinador e histórico de evolução entregues e homologados (aceite visual da P8-UX em 01/12). P8-H HOMOLOGADA: N1 PASS (`run-20261202T021341Z`); N2 por decisão expressa do proprietário em 03/12/2026, com base nas capturas diárias automáticas do job 209 (manifesto N2 formal não executado; sem nova execução); curva suavizada e grade 0,15 homologadas | `fc7c226`, `3a03cf0`, `7a78992`, `4cd65ed`, `4675014bd63607e30b1b01ae56dddb1e634f7f5a`; seção "Pokédex P8" |
+| P9 — Integração Pokédex × Collection | CLOSED: P9-01 cartas físicas da espécie, P9-02 situação nas Pokédex pessoais, P9-03 conquista contextual (incorporada à P9-1; não existe P9-3), P9-04 carta → espécie | `201002e`, `5dcec8c`, `045c564`, `cb1579e6839c45b8dd95d8b5a3f7a69cac366b97`; seção "Pokédex P9" |
+
+**Limitações preservadas (não bloqueantes, aceitas na homologação):** cenários da P7 não exercitados com dados reais (estado vazio, escolha entre várias coleções, coleções compartilhadas e papéis VIEWER/EDITOR com participantes reais); isolamento entre dois titulares e com participante não testado pela interface na P9 (só a validação negativa no banco, 5900); FCP/LCP sem medição conclusiva e sem baseline anterior à P9; cores dos gráficos mantidas do tema anterior após trocar de tema sem recarregar (oportunidade futura); três HTTP 404 históricos da P9 sem origem recuperável e não reproduzidos em sessão limpa.
+
+**Transição:** Etapa 3 — Dashboard do Colecionador liberada para descoberta e planejamento de produto; nenhum requisito, contrato ou arquitetura definido nesta etapa. Nenhum deploy da aplicação é declarado por este encerramento.
 
 ## Product / UX Traceability — Pokédex
 
@@ -3004,3 +3020,4 @@ Frente independente: **ME6 (Delta Reign)** continua bloqueada à espera de varia
 | 3.87 | **Pokédex P9-2B — interface e fechamento (2026-12-03).** Seção "Pokédex P9": interface de P9-01 "No meu acervo" e P9-04 carta → espécie; investigação dos 404 encerrada (CLOSED — sem bloqueador reproduzido; origem histórica indeterminada); cópia canônica da 5403/5404. Homologação pendente. |
 | 3.88 | **Pokédex P9 — encerramento (2026-12-03).** Seção "Pokédex P9": P9 CLOSED — requisitos P9-01 a P9-04 concluídos; P9-1 e P9-2B homologadas pelo proprietário (estados "homologação pendente" atualizados); commits; evidências de qualidade, desempenho (14 medições de entrega do HTML; FCP/LCP não homologados), responsividade e privacidade com limitações; sem P9-3; P7 e P8-H/N2 preservadas como pendências da etapa. |
 | 3.89 | **Pokédex P8-H — HOMOLOGADA (2026-12-03).** Seção "Pokédex P8": N1 PASS; N2 homologada por decisão expressa do proprietário (capturas diárias automáticas do job 209, sem captura manual; manifesto N2 original não executado, sem execução formal adicional); curva suavizada e grade 0,15 homologadas nos dois temas; oportunidade futura registrada (cores após troca de tema sem recarregar). |
+| 3.90 | **Etapa 2 — Pokédex: CLOSED (2026-12-03).** Seção "Pokédex P7": homologação formal da P7 com limitações aceitas. Nova seção "Etapa 2 — Pokédex: encerramento": P7, P8 (P8-H) e P9 com estado e commits, limitações preservadas e transição para a Etapa 3 (descoberta). |
