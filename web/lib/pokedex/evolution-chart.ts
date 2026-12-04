@@ -6,6 +6,10 @@ import { type EvolutionModel, dayText, ofText, shortDayText } from "./evolution.
  *
  * - Conquistadas: linha em DEGRAUS (o valor do fechamento vale até o fechamento seguinte), um trecho
  *   por intervalo comprovado; entre trechos um valor vazio interrompe a linha — lacuna nunca ligada.
+ *   No gráfico completo ("Sua jornada no tempo", ajuste visual da homologação P8-H/N2) a mesma série
+ *   é desenhada como CURVA SUAVE entre os fechamentos: `smoothMonotone: "x"` deixa a tangente
+ *   horizontal em cada fechamento, então cada trecho fica entre os dois valores medidos — a curva
+ *   passa exatamente pelos pontos, sem pico nem queda artificial. O gráfico compacto segue em degraus.
  * - Objetivo: painel PRÓPRIO abaixo (mesmo eixo do tempo), degraus tracejados — grandeza separada.
  * - Fechamentos com mudança: pontos; mudança de objetivo, de regra ou de situação: losango.
  * - Agora (informação atual, não fechamento): ponto vazado SEPARADO, nunca ligado ao último fechamento.
@@ -23,6 +27,14 @@ export type EvolutionChartTokens = {
 };
 
 const DAY_MS = 86_400_000;
+/** Suavização leve da série "Conquistadas" no gráfico completo (0 = reta, 1 = máxima). */
+export const CONQUERED_SMOOTH = 0.35;
+/**
+ * Linhas horizontais de grade do gráfico completo: mesma cor do token `--border` do tema (claro e
+ * escuro), com ~70% menos intensidade que o padrão do `MMKYUChart` (opacidade 0,5 → 0,15). Só a grade;
+ * séries, rótulos e eixos continuam como estão.
+ */
+export const GRID_LINE_OPACITY = 0.15;
 export function dayX(day: string): number {
   return dayIndex(day) * DAY_MS + DAY_MS / 2;
 }
@@ -155,8 +167,8 @@ export function evolutionChartOption(model: EvolutionModel, opts: { nowDay: stri
       { type: "time", gridIndex: 1, min: d.xMin, max: d.xMax, axisLabel: { formatter: label, hideOverlap: true }, splitLine: { show: false } },
     ],
     yAxis: [
-      { type: "value", gridIndex: 0, min: d.yConquered.min, max: d.yConquered.max, interval: d.yConquered.interval, name: "Conquistadas", nameTextStyle: { align: "left", color: tokens.mutedColor }, axisLabel: { formatter: (v: number) => fmt.format(v) } },
-      { type: "value", gridIndex: 1, min: d.yObjective.min, max: d.yObjective.max, splitNumber: 1, name: "Objetivo", nameTextStyle: { align: "left", color: tokens.mutedColor }, axisLabel: { formatter: (v: number) => fmt.format(v) } },
+      { type: "value", gridIndex: 0, min: d.yConquered.min, max: d.yConquered.max, interval: d.yConquered.interval, name: "Conquistadas", nameTextStyle: { align: "left", color: tokens.mutedColor }, axisLabel: { formatter: (v: number) => fmt.format(v) }, splitLine: { lineStyle: { color: tokens.borderColor, opacity: GRID_LINE_OPACITY } } },
+      { type: "value", gridIndex: 1, min: d.yObjective.min, max: d.yObjective.max, splitNumber: 1, name: "Objetivo", nameTextStyle: { align: "left", color: tokens.mutedColor }, axisLabel: { formatter: (v: number) => fmt.format(v) }, splitLine: { lineStyle: { color: tokens.borderColor, opacity: GRID_LINE_OPACITY } } },
     ],
     tooltip: {
       trigger: "item",
@@ -166,7 +178,8 @@ export function evolutionChartOption(model: EvolutionModel, opts: { nowDay: stri
       {
         name: "Conquistadas",
         type: "line",
-        step: "end",
+        smooth: CONQUERED_SMOOTH,
+        smoothMonotone: "x",
         xAxisIndex: 0,
         yAxisIndex: 0,
         data: d.conquered,

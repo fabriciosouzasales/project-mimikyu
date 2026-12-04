@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { evolutionChartData, niceRange } from "./evolution-chart.ts";
+import { CONQUERED_SMOOTH, GRID_LINE_OPACITY, evolutionChartData, evolutionChartOption, niceRange } from "./evolution-chart.ts";
 import { type EvolutionNow, buildEvolution, changeSummary, gapText, generationSlopes, milestonesCrossed, myPokedexEvolutionHref, parseEvolutionHistory } from "./evolution.ts";
 
 /** P8-H — núcleo da interface "Minha evolução" sobre a 5401 (formato real da leitura do titular). */
@@ -166,4 +166,34 @@ test("Relatórios: a Evolução da completude da Pokédex leva à página P8-H; 
   const set = collectionReportItems({ collectionId: "x", completionPolicy: "STANDARD_SET", totalPositions: 10, satisfiedPositions: 1 });
   assert.equal(set.find((i) => i.id === "completion-history")?.href, null);
   assert.ok(!set.some((i) => i.id === POKEDEX_EVOLUTION_REPORT_ID));
+});
+
+test("gráfico completo: Conquistadas em curva suave monotônica pelos mesmos pontos; objetivo e compacto em degraus", () => {
+  const h = parseEvolutionHistory(raw([["2026-11-30", "2026-12-09"]], [snap("2026-11-30", [100, 50, 10], { opens: true }), snap("2026-12-01", [110, 50, 10]), snap("2026-12-02", [130, 55, 10])]))!;
+  const m = buildEvolution({ history: h, now: now([140, 55, 10]), archived: false, at: AT });
+  const tokens = { textColor: "t", mutedColor: "m", borderColor: "b", surfaceColor: "s", primaryColor: "p", primaryInkColor: "i" };
+  type Series = { name?: string; type: string; step?: string; smooth?: number; smoothMonotone?: string; data: unknown };
+  const full = evolutionChartOption(m, { nowDay: "2026-12-10", tokens }) as { series: Series[] };
+  const conquered = full.series.find((x) => x.name === "Conquistadas")!;
+  assert.equal(conquered.step, undefined);
+  assert.equal(conquered.smooth, CONQUERED_SMOOTH);
+  assert.ok(CONQUERED_SMOOTH > 0 && CONQUERED_SMOOTH <= 0.5);
+  assert.equal(conquered.smoothMonotone, "x");
+  assert.deepEqual(conquered.data, evolutionChartData(m, "2026-12-10").conquered, "mesmos pontos medidos");
+  assert.equal(full.series.find((x) => x.name === "Objetivo")!.step, "end");
+  const compact = evolutionChartOption(m, { nowDay: "2026-12-10", tokens, compact: true }) as { series: Series[] };
+  assert.equal(compact.series[0]!.step, "end");
+});
+
+test("gráfico completo: grade horizontal discreta (token de borda, ~70% menos intensa) só nos eixos de valor", () => {
+  const h = parseEvolutionHistory(raw([["2026-11-30", "2026-12-09"]], [snap("2026-11-30", [100, 50, 10], { opens: true }), snap("2026-12-01", [110, 50, 10])]))!;
+  const m = buildEvolution({ history: h, now: now([140, 55, 10]), archived: false, at: AT });
+  const tokens = { textColor: "t", mutedColor: "m", borderColor: "b", surfaceColor: "s", primaryColor: "p", primaryInkColor: "i" };
+  type Axis = { splitLine?: { show?: boolean; lineStyle?: { color?: string; opacity?: number } }; axisLabel?: { show?: boolean } };
+  const full = evolutionChartOption(m, { nowDay: "2026-12-10", tokens }) as { yAxis: Axis[]; xAxis: Axis[] };
+  assert.equal(GRID_LINE_OPACITY, 0.15);
+  for (const y of full.yAxis) assert.deepEqual(y.splitLine, { lineStyle: { color: "b", opacity: GRID_LINE_OPACITY } });
+  for (const x of full.xAxis) assert.deepEqual(x.splitLine, { show: false });
+  const compact = evolutionChartOption(m, { nowDay: "2026-12-10", tokens, compact: true }) as { yAxis: Axis };
+  assert.equal(compact.yAxis.splitLine, undefined, "gráfico pequeno inalterado");
 });
