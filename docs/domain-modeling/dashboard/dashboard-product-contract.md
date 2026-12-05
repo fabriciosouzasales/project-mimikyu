@@ -4,8 +4,8 @@
 |---|---|
 | **Documento** | Fundação de produto do Dashboard do Colecionador — visão, decisões, escopo, descoberta e questões abertas |
 | **Arquivo** | `docs/domain-modeling/dashboard/dashboard-product-contract.md` |
-| **Versão** | 0.22 |
-| **Status** | **IMPLEMENTAÇÃO INCREMENTAL AUTORIZADA** (2026-12-03). **DASH-V1-01 IMPLEMENTADO localmente** (Visão geral inicial + navegação temática; §14), **refinado no DASH-V1-02** (Visão geral mais leve + 3 cartas mais valiosas; §15) e no **DASH-V1-03** (largura fluida, patrimônio analítico, "Prontas" movida para o Dashboard Pokédex; §16). **Painel Coleções IMPLEMENTADO localmente no DASH-V1-04** (§17), blocos inferiores redesenhados no DASH-V1-04A (§18, **rejeitado**) e **refeitos de forma compacta no DASH-V1-04B** (§19). **Dashboard Pokédex (DASH-V1-06 → 06C) IMPLEMENTADO e VISUAL HOMOLOGADO em 04/12/2026** (§25–§29), ainda não commitado. Descoberta: `DASH-DISCOVERY-01`. Só os itens marcados **APROVADO** valem como requisito; o resto continua **PROPOSTO**, **EM AVALIAÇÃO** ou **DEPENDENTE**. **Dashboard Valor (DASH-V1-07 → 07B) IMPLEMENTADO e VISUAL HOMOLOGADO em 04/12/2026** (§30–§33), ainda não commitado. |
+| **Versão** | 0.32 |
+| **Status** | **DASHBOARD V1 — HOMOLOGADO PELO PROPRIETÁRIO (2026-12-05, §43)**: Visão geral, Coleções, Acervo, Pokédex e Valor aprovados visualmente; V1 congelada salvo correção de defeito comprovado; F1-A1 segue como pendência operacional (§43.3). Histórico do status: **IMPLEMENTAÇÃO INCREMENTAL AUTORIZADA** (2026-12-03). **DASH-V1-01 IMPLEMENTADO localmente** (Visão geral inicial + navegação temática; §14), **refinado no DASH-V1-02** (Visão geral mais leve + 3 cartas mais valiosas; §15) e no **DASH-V1-03** (largura fluida, patrimônio analítico, "Prontas" movida para o Dashboard Pokédex; §16). **Painel Coleções IMPLEMENTADO localmente no DASH-V1-04** (§17), blocos inferiores redesenhados no DASH-V1-04A (§18, **rejeitado**) e **refeitos de forma compacta no DASH-V1-04B** (§19). **Dashboard Pokédex (DASH-V1-06 → 06C) IMPLEMENTADO e VISUAL HOMOLOGADO em 04/12/2026** (§25–§29), ainda não commitado. Descoberta: `DASH-DISCOVERY-01`. Só os itens marcados **APROVADO** valem como requisito; o resto continua **PROPOSTO**, **EM AVALIAÇÃO** ou **DEPENDENTE**. **Dashboard Valor (DASH-V1-07 → 07B) IMPLEMENTADO e VISUAL HOMOLOGADO em 04/12/2026** (§30–§33), ainda não commitado. |
 | **Autoridade** | Regras de domínio continuam nos contratos de origem: completude (5188, C-01–C-37), Pokédex (`05d` §Pokédex P7–P9), relatórios e valor estimado (`domain-modeling/collections/reports-product-contract.md`, D7.6), Pricing (`05f-pricing.md`, regra NM), Wishlist (`wishlist-product-contract.md`). O Dashboard **apresenta e interpreta**; não redefine nenhuma regra. Em divergência, os contratos de origem vencem. |
 | **Fora de escopo** | Dashboard Conexões (V2, DASH-04), SQL, migrations, contratos, arquitetura técnica, telas definitivas, protótipos de produção. |
 | **Documentos relacionados** | `docs/ROADMAP.md` (Etapa 3), `docs/README.md`, `docs/05d-colecoes-e-usuarios.md`, `docs/05f-pricing.md`, `domain-modeling/collections/north-star-2026-10-16.md`, `domain-modeling/collections/reports-product-contract.md`, `domain-modeling/collections/wishlist-product-contract.md`, `adr/ADR-033-echarts-visualization-standard.md`, `standards/STD-004-frontend-standards.md` |
@@ -1464,6 +1464,797 @@ Metodologia preservada: JustTCG, referência NM internacional, PTAX de venda do 
 - **Bloqueantes para o commit:** `npm run lint` e `npm run build` no Windows.
 - **Não bloqueantes:** `contributionRanking`/`highestUnit` seguem exportados e testados, sem uso na interface; faixas de V09 como propostas da implementação; total "tudo ou nada" (R1-C); estados raros sem dados reais; F1 (histórico patrimonial) a especificar; performance de produção. Etapa 3 **não** concluída.
 
+## 34. F1 — Histórico patrimonial prospectivo: descoberta, alternativas e contrato funcional — DASH-V1-F1-DISCOVERY-01 (2026-12-04)
+
+**Natureza:** somente leitura e documentação. **Nada implementado; não existe nenhuma fotografia patrimonial real.** Legenda: **[E]** evidência observada (repositório ou LIVE, leitura) · **[H]** hipótese · **[R]** recomendação · **[D]** decisão pendente do proprietário. Q-03 (necessidade aprovada em 2026-12-03) continua sendo só a necessidade: nenhuma alternativa abaixo está aprovada para implementação. Ponto de partida: `main` = `origin/main` = `84904f9` (Dashboard Valor publicado), árvore limpa.
+
+### 34.1 Fronteira funcional
+
+| Conceito | Definição | Determinável? |
+|---|---|---|
+| Valor estimado do acervo (fechamento) | Σ das referências NM aplicáveis aos exemplares físicos do titular no corte do dia, pela regra canônica do R1-C | Sim, se a regra for executada no corte pela mesma implementação do Dashboard (§34.5) |
+| Variação do valor | Fechamento(t1) − fechamento(t0) | Sim (duas fotografias) |
+| Efeito de inventário | Entradas e saídas de exemplares | **Exato só com registro de movimentos** (hoje saídas não deixam rastro) |
+| Efeito de preço (USD) | Mudança da referência na moeda de origem, itens mantidos | Exato **por convenção de ordem** (§34.6), com referência por item nos dois cortes |
+| Efeito cambial | Mudança da taxa aplicada | Exato por convenção; **na regra atual a taxa muda só quando o preço é reobservado** (PTAX do dia da observação) — é "câmbio embutido nas novas observações", não "câmbio do dia" |
+| Efeito de cobertura | Item sem referência que passa a ter (ou o contrário), troca variante ↔ preço geral | Sim, se a base de cada item for conhecida nos dois cortes |
+| Efeito metodológico | Mudança da regra (fallback, hierarquia, conversão) | **Detectável** (impressão da regra), **não separável** do efeito de preço no mesmo intervalo; vira parcela própria "período com mudança de regra" |
+
+Compra de cartas não é lucro; variação patrimonial não é rentabilidade (não há custo de aquisição).
+
+### 34.2 Auditoria das fontes [E]
+
+**Inventário (`physical_card`, LIVE 2026-12-04):** um registro por exemplar (sem coluna de quantidade); 4.798 exemplares, 1.953 itens, 4 inventários (1 com cartas). Cliente só tem `SELECT` (política `physical_card_select_own`); escrita só por RPC: entrada `add_physical_cards` e `bulk_register_physical_card_items` (lote/importação); saída **só** `remove_my_physical_card` (a FK de `collection_allocation` é `RESTRICT`: precisa desalocar antes); atualização só de condição (`set_my_physical_cards_condition`) e local (`set_physical_cards_storage`, `organize_my_collection_storage`). Variante e idioma — os dois únicos atributos que mudam o valor — **não são alterados** por nenhuma RPC (só entrada/saída). Condição não altera o valor (regra NM). Transferência entre coleções = `collection_allocation`, sem efeito patrimonial (o valor é do acervo inteiro). Gatilhos: só guarda de variante ativa, guarda de bolso e `updated_at`. **Saída não deixa rastro** (exceto `CARD_LEFT_BY_INVENTORY_EXIT` no histórico de fichário, só para cartas em fichário); **não há data nem custo de aquisição**; `created_at` = entrada. `inventory → auth.users` é `RESTRICT` (exclusão de conta exige processo próprio).
+
+**Preço:** `pricing_observation` imutável, só inserção, **por mudança real** (P14.3); 1,78 M linhas, 1,18 GB, ~18–31 mil novas por dia. O refresh roda **o dia todo** (dispatcher a cada 5 min, um Set por vez) — não existe "fechamento de mercado". `observed_at` = instante da fonte; `created_at` = quando o MMKYU soube (atraso mediano ~2,9 h, máximo ~57 h na última semana). Nas 1.941 variantes possuídas, **64% dos variante-dia** tiveram nova observação NM nos últimos 30 dias (os preços mudam quase diariamente, muitas vezes em centavos). Referência aplicada (3983/3989): última MARKET/NM por `observed_at`, senão preço geral da carta (hierarquia de printing) + manual (19 preços manuais). Estados mutáveis que afetam a escolha: `pricing_product.is_active`/`card_variant_id`, status do mapeamento, preço manual. Última verificação do Set (`pricing_set_refresh_state.last_success_at`) existe, mas é administrativa.
+
+**Câmbio:** `pricing_fx_rate` (PTAX Venda), uma linha por dia útil, só inserção, divergência nunca sobrescreve; job 22:00 UTC (19h de Brasília) em dias úteis — a PTAX de D chega na noite de D. A conversão usa a última PTAX com `rate_date ≤` data da observação: **o total combina taxas de datas diferentes** e uma variante sem nova observação conserva a taxa antiga.
+
+**Metodologia:** a avaliação exibida é calculada **na aplicação (TypeScript)** — `buildSetInventoryReport` sobre 5160 + 5159 + 3989, centavos —, não no banco. Um fechamento noturno no banco exigiria a mesma regra em SQL: **risco de duas implementações divergirem** (§34.5). Precedentes reutilizáveis: R2-F (5358/5359) e P8-H (5401/5402) — fechamento por dia de Brasília, janela até 03h, fotografia por mudança, cobertura separada, impressão da regra, trava consultiva, rotinas internas, leitura só do titular, N1/N2.
+
+### 34.3 Alternativas
+
+| Critério | A — agregado diário | B — completo por exemplar/item | C — agregado + eventos | **D — híbrido (recomendada)** |
+|---|---|---|---|---|
+| Grava | totais por titular/dia | todos os itens com referência por dia | A + entradas/saídas | A + eventos + **referência diária por variante (compartilhada entre titulares)** + saldo inicial |
+| Preserva | curva do valor observado | tudo | curva + movimentos | curva, movimentos, referência aplicada por variante em cada fechamento |
+| Perde | qualquer explicação | nada | qual referência/base cada item usou (só reconstruível pelos preços, sujeita a estados mutáveis) | só o que não muda a avaliação |
+| Reconstrução | nenhuma | total | parcial | **total** (inventário pelo saldo + eventos; referência pela tabela diária) |
+| Decomposição | não | exata | aproximada | **exata por convenção** |
+| Correção retroativa | invisível | visível | visível como evento | visível como evento |
+| Manutenção | baixa | alta | média | média |
+| Armazenamento (§34.8) | mínimo | **inviável em escala** | baixo | baixo–médio (a tabela de referência **não cresce com usuários**) |
+| Processamento noturno | O(usuários × itens) | idem + escrita massiva | idem | referência 1×/dia (~38 mil variantes) + agregado por soma |
+| Leitura no Dashboard | trivial | pesada | média | trivial (curva) / média (decomposição) |
+| Risco operacional | baixo | alto | médio | médio |
+| Escalabilidade | alta | baixa | alta | alta |
+| Monetização | curva | completa | curva + movimentos | curva + movimentos + explicação (Premium) |
+| Reversibilidade | alta | baixa | média | média |
+| Dependência externa | JustTCG + BCB | idem | idem | idem |
+
+### 34.4 Cenários (o que cada alternativa explica)
+
+| Cenário | A | B | C | D |
+|---|---|---|---|---|
+| C1 entrada | só "valor subiu" | sim | sim (evento) | sim, valorada pela referência do dia |
+| C2 saída/venda | só "valor caiu" | sim | sim | sim, valorada pela última referência conhecida (nunca "venda" nem preço de venda) |
+| C3 transferência entre coleções | nada muda (correto) | idem | idem (não é evento patrimonial) | idem |
+| C4 preço USD muda | "valor mudou" | sim | aproximado (preços reconstruídos) | sim |
+| C5 PTAX muda, USD igual | invisível (e na regra atual o valor nem muda até nova observação) | sim | aproximado | sim, com essa semântica explícita |
+| C6 preço passa a existir | mistura com mercado | sim | parcial | sim (cobertura) |
+| C7 preço geral → variante | mistura | sim | não (base não gravada) | sim (base na referência diária) |
+| C8 correção retroativa | invisível | aparece | evento de correção (saída + entrada) | idem; fechamento passado nunca é reescrito |
+| C9 mudança de regra | invisível | detectável | detectável (impressão) | detectável; parcela "período com mudança de regra" |
+| C10 execução perdida | lacuna | lacuna | lacuna | lacuna; **reconstrução controlada possível** (eventos + observações por `created_at` + taxas imutáveis), marcada como reconstruída — [D] |
+| C11 preço repetido | nada (fonte não grava) | idem | idem | idem; "preço sem mudança ≠ desatualizado" |
+| C12 lote grande | salto | sim | sim (lote identificado) | sim (lote identificado) |
+
+### 34.5 Fechamento e integridade temporal [R]
+
+1. **Significado:** "valor estimado conhecido ao fim do dia D" — o melhor conhecimento disponível no corte, não um fechamento sincronizado de mercado (o refresh é contínuo).
+2. **Fuso:** `America/Sao_Paulo`, como R2-F/P8-H.
+3. **Corte do inventário:** 00h00 de D+1; com o registro de eventos, o inventário no corte = atual − entradas após o corte + saídas após o corte (sem o registro, só o instante da leitura).
+4. **Corte dos preços:** observações com `created_at` < corte (conhecimento, não `observed_at`), última por `observed_at` como na regra atual — reproduzível porque as observações são imutáveis.
+5. **Câmbio:** a regra canônica (PTAX do dia da observação), lida com `created_at` < corte; a PTAX de D já existe no corte (chega 19h de D).
+6. **Mistura temporal:** proibida por construção (tudo filtrado pelo mesmo corte).
+7. **Atraso:** captura a partir de 00h20 (depois de R2-F 00h05 e P8-H 00h10); fechamento de D só vale até 03h00 de D+1; depois, lacuna.
+8. **Reprocessamento:** nunca sobrescreve; chave (titular, dia); dia coberto = `skipped`.
+9. **Conflito:** trava consultiva própria + chave primária.
+10. **Mesma regra do Dashboard:** **pré-requisito** — uma função canônica de avaliação no banco, usada pelo fechamento e (depois) pela tela, ou um teste de paridade obrigatório no gate; sem isso o histórico diverge do número exibido.
+11. **Mudança durante o processamento:** o corte por `created_at` isola.
+12. **Metodologia:** impressão da regra (md5 das funções usadas + versão declarada da regra da aplicação) em cada fechamento; mudança = marcador, nunca ganho/perda.
+13. **Cobertura:** exemplares por base (variante/preço geral/sem preço) e dias cobertos separados das fotografias; ausência nunca vira zero.
+14. **Exclusões:** eventos guardam variante, idioma e instante (sem dado pessoal além do titular); exclusão de conta → cascata do histórico do titular.
+15. **Idempotência:** captura do dia, gravação de eventos (id do exemplar + tipo), referência diária por variante (chave variante+dia).
+
+### 34.6 Decomposição da variação [R]
+
+Por item *i* (variante+idioma): quantidade *q*, preço na origem *p*, taxa *r*, valor unitário *u = p·r* (BRL manual: *r* = 1). Entre os cortes 0 e 1:
+
+- **Inventário** = Σ<sub>entradas</sub> q₁u₁ − Σ<sub>saídas</sub> q₀u₀ + Σ<sub>mantidos</sub> (q₁ − q₀)·u₁
+- **Preço (origem)** = Σ<sub>mantidos com referência nos dois cortes e mesma base</sub> q₀·(p₁ − p₀)·r₀
+- **Câmbio** = Σ<sub>idem</sub> q₀·p₁·(r₁ − r₀)
+- **Cobertura** = Σ<sub>mantidos com referência só num corte ou base trocada</sub> q₀·(u₁ − u₀), tomando u = 0 só nesta parcela
+- **Regra** = se a impressão mudou no intervalo, preço + câmbio + cobertura dos itens afetados são apresentados juntos como "período com mudança de regra"
+
+Identidade: q₁u₁ − q₀u₀ = (q₁ − q₀)u₁ + q₀(p₁ − p₀)r₀ + q₀p₁(r₁ − r₀) — **soma exata**, mas a divisão depende da ordem escolhida (convenção declarada, não verdade única).
+
+**Exemplo reconciliado:** A mantido (q 2→2, US$ 10→12, taxa 5,0→5,5): u 50→66; B entrada (1 un., US$ 3 × 5,5 = 16,50); C mantido sem preço no corte 0 e R$ 11,00 no corte 1; D saída (1 un., última referência R$ 20,00). V₀ = 100 + 20 = **120,00**; V₁ = 132 + 16,50 + 11 = **159,50**; ΔV = **39,50**. Inventário = 16,50 − 20,00 = −3,50 · Preço = 2·(12−10)·5,0 = 20,00 · Câmbio = 2·12·(5,5−5,0) = 12,00 · Cobertura = 11,00 → −3,50 + 20 + 12 + 11 = **39,50** ✓.
+
+Ressalva honesta: com a regra atual, *r* só muda quando o item é reobservado — o "câmbio" mede a taxa embutida nas novas observações. Uma reavaliação pela PTAX do dia seria **mudança de metodologia** (fora de escopo; [D]).
+
+### 34.7 Fases [R] (nenhuma autorizada)
+
+| Fase | Entrega | Dependências | Complexidade · risco | Aceite | Avança quando |
+|---|---|---|---|---|---|
+| **F1-A — preservação mínima confiável** | Função canônica de avaliação no banco (paridade com o Dashboard); referência diária por variante (compartilhada); fechamento diário por titular (valor BRL e origem, exemplares por base, cobertura, impressão, execução); registro de entradas/saídas + saldo inicial; job; leitura só do titular; sem tela | STD-005, padrão P8-H, decisão da janela | Alta (escrita persistente, `SECURITY DEFINER`, cron) · Alto | Paridade exata com o Dashboard no 1º fechamento; idempotência; isolamento entre titulares; N1/N2 | N1/N2 PASS |
+| **F1-B — explicação** | Leitura de decomposição entre dois fechamentos (§34.6) com testes de reconciliação | F1-A com ≥ 2 fechamentos | Média · Médio | Σ parcelas = ΔV em fixtures e dados reais | Reconciliação PASS |
+| **F1-C — experiência** | Bloco "Evolução do patrimônio" no Dashboard Valor | F1-A (curva), F1-B (explicação) | Média · Baixo | Homologação visual | — |
+
+**Escala (hipóteses explícitas, não medições):** titular típico 1.000 exemplares/400 itens, intenso 5.000/2.000 (mix 80/20 → média 720 itens, ~640 movimentos/ano); ~150 B por linha com índice.
+
+| Alternativa | Linhas/ano | 1 mil usuários | 10 mil | 100 mil |
+|---|---|---|---|---|
+| A | 365 por titular | 0,37 M (~55 MB) | 3,7 M (~0,55 GB) | 37 M (~5,5 GB) |
+| B (item/dia) | ~263 mil por titular | 263 M (~40 GB) | 2,6 B (~400 GB) | 26 B (~4 TB) — inviável |
+| C | A + ~640 eventos | ~1 M (~0,15 GB) | ~10 M (~1,5 GB) | ~100 M (~15 GB) |
+| D | C + referência diária ~38 mil variantes (independe de usuários) | C + 14 M (~2 GB) | C + 14 M | C + 14 M (~17 GB no total) |
+
+Processamento: em A/C, avaliar cada titular é O(itens); em D a referência do dia é calculada uma vez e cada fechamento vira soma (quantidades × referência) — custo noturno a medir na F1-A (hoje só existe a medição da aplicação, ~3,4 s com rede, não comparável). Retenção [R]: fechamentos e eventos sem expiração (são o ativo); execuções 400 dias (como P8-H). Multimoeda futura: guardar valor na origem e em BRL, mais a taxa, permite apresentar em outra moeda sem reescrever o passado.
+
+### 34.8 UX futura [R] (nada implementado)
+
+Dia 1: "O acompanhamento do seu patrimônio começa no fechamento desta noite" + valor atual. 7 dias: curva curta em degraus com lacunas interrompidas, "acompanhando desde dd/mm". 30 dias: variação do período com a decomposição (inventário · mercado · câmbio · cobertura · regra) e as cartas que mais mudaram. Antes do 1º fechamento não há passado — dito explicitamente, sem curva estimada. Mudança de regra: marcador "regra de avaliação atualizada". O "agora" ao vivo fica separado do último fechamento (padrão P8-H). Informativo a partir de ~4 semanas. **Gratuito:** valor atual, curva dos últimos 30 dias. **Premium [H]:** histórico completo, decomposição, evolução por Set/coleção, cartas que mais mudaram, exportação.
+
+### 34.9 Avaliação estratégica e riscos
+
+Valor alto para avançados e interessados em patrimônio, médio para iniciantes (a curva vira hábito); retenção alta (motivo para voltar); diferenciação alta (explicação honesta das variações é rara); potencial Premium alto. Riscos: dependência da JustTCG (mudança de cobertura vira efeito de cobertura, não mercado); duas implementações da regra (mitigado pela função canônica); custo noturno com muitos titulares (mitigado pela referência compartilhada); exclusão de conta sem processo definido (inventário `RESTRICT`); cada dia sem captura é histórico perdido.
+
+### 34.10 Recomendação e decisões pendentes
+
+**[R]** Alternativa **D**, entregue em F1-A → F1-B → F1-C, começando pela função canônica de avaliação e pelo registro de movimentos (sem eles nenhuma alternativa explica entradas/saídas). Confiabilidade antes de gráfico.
+
+| ID | Decisão pendente | Recomendação |
+|---|---|---|
+| Q-F1 | Alternativa (A/B/C/D) | D |
+| Q-F2 | Corte e janela (fim do dia de Brasília; captura 00h20–03h00) | Sim |
+| Q-F3 | Fonte única da regra: função canônica no banco usada pelo fechamento (e paridade com o Dashboard) | Sim, pré-requisito |
+| Q-F4 | Registro de movimentos: dentro das RPCs de entrada/saída ou por gatilho em `physical_card` | Gatilho AFTER INSERT/DELETE (cobre lote e futuras RPCs), com lote identificado |
+| Q-F5 | Reconstrução controlada de dia perdido (marcada) ou lacuna permanente (regra P8-H) | Lacuna na F1-A; reconstrução só depois, como decisão própria |
+| Q-F6 | Convenção da decomposição (§34.6) | Aprovar como convenção declarada |
+| Q-F7 | Câmbio: manter a regra canônica (PTAX da observação) | Manter; reavaliar pela PTAX do dia só como mudança de metodologia futura |
+| Q-F8 | Retenção e exclusão de conta | Sem expiração; cascata pelo titular; processo de exclusão de conta a definir |
+| Q-F9 | Gratuito × Premium | Curva 30 dias grátis; histórico completo e explicação Premium |
+
+## 35. F1 — Auditoria de integridade e contrato patrimonial prospectivo — DASH-V1-F1-A0 (2026-12-04)
+
+**Natureza:** auditoria somente leitura + documentação. **Nada implementado; nenhum registro patrimonial; nenhuma captura iniciada.** A §34 fica preservada como histórico da descoberta; onde esta seção a corrige, a correção está listada em §35.9. Legenda: **[E]** evidência (repositório ou LIVE, leitura em 2026-12-04) · **[H]** hipótese · **[R]** recomendação · **[D]** decisão pendente do proprietário.
+
+### 35.1 Evidências novas [E]
+
+| # | Evidência | Fonte |
+|---|---|---|
+| E1 | A seleção da referência e a conversão **já estão no banco**: `get_card_variants_pricing_summary` (3989) escolhe a última observação MARKET/NM por `observed_at, created_at, id` entre produtos ativos de mapeamento e identidade `CONFIRMED`, converte com `round(price × PTAX, 2)` e, sem referência utilizável, chama `get_cards_pricing_summary` (preço geral da carta com hierarquia de printing e preço manual). A aplicação só faz validade (`brl > 0`), centavos (`Math.round(brl×100)`), × exemplares, somas e completude (`buildSetInventoryReport`). | `pg_proc` (leitura); `web/lib/reports/acervo-set-inventory*.ts` |
+| E2 | O preço é **por variante**; o idioma não muda a referência (busca por `cardVariantId`). | idem |
+| E3 | PTAX aplicada = última com `rate_date ≤` **data UTC** de `observed_at`; a PTAX de D é gravada às 22h UTC (19h de Brasília) de D. | 3989; `pricing_fx_rate` |
+| E4 | **Liquidação da PTAX:** nos últimos 8 dias, 133.172 de 190.964 observações (70%) foram feitas em dia útil **antes** da publicação da PTAX do próprio dia (convertidas, ao serem lidas cedo, pela PTAX anterior e, depois das 19h, pela do próprio dia); 48.322 (25%) foram feitas entre 21h e 24h de Brasília (data UTC já é D+1). **O valor em BRL de uma observação inalterada muda uma vez quando a PTAX da sua data é publicada.** | leitura LIVE |
+| E5 | **Preço que chega depois do dia observado:** 37.838 das 190.964 observações (19,8%) foram gravadas depois do fim do dia (Brasília) em que foram observadas; 10 com mais de 1 dia de atraso. | leitura LIVE |
+| E6 | Estados que mudam a escolha da referência **sem histórico**: `pricing_product.is_active`/`card_variant_id`, `pricing_card_mapping.match_status`, `pricing_source_card_identity.match_status` (só `updated_at`). `pricing_observation`, `pricing_fx_rate` e `pricing_manual_price` são só inserção com `created_at`. Todas as observações dos últimos 8 dias são USD; os 19 preços manuais são BRL; preços `numeric(12,2)`, taxa `numeric(18,8)`. | `information_schema` |
+| E7 | Entrada de exemplar: `add_physical_cards` (até 500 por chamada, **sem chave de idempotência**) e `bulk_register_physical_card_items` (`SECURITY INVOKER`, lote). Saída: `remove_my_physical_card` faz **exclusão definitiva** (só deixa rastro no histórico de fichário quando a carta estava num bolso). Nenhuma RPC altera variante, idioma, inventário ou `created_at`. | `pg_proc` |
+| E8 | `statement_timeout`: `authenticated` 8 s, `authenticator` 8 s (+ `lock_timeout` 8 s), `anon` 3 s; **`service_role` sem limite**. Toda escrita do colecionador termina até ~16 s depois de começar. | `pg_roles` |
+| E9 | **Não existe exclusão de conta**: `inventory`, `collection`, `bulk_operation` e outras referenciam `auth.users` com `RESTRICT`; outras (favoritos, desejos, histórico de fichário) com `CASCADE`. | `pg_constraint` |
+| E10 | Volume real: 4 contas, 1 com cartas; 38.253 variantes no catálogo (35.373 com produto de preço ativo). `physical_card` ocupa 8,8 MB para 4.798 linhas (~1,8 KB por linha com índices; ~123 B só a linha). | leitura LIVE |
+
+### 35.2 G1 — Corte temporal
+
+| | A — estado atual na execução | B — reconstrução do inventário por eventos | C — captura consistente no corte, execução controlada |
+|---|---|---|---|
+| Garantia | "acervo às HH:MM reais" — **não** é o fim do dia | acervo exato às 23h59min59s, qualquer que seja o horário da execução | estado de um único instante logo após o corte |
+| Entrada/saída após 00h e antes da execução | entra/sai indevidamente | excluída/reincluída corretamente | depende de rodar às 00h exatas |
+| Lote atravessando a meia-noite | parte num dia, parte no outro conforme o instante | uma transação = um instante (`now()`), lote inteiro do mesmo lado | idem B |
+| Execução atrasada / falha / retry | muda o resultado | **não muda** (mesmos dados imutáveis) | atraso vira A |
+| Custo | baixo | baixo (só saídas registradas, §35.5) | alto para inventário (fotografar posições de todos às 00h) |
+
+**Recomendação [R]:** **B para o inventário** e **C só para a referência de preço** (compartilhada, ~38 mil variantes, uma instrução):
+- referência do dia D capturada às **00h05** com filtro de conhecimento `created_at < corte` para observações, PTAX e preços manuais (reprodutível — tudo só inserção); a espera de 5 min cobre transações começadas antes do corte; a captura confere `pg_stat_activity` e adia se houver transação aberta desde antes do corte;
+- resíduo declarado: estados sem histórico (E6) são lidos como estão às 00h05 (5 min de exposição);
+- inventário de D reconstruído depois (00h20 ou a qualquer momento): exemplares vivos com `created_at < corte` + exemplares saídos com `created_at < corte ≤ saída` (§35.5). Escritas do colecionador terminam em ≤ ~16 s (E8), então às 00h20 tudo que começou antes do corte já está visível;
+- preços atrasados (E5) pertencem ao dia em que o MMKYU soube deles; nunca reescrevem fechamentos passados;
+- concorrência e retry: trava consultiva + chave (dia) na referência; chave (titular, dia) nos fechamentos; `ON CONFLICT DO NOTHING`.
+
+**Datas [R]: ambas.** `data de competência` (dia de Brasília que o fechamento representa, chave e eixo do gráfico) + `capturado em` (instante real, auditoria) + `conhecimento até` (o corte). Atraso além da janela gera marcador, nunca troca a competência.
+
+### 35.3 G2 — Câmbio e preço internacional
+
+1. **O que o valor oficial mede:** Σ exemplares × `round(preço USD da referência × PTAX vigente na data UTC da observação, 2)` (BRL manual sem conversão), segundo o que estava publicado no instante da leitura. Não é "acervo convertido pela PTAX do dia".
+2. **PTAX muda e USD não:** o valor oficial **não acompanha** a PTAX do dia; **mas muda uma vez** quando a PTAX da data da observação é publicada (liquidação, E4). No fechamento: observações até 21h de D estão liquidadas; as feitas entre 21h e 24h usam a PTAX de D no fechamento de D e a de D+1 no fechamento de D+1.
+3. **Efeito cambial separado sem mudar a regra:** **liquidação é identificável** (mesma observação, taxa diferente). Para itens com observação nova, preço e câmbio só se separam **por convenção** (§35.6). Não existe "efeito do câmbio do período" na regra atual.
+4. **Dados necessários:** por variante e fechamento — observação aplicada (id, produto), preço e moeda de origem, taxa, data da taxa, base (variante/geral/manual), valor BRL arredondado.
+5. **Segunda medida (conversão pela PTAX do fechamento):** resolveria a pergunta "quanto o dólar mexeu no meu acervo", com uma taxa única por dia.
+6. **Confusão:** sim — dois totais em BRL diferentes para o mesmo acervo. **[R] Não criar total analítico em BRL agora**; se um dia existir, mostrar o total na moeda de origem (USD) e a PTAX do dia como contexto, nunca um segundo "valor do acervo".
+7. **Internacionalização:** guardar origem + taxa + data permite exibir em outra moeda sem reescrever o passado; moedas novas exigem novas fontes de câmbio (fora de escopo); manuais em BRL não têm USD (conversão inversa seria convenção — rotular).
+
+**Terminologia [R]:** **Valor estimado** (metodologia MMKYU, oficial) · **Valor de referência na origem** (Σ em USD, observado) · **Indicador cambial analítico** (Σ USD × PTAX do dia; só se aprovado) · **Variação da cotação de referência** (PTAX₁ − PTAX₀) · **Variação do preço em USD** (p₁ − p₀) · **Liquidação da PTAX** (mesma observação, taxa publicada depois).
+
+### 35.4 G3 — Fonte única de avaliação
+
+| | A — aplicação canônica | **B — banco canônico com transição** | C — especificação + duas implementações |
+|---|---|---|---|
+| Divergência | nenhuma hoje | nenhuma após a transição | permanente, controlada por teste |
+| Operação | exigiria rodar a aplicação por titular à noite; a 3989 exige `auth.uid()` (personificar usuários) | um job interno | dois caminhos para manter |
+| Segurança | ruim (credencial de serviço + personificação) | boa (rotina interna, sem grant) | boa |
+| Desempenho/escala | O(usuários) chamadas HTTP | uma instrução por noite | idem B |
+| Registrar valores diários / reprodutibilidade | não reprodutível (lê "agora") | sim (parâmetro de corte) | sim |
+| Manutenção / experiência atual | — / nenhuma mudança | refatoração da 3989 em pacote próprio / nenhuma mudança visível | — / nenhuma |
+
+**[R] B para a seleção e a conversão** (que já são SQL, E1) e **C para a soma** (aritmética trivial, especificada e testada nos dois lados). Plano de equivalência, **antes** de a 3989 delegar:
+1. função interna `referência no instante t` com a mesma lógica da 3989 + filtro de conhecimento;
+2. comparação **linha a linha** sobre as 38.253 variantes, chamando as duas **na mesma transação de leitura** (mesmo snapshot), campo a campo: valor BRL, base, preço, moeda, `observed_at`, status de câmbio, rótulo de printing, origem (automática/manual);
+3. fixtures de borda: sem observação; preço ≤ 0; sem taxa aplicável; fim de semana e feriado; observação entre 21h e 24h; fallback geral; hierarquia de printing; preço manual; produto inativado; mapeamento rejeitado; variante de carta sem preço geral;
+4. agregado por titular: centavos (`round(brl×100)` × exemplares), total, exemplares cotados/sem cotação, por base (variante/geral), cobertura monetária, idioma (somar idiomas da mesma variante);
+5. só depois de N dias de comparação diária sem divergência a 3989 passa a chamar a função interna. **Totais iguais não provam equivalência.**
+
+### 35.5 G4 — Reconstrução histórica
+
+**Achado:** como nenhuma RPC muda os atributos que definem o valor (E7), a posição em qualquer instante T ≥ ativação é **{exemplares vivos com `created_at < T`} ∪ {exemplares saídos com `created_at < T ≤ saída`}**. Só as **saídas** precisam ser registradas; entradas já estão em `created_at`; **saldo inicial deixa de ser necessário**.
+
+| Cenário | Necessário | Disponível hoje | Persistir | Reconstrução | Auditoria / perda irreversível |
+|---|---|---|---|---|---|
+| Entradas e lotes | instante, variante, idioma | `created_at` (início da transação), atômico | nada | exata | — |
+| Saídas / exclusão definitiva | o exemplar saído e quando | nada | linha de saída (id, titular, variante, idioma, entrada, saída) | exata após a ativação | saídas anteriores à ativação: **perdidas** |
+| Identidade estável | id imutável | `physical_card.id` uuid | — | sim | — |
+| Correção retroativa (carta errada) | intenção | não existe (é saída + entrada) | motivo opcional na saída (exige mudança de RPC, futuro) | posição sim; intenção não | fechamentos passados mantêm a carta errada |
+| Duplicação (clique duplo) | chave de idempotência | não existe em `add_physical_cards` | — | posição sim (eram dois exemplares) | depende da RPC, fora da F1 |
+| Transação rejeitada / parcial | atomicidade | registro no **mesmo** gatilho/transação | — | rollback desfaz os dois | — |
+| Concorrência | ordem | `now()` da transação | — | posição é conjunto: ordem irrelevante, só o lado do corte | — |
+| Alteração direta por `service_role`/admin | bloqueio ou registro | nada | **guardas** (impedir UPDATE de variante, idioma, inventário e `created_at`; impedir TRUNCATE) | — | gatilho desligado (`session_replication_role`) escapa → verificação diária (abaixo) |
+| Mudança de metodologia | impressão da regra | — | impressão em cada referência | detectável | separação só com "ponte" (§35.6) |
+| Disponibilidade de preço | referência por dia | observações imutáveis; mapeamento/ativo sem histórico (E6) | referência diária por variante | exata desde a ativação | antes disso: aproximada |
+
+**Gatilho não basta sozinho [R]:** (i) gatilho por instrução com tabela de transição (lote = uma escrita); (ii) guardas contra UPDATE/TRUNCATE; (iii) verificação diária: contagem e impressão (md5 dos ids ordenados) da posição por titular, gravadas no corte e conferidas contra a reconstrução — divergência = alarme e dia marcado; (iv) exclusão de conta trata as linhas de saída geradas pela própria exclusão (§35.7). **Eventos × fotografias:** fotografia completa diária por titular é a alternativa B da §34 (inviável); checkpoint **seletivo** (contagem + impressão) custa ~1 linha por titular por dia e cobre a auditoria.
+
+### 35.6 G5 — Decomposição
+
+Avaliação: **V = Σᵢ qᵢ · uᵢ**, com **uᵢ = round(pᵢ · rᵢ, 2)** (BRL manual: u = p). Parcelas calculadas sobre **valores unitários arredondados contrafactuais**, para fechar ao centavo.
+
+| Item | q₀→q₁ | p₀→p₁ (USD) | r₀→r₁ | Observação | u₀ → u₁ | Situação |
+|---|---|---|---|---|---|---|
+| A | 2→2 | 10,00→12,00 | 5,00→5,50 | nova | 50,00 → 66,00 | mantido, reobservado |
+| E | 1→1 | 4,00→4,00 | 5,00→5,50 | **a mesma** | 20,00 → 22,00 | liquidação da PTAX |
+| F | 3→4 | 1,00→1,00 | 5,00→5,00 | a mesma | 5,00 → 5,00 | +1 exemplar |
+| B | 0→1 | —→3,00 | —→5,50 | | — → 16,50 | entrada |
+| D | 1→0 | 4,00→— | 5,00→— | | 20,00 → — | saída |
+| C | 1→1 | sem → geral | | | — → 11,00 | cobertura |
+
+V₀ = 100,00 + 20,00 + 15,00 + 20,00 = **155,00**; V₁ = 132,00 + 22,00 + 20,00 + 16,50 + 11,00 = **201,50**; ΔV = **46,50**.
+
+Ordem: ① inventário → ② cobertura → ③ preço USD à taxa antiga → ④ câmbio das observações novas → ⑤ liquidação.
+
+| Parcela | Fórmula | Valor | Natureza |
+|---|---|---|---|
+| ① Inventário | B: 16,50 · D: −20,00 · F: (4−3)×5,00 | **+1,50** | identificável |
+| ② Cobertura | C: 11,00 − 0 | **+11,00** | identificável |
+| ③ Preço USD | A: 2 × (round(12,00×5,00) − round(10,00×5,00)) | **+20,00** | **convenção** (ordem) |
+| ④ Câmbio embutido | A: 2 × (round(12,00×5,50) − round(12,00×5,00)) | **+12,00** | **convenção** (ordem) |
+| ⑤ Liquidação | E: 1 × (22,00 − 20,00) | **+2,00** | identificável |
+| Resíduo | | **0,00** (soma telescópica) | — |
+
+Total: 1,50 + 11,00 + 20,00 + 12,00 + 2,00 = **46,50 ✓**. **Reconciliação aritmética ≠ identificação causal:** em A, invertendo a ordem (câmbio antes): câmbio 2×(55,00−50,00) = 10,00 e preço 2×(66,00−55,00) = 22,00; repartição simétrica (Shapley): 21,00 e 11,00. O termo cruzado 2×(2,00×0,50) = 2,00 é o que muda de dono — por isso ③ e ④ são **atribuídas por convenção** e devem aparecer juntas como "variação das cotações", com a divisão como detalhe rotulado. **Indeterminados:** mudança de metodologia (separável só com uma "ponte": no dia da mudança, calcular o fechamento pelas duas regras) e troca de produto/mapeamento da referência (**identificável** se a referência diária guardar o produto aplicado — vira parcela "troca de fonte").
+
+O exemplo da §34.6 (R$ 120,00 → 159,50) reconcilia, mas tratava câmbio como "exato por convenção" sem explicitar o arredondamento e ignorava a liquidação.
+
+### 35.7 G6 — Ciclo de vida dos dados
+
+Requisitos funcionais [R] (nada implementado; não existe exclusão de conta hoje, E9):
+1. **Pessoal × compartilhado:** referência diária por variante não tem titular (não é dado pessoal, preservada); linhas de saída, verificações diárias e fechamentos por titular são pessoais.
+2. **Titular ativo:** histórico visível só para ele; exportável; **apagar meu histórico** disponível sem apagar a conta [D].
+3. **Exclusão da conta:** remove todas as linhas pessoais da F1 na mesma transação que remove o inventário (chave do titular com `ON DELETE CASCADE`); as saídas geradas pela própria remoção dos exemplares são apagadas no mesmo passo (resultado líquido zero).
+4. **Registros operacionais:** execuções guardam contagens e duração, **nunca** ids de titular.
+5. **Falha:** transação única (tudo ou nada); se houver etapas externas (imagens), máquina de estados idempotente e retomável.
+6. **Evidência de conclusão:** consulta de verificação (zero linhas F1 do titular) + recibo sem dado pessoal [D: o que o recibo pode conter].
+7. **Retenção:** não indefinida por padrão; proposta: enquanto a conta existir, com política escrita [D]; backups e recuperação pontual mantêm dados apagados até expirarem — informar.
+
+Decisões de privacidade para avaliação específica: base legal e finalidade (LGPD), prazo para contas inativas, conteúdo do recibo, comunicação sobre backups.
+
+### 35.8 G7 — Escala e F1-A1 mínima
+
+**Hipóteses [H]** (não medições): 100 mil contas, 60% com inventário, 30% ativas no mês; titular médio 1.800 exemplares / 720 itens (80% × 1.000 + 20% × 5.000); saídas = 10% dos exemplares por ano (~180 por titular); bytes por linha com índice: referência ~140 B, saída ~250 B, verificação ~120 B, fechamento ~200 B; fator real (índices, inchaço, WAL) **×2 a ×3** — o próprio `physical_card` mostra ~15× entre linha e tabela (E10). Retentativas não geram linhas (`ON CONFLICT DO NOTHING`); execuções 400 dias.
+
+| Componente | Linhas/ano | Lógico/ano | Depende de usuários? |
+|---|---|---|---|
+| Referência diária por variante | 38.253 × 365 ≈ 14 M | ~2 GB | não |
+| Saídas | 60 mil × 180 ≈ 11 M | ~2,7 GB | sim |
+| Verificação diária por titular | 60 mil × 365 ≈ 22 M | ~2,6 GB | sim |
+| Fechamento por titular (cache, só ativos) | 30 mil × 365 ≈ 11 M | ~2,2 GB | sim |
+| **Total** | | **~9,5 GB lógico (≈ 20–30 GB real)** | |
+
+Hoje (1 titular com cartas): ~2 GB/ano, quase tudo a referência compartilhada. A estimativa de ~17 GB da §34.7 supunha fechamento diário para todos e saldo inicial por exemplar. **Processamento:** referência = uma instrução por noite (custo **não medido** — gate da F1-A1); fechamentos por titular calculados **sob demanda** (posição muda pouco; valor = Σ quantidade × referência do dia) e guardados como cache, em vez de varrer 108 M exemplares toda noite.
+
+**F1-A1 mínima [R]** — preserva tudo o que seria perdido sem ela e nada que possa ser derivado depois:
+1. registro de saídas de exemplar (gatilho por instrução, mesma transação) + guardas de UPDATE/TRUNCATE;
+2. referência diária por variante, capturada às 00h05 com filtro de conhecimento, guardando observação/produto aplicados, preço e moeda de origem, taxa e data, base, BRL, impressão da regra, `capturado em`;
+3. verificação diária por titular (contagem + impressão da posição);
+4. registro de execuções (sem dado pessoal), trava consultiva, idempotência;
+5. leitura nenhuma para o cliente; nenhuma tela.
+
+Valida-se sozinha: paridade da referência com a 3989 (§35.4), reconstrução da posição = verificação gravada, isolamento (nenhum grant ao cliente), N1/N2. **F1-A2** (fechamentos por titular, derivados e reconstruíveis desde a ativação), **F1-B** (decomposição) e **F1-C** (tela) vêm depois, sem perda — tudo o que precisam já estará guardado.
+
+### 35.9 Contradições com a §34
+
+1. §34.2/§34.6: "a taxa só muda quando o preço é reobservado" — **incompleto**: há a liquidação da PTAX (E4).
+2. §34.6: câmbio "exato por convenção" — a parcela de câmbio das observações novas é **atribuída por convenção**; só a liquidação é identificável; o arredondamento por unidade precisa entrar no cálculo.
+3. §34.7: saldo inicial e registro de entradas — **desnecessários** (§35.5); só saídas.
+4. §34.7: ~17 GB/ano — revisto para ~9,5 GB lógico com hipóteses explícitas (§35.8), cálculo por titular sob demanda.
+5. §34.5 item 10: "função canônica de avaliação" — a seleção já está no banco (E1); o risco real é a versão "no instante t" divergir da 3989, tratado pelo plano da §35.4.
+6. §34.10 Q-F5 "lacuna na F1-A": com o inventário reconstruível, só a **referência** de um dia perdido falta; ela é reconstruível pelos dados imutáveis, com resíduo dos estados sem histórico (E6).
+
+### 35.10 Matriz de decisões (parecer; **nenhuma aprovada**)
+
+| ID | Proposta revisada | Classificação |
+|---|---|---|
+| Q-F1 | D revista (D″): saídas + referência diária compartilhada + verificação; fechamentos derivados | **Aprovável com ressalva** (gates da F1-A1) |
+| Q-F2 | Competência = dia de Brasília; corte 00h00; referência 00h05 com filtro de conhecimento; inventário reconstruído; `capturado em` sempre gravado | **Aprovável agora** (contrato funcional) |
+| Q-F3 | B para seleção/conversão + C para a soma, com o plano de equivalência | **Pendente de evidência** (paridade e tempo da captura) |
+| Q-F4 | Só saídas, gatilho por instrução + guardas + verificação diária | **Aprovável com ressalva** (desenho na rodada A, STD-005) |
+| Q-F5 | Referência perdida: reconstruir até 7 dias, marcada "reconstruída" com resíduo; depois, lacuna | **Pendente de decisão** (contraria a regra P8-H "nunca retroativo") |
+| Q-F6 | Categorias ①–⑤ + troca de fonte + ponte metodológica; ③+④ mostradas juntas | **Aprovável com ressalva** (convenção declarada) |
+| Q-F7 | Manter a regra; nomear a liquidação; sem total analítico em BRL | **Aprovável agora** (manter) · indicador analítico **não recomendado** por ora |
+| Q-F8 | Requisitos §35.7; sem retenção indefinida por padrão | **Pendente de evidência** (política de privacidade e processo de exclusão de conta) |
+| Q-F9 | 30 dias grátis; histórico e explicação Premium | **Aprovável com ressalva** (diretriz, sem compromisso técnico) |
+
+**Riscos bloqueantes para a F1-A1:** paridade da referência no instante t não demonstrada; tempo da captura das 38 mil variantes não medido; desenho das guardas sem auditoria. **Bloqueante antes da tela pública (F1-C), não da F1-A1:** processo de exclusão de conta. **Não bloqueantes:** estados sem histórico (5 min de exposição); transações de `service_role` sem limite de tempo (mitigado pela espera e pela verificação de transações abertas); liquidação da PTAX explicada na interface; saídas anteriores à ativação perdidas.
+
+### 35.11 Contrato funcional proposto (PROPOSTO)
+
+1. O histórico começa na ativação da F1-A1; **nenhum passado é estimado**.
+2. Cada dia de Brasília tem no máximo uma referência por variante e um fechamento por titular, **imutáveis**.
+3. Valor do fechamento = Σ exemplares em posse às 23h59min59s × referência conhecida até o corte, pela metodologia oficial (sem mudança).
+4. Inventário reconstruído por `created_at` + saídas registradas; verificação diária obrigatória.
+5. Todo fechamento leva competência, `capturado em`, `conhecimento até`, impressão da regra e cobertura (quantitativa e monetária).
+6. Ausência de preço nunca vale zero; dia sem referência é lacuna ou "reconstruído" (Q-F5), nunca interpolado.
+7. Variação apresentada em: inventário · cobertura · variação das cotações (preço USD e câmbio embutido, por convenção) · liquidação da PTAX · troca de fonte · mudança de regra.
+8. Dados pessoais somem com a conta; referências compartilhadas permanecem.
+
+## 36. F1-A1 — Provas de viabilidade da fundação patrimonial — DASH-V1-F1-A1-PREFLIGHT-01 (2026-12-04)
+
+**Natureza:** somente leitura (transações `BEGIN READ ONLY … COMMIT`, nenhuma escrita, nenhuma função criada) + documentação. **F1-A1 não implementada; nenhum registro patrimonial; nenhuma captura.** §§34–35 preservadas. Legenda: **[M]** medição real · **[P]** plano/desenho · **[Est]** estimativa · **[H]** hipótese. Para chamar a 3989 fora da aplicação, cada transação de leitura definiu localmente um JWT sintético (`set_config(..., true)`, sub fictício, sem usuário real) — a 3989 só exige `auth.uid()` não nulo e não devolve dado pessoal.
+
+### 36.1 P1 — Equivalência com a 3989
+
+**Contrato da 3989 [E]:** entrada `uuid[]` (≤ 100 variantes, 1 dimensão); saída por variante: `has_pricing`, `brl_amount`, `source_amount`, `source_currency`, `fx_status`, `printing_label`, `price_basis` (VARIANT/CARD_FALLBACK), `price_origin` (AUTOMATIC/MANUAL), `observed_at`. Regra: última MARKET/NM por (`observed_at`, `created_at`, `id`) desc entre produtos ativos da variante com mapeamento, identidade PRIMARY e fonte confirmados/ativos; PTAX `BCB_PTAX` com `rate_date ≤` data UTC da observação; `round(preço × taxa, 2)`; sem referência utilizável → `get_cards_pricing_summary` (hierarquia de 7 printings sobre todos os produtos da carta, depois `pricing_latest_manual_price`).
+
+**Função temporal proposta [P]:** `referência(variante, t)` = a mesma regra com **filtro de conhecimento `created_at ≤ t`** em `pricing_observation`, `pricing_fx_rate` e `pricing_manual_price`; estados sem histórico (produto ativo, mapeamento, identidade, fonte) lidos como estão no snapshot da leitura. Saída = a da 3989 + identidade da observação e do produto aplicados, taxa e `rate_date`.
+
+**Execução [M]:** réplica em SQL puro (CTEs, sem DDL) comparada com a 3989 **na mesma instrução** (mesmo snapshot), `t = now()`, em 4 fatias cobrindo **38.253 de 38.253 variantes**, campo a campo (`has_pricing`, `brl_amount`, `source_amount`, `source_currency`, `fx_status`, `printing_label`, `price_basis`, `price_origin`, `observed_at`) + linhas ausentes (FULL JOIN):
+
+| Fatia | Variantes | Divergências | VARIANT | Geral automático | Manual | Sem preço | Câmbio indisponível | Tempo |
+|---|---|---|---|---|---|---|---|---|
+| 1–2.000 | 2.000 | **0** | 1.799 | 175 | 1 | 25 | 2 | 3,5 s |
+| 2.001–20.000 | 18.000 | **0** | 16.094 | 1.644 | 11 | 251 | 16 | 87,7 s |
+| 20.001–29.000 | 9.000 | **0** | 8.049 | 824 | 2 | 125 | 3 | 46,7 s |
+| 29.001–38.253 | 9.253 | **0** | 8.254 | 850 | 4 | 145 | 6 | 51,1 s |
+| **Total** | **38.253** | **0** | 34.196 | 3.493 | 18 | 546 | 27 | |
+
+Arredondamento: as duas usam `numeric` e `round(…, 2)` — nenhuma diferença de arredondamento possível; a aplicação converte valores de 2 casas em centavos (`Math.round(brl×100)`), exato.
+
+**Filtro de conhecimento em instantes passados [M]** (sem oráculo da 3989 no passado; prova de explicabilidade):
+- **PTAX provisória → regularizada:** réplica em `t = 04/12 21:59 UTC` × `22:01 UTC` (PTAX de 04/12 gravada às 22:00:03): **7.181 variantes** mantiveram a mesma observação e trocaram a taxa de 03/12 para 04/12; 7.169 mudaram o BRL; soma +R$ 5.001,85 (1 unidade de cada); nenhuma observação nova no intervalo.
+- **Janela de 24 h:** 38.253 variantes; 9.558 trocaram de observação, **100% explicadas** por observações gravadas no intervalo; 0 mudanças de valor sem causa.
+
+**Lacunas [E]:** empates não ocorrem nos dados reais (0 empates de `observed_at` no mesmo produto; 0 entre produtos da mesma variante) — o desempate por `created_at`/`id` é idêntico no texto, mas **não foi exercitado**; inativação de produto, rejeição de mapeamento e preço ≤ 0 não têm ocorrência atual. Pelas regras da V1-13 não há banco descartável: essas bordas vão para o harness da rodada A, executado só no TEST autorizado (STD-005). No passado não há oráculo: a equivalência depois da ativação será mantida por comparação diária `referência(variante, now())` × 3989 no próprio job.
+
+**Conclusão:** a seleção temporal **reproduz a 3989 no instante equivalente** para todo o catálogo atual (executado e verificável); as bordas sem ocorrência real continuam **não provadas**.
+
+### 36.2 P2 — Capacidade da captura compartilhada
+
+| Item | Valor | Tipo |
+|---|---|---|
+| Variantes elegíveis | 38.253 (35.373 com produto ativo) | M |
+| Com referência | 37.707 (34.196 variante + 3.511 geral, dos quais 18 manuais) | M |
+| Sem referência | 546 | M |
+| Tempo — catálogo inteiro, réplica sozinha | **48,6 s** (uma instrução) | M |
+| Tempo — 3989 + réplica, por fatia | 3,5 s (2 mil, morno) a 87,7 s (18 mil, frio) | M |
+| Tempo — duas réplicas do catálogo (instantes diferentes) | 30,5 s e 62,0 s | M |
+| Custo marginal | ~1,3–4,9 ms por variante (morno → frio) | M |
+| Linha da referência | 168 B de dados; ~230 B com cabeçalho e chave primária | M (`pg_column_size`) + Est |
+| Volume | 38.253 × 365 ≈ 14 M linhas ≈ **3,2 GB/ano** (§35.8 estimava ~2 GB) | Est |
+| Índices | os existentes servem à leitura (`ix_pricing_observation_latest_lookup`, `ix_pricing_product_card_variant_id`); a tabela nova precisa só da chave (competência, variante) | P |
+| Crescimento do catálogo | +31.803 variantes em 90 dias (carga inicial), +242 em 30 dias; custo linear: 100 mil variantes ≈ 2–8 min | M + Est |
+| Rotinas vizinhas | dispatcher de preços `*/5`; R2-F 00h05; P8-H 00h10 (Brasília); PTAX 19h | M (`cron.job`) |
+| Dependência JustTCG | a captura lê o que já está no banco; atraso da fonte = referência mais antiga, nunca falha da captura | E |
+| Execução simultânea | trava consultiva + chave (competência) | P |
+
+Medições feitas à noite, fora do horário proposto e sem carga de captura concorrente — **nenhum valor foi extrapolado de um único cenário**: há 7 medições, frias e mornas.
+
+**Janela [P]:** início 00h15 (depois de R2-F e P8-H), novas tentativas a cada 15 min, prazo 03h00. **Sucesso:** uma transação; linhas = `count(card_variant)` do snapshot; soma de controle e contagens por base gravadas; comparação com a 3989 sem divergência; duração < 10 min (limite próprio do job). **Falha:** qualquer divergência, contagem diferente, tempo esgotado ou transação de escrita aberta desde antes do corte no prazo → nada gravado, execução registrada como falha, nova tentativa; depois das 03h00, dia sem referência (Q-F5).
+
+### 36.3 P3 — Matriz dos caminhos de alteração de exemplares
+
+Inventário completo **[M]** de funções do banco com `INSERT`/`UPDATE`/`DELETE` em `physical_card` (todas as ocorrências), SQL dinâmico (nenhuma função monta SQL com `physical_card`), privilégios, políticas, gatilhos e código da aplicação/Edge Functions (nenhuma escrita direta).
+
+| Operação | Evidência atual | Risco | Proteção necessária | Impacto | Teste futuro |
+|---|---|---|---|---|---|
+| Entrada unitária/lote/importação: `register_physical_cards_bulk`, `register_card_set_bulk` → `bulk_register_physical_card_items` (INVOKER) | `created_at` = padrão `now()`; nenhum INSERT informa `created_at`; lote numa transação | `created_at` alterável por SQL direto | bloquear UPDATE de `created_at` | nenhum | UPDATE de `created_at` recusado |
+| `add_physical_cards` (legada) | sem EXECUTE para anon/authenticated/service_role | — | — | — | grants inalterados |
+| Saída individual: `remove_my_physical_card` | DELETE definitivo; bolso cai em cascata; alocação em coleção impede | saída sem rastro | gatilho AFTER DELETE por instrução (tabela de transição) | +1 escrita por saída | DELETE gera 1 linha; rollback gera 0 |
+| Saída em lote | **não existe** função; DELETE em massa só por SQL direto (`postgres`) | lote administrativo sem rastro | o mesmo gatilho (por instrução) | — | DELETE de N gera N |
+| Condição / local / organização: `set_my_physical_cards_condition`, `set_physical_cards_storage` (2 versões), `organize_my_collection_storage` (2 versões) | únicos SETs: `condition_code` e `storage_container_id` | — | bloquear UPDATE de `card_variant_id`, `language_id`, `inventory_id`, `created_at` | nenhum (nenhuma função os altera) | UPDATE desses campos recusado |
+| Movimentação entre coleções | `collection_allocation` (não altera o exemplar) | — | — | — | — |
+| `TRUNCATE` | `service_role` e `postgres` têm o privilégio; nenhum gatilho de TRUNCATE | apagamento total sem rastro | gatilho BEFORE TRUNCATE que recusa | nenhum uso conhecido | TRUNCATE recusado |
+| Administração/harness (`postgres`) | 9 pacotes de prova do repositório apagam exemplares de teste | saída sem rastro se gatilhos desligados (`session_replication_role = replica`) | não desligar gatilhos; verificação diária detecta | rotinas de teste passam a gerar saídas | divergência de verificação acusada |
+| Concorrência | `FOR UPDATE` na remoção; posição é conjunto | — | — | — | duas remoções do mesmo exemplar → 1 linha |
+| Reversão | gatilho na mesma transação | — | — | — | rollback não deixa linha |
+| Catálogo/mapeamento | `physical_card → card_variant` RESTRICT; guarda de variante ativa | — | — | — | — |
+
+**Conclusão:** todos os caminhos são conhecidos por classe; registrar **só as saídas** basta, **desde que** as guardas existam (variante, idioma, inventário e `created_at` imutáveis; TRUNCATE recusado). Escape restante: gatilhos desligados por um administrador — detectado pela verificação, não impedido.
+
+### 36.4 P4 — Modelo temporal final
+
+1. **Competência D:** de 00:00:00 de D a 00:00:00 de D+1, `America/Sao_Paulo` (UTC−3, sem horário de verão); **corte** = D+1 03:00:00 UTC.
+2. **Pertinência:** `created_at`/registro de saída = `now()` = **início** da transação; o servidor não guarda o instante do commit (`track_commit_timestamp = off` [M]). Uma operação pertence a D se a sua transação **começou antes do corte e foi confirmada**. Isso **não** é "o estado visível às 23:59:59": uma transação iniciada às 23:59:59,9 e confirmada às 00:00:00,4 entra em D. A diferença é limitada à duração da transação (≤ ~16 s no caminho do colecionador) e é **determinística** — declarada, não escondida.
+3. **Consolidação:** a captura só lê depois que nenhuma transação de escrita iniciada antes do corte estiver aberta (`pg_stat_activity`: `xact_start < corte` e `backend_xid` não nulo; a função dona tem `pg_read_all_stats` [M]). Isso cobre `service_role` (sem limite de tempo [M]). O horário 00h15 é operacional; **a consistência vem dessa espera**, não do horário.
+4. **Referência:** capturada a partir de 00h15 com `created_at < corte`; estados sem histórico lidos na captura e **marcados**: variantes cujo produto, mapeamento, identidade ou fonte têm `updated_at ≥ corte` saem com o indicador "estado alterado após o corte".
+5. **Observações depois do corte:** pertencem ao dia seguinte (19,8% chegam depois do dia observado, §35.1).
+6. **Atraso:** novas tentativas até 03h00; a competência nunca muda; `capturado em` registra o instante real.
+7. **Falha:** transação única, tudo ou nada; registro da execução sem dado pessoal.
+8. **Duplicação:** chave (competência) na referência e (competência, inventário) na verificação; `ON CONFLICT DO NOTHING`; trava consultiva.
+9. **Identidade da captura:** `run_id`, competência, corte, `capturado em`, impressão da regra (md5 das funções de seleção), contagens e soma de controle.
+
+### 36.5 P5 — Reprodutibilidade
+
+Reavaliar D depois do fato = posição(D) × referência gravada de D. A posição é recalculável (dados imutáveis + saídas); a referência **não** é recalculável com exatidão (estados sem histórico; liquidação da PTAX — 7.181 variantes mudaram de BRL em 2 min sem observação nova [M]). Por isso a referência é **gravada e imutável**.
+
+| Evento posterior a D | Efeito em D | Por quê |
+|---|---|---|
+| Entrada | nenhum | `created_at ≥ corte` |
+| Saída | nenhum | o exemplar está nas saídas com entrada < corte ≤ saída |
+| Mudança de preço / observação atrasada | nenhum | referência gravada |
+| Regularização da PTAX | nenhum em D; aparece em D+1 como liquidação | taxa e `rate_date` gravadas |
+| Cobertura / mapeamento | nenhum | base, produto e observação gravados |
+| Correção de cadastro | nenhum (D mantém a carta errada) | saída + entrada; intenção não registrada |
+| Nova versão da regra | nenhum; dias seguintes com outra impressão | impressão por referência |
+
+**Campos imutáveis [P]:** competência, corte, `capturado em`, observação e produto aplicados (ou origem manual/geral), preço e moeda de origem, taxa e `rate_date`, BRL, base, origem, rótulo de printing, impressão da regra, indicador de estado alterado; por inventário, contagem e impressão da posição. **Limites:** posições anteriores à ativação; referências de dias sem captura (reconstruíveis só aproximadamente); intenção de correções.
+
+### 36.6 P6 — Custo de reconstrução sob demanda
+
+Medido sobre o maior inventário (o único com cartas: 1.922 variantes, 4.767 exemplares) **só com agregados**, sem ler conteúdo de outros titulares; não há inventários de outros portes para comparar [M].
+
+| Período | Recalcular dos preços brutos (sem referência gravada) | Com referência gravada (aproximação medida) |
+|---|---|---|
+| 1 fechamento | **5,3 s** [M] | ~2 mil buscas por índice, ~10 ms [Est] |
+| 7 dias | ~37 s [Est] | ~60 ms [Est] |
+| 30 dias | ~2,7 min [Est] | ~0,25 s [Est] |
+| 90 dias | ~8 min [Est] | ~0,75 s [Est] |
+| 1 ano | ~32 min [Est] | **709.560 buscas em 3,0 s** [M, aproximação: busca por variante em `pricing_product`] |
+
+Conclusão: sem referência gravada, a reconstrução é inviável sob demanda — confirma a F1-A1. Com ela, até 90 dias é barato por consulta; 1 ano custa segundos por titular — um cache derivado (F1-A2) só se justifica para períodos longos ou muitos acessos. `pricing_observation` tem 1,79 M linhas / 1,18 GB e cresce ~18–31 mil por dia; o filtro `created_at ≤ t` não usa índice, mas só descarta as poucas observações mais novas que t. Nenhum cache foi criado.
+
+### 36.7 P7 — Segurança e ciclo de vida
+
+| Dado | Pessoal? | Chave | Eliminação |
+|---|---|---|---|
+| Referência diária por variante | não | (competência, variante) | não se aplica; retenção do catálogo |
+| Saídas | sim | `inventory_id` (sem `owner_user_id`) | `ON DELETE CASCADE` de `inventory` |
+| Verificação por inventário | sim | (competência, `inventory_id`) | idem |
+| Execuções | não | `run_id` | 400 dias; só contagens |
+| Fechamentos derivados (futuro) | sim | inventário | idem |
+
+Requisitos [P]: tabelas no esquema interno, sem grant ao cliente, RLS ligado sem política; funções `SECURITY DEFINER` com `search_path = ''`, `REVOKE` de PUBLIC/anon/authenticated; nenhuma nova restrição `RESTRICT` que dificulte excluir uma conta; numa futura exclusão (remover exemplares → remover inventário), as saídas geradas pela própria remoção somem na cascata (resultado líquido zero).
+
+**Impedimento antes da ativação:** hoje não existe exclusão de conta (`inventory`/`collection` → `auth.users` RESTRICT). A F1-A1 cria dados pessoais novos (saídas e verificações) sem um caminho de eliminação em produção; falta a decisão Q-F8 (política de retenção) e um roteiro operacional de eliminação manual por inventário enquanto o processo de conta não existir.
+
+### 36.8 Matriz de prontidão
+
+| Prova | Estado | Evidência | Risco residual |
+|---|---|---|---|
+| P1 — Equivalência | **PENDENTE** | §36.1: 38.253/38.253 sem divergência no instante atual; filtro de conhecimento explicado (24 h e PTAX) | empates, produto inativado, mapeamento rejeitado e preço ≤ 0 sem ocorrência real — prova no harness em TEST |
+| P2 — Captura | **PASS** | §36.2: 48,6 s no catálogo inteiro; 7 medições | carga no horário real não medida; ~3,2 GB/ano |
+| P3 — Saídas | **PASS** | §36.3: inventário completo dos caminhos | depende das guardas; gatilhos desligados por admin só são detectados |
+| P4 — Corte | **PASS** | §36.4 | semântica de início da transação (≤ ~16 s), declarada |
+| P5 — Replay | **PASS** | §36.5 + liquidação medida | posições anteriores à ativação; dias sem captura |
+| P6 — Custo | **PASS** | §36.6 | um só inventário real; parte das medições é aproximação |
+| P7 — Segurança | **PENDENTE** | §36.7 | sem política de retenção aprovada nem roteiro de eliminação |
+
+**Menor conjunto para liberar a F1-A1:**
+1. **P1:** harness da rodada A com casos sintéticos (empate em `observed_at` e `created_at`; produto inativado e mapeamento rejeitado depois de t; preço ≤ 0; manual em BRL; fim de semana/feriado; observação 21h–24h; PTAX antes e depois de publicada), executado só no TEST autorizado, com zero divergência.
+2. **P7:** decisão Q-F8 (retenção: enquanto o inventário existir) + roteiro de eliminação manual por inventário, aprovados pelo proprietário.
+
+### 36.9 Especificação mínima da F1-A1 (rascunho — não executável até P1 e P7)
+
+- **Objetos (esquema interno):** referência diária por variante; saídas de exemplar; verificação diária por inventário; execuções.
+- **Gatilhos em `physical_card`:** AFTER DELETE por instrução (saídas); BEFORE UPDATE que recusa mudança de variante, idioma, inventário e `created_at`; BEFORE TRUNCATE que recusa.
+- **Job (a partir de 00h15, tentativas a cada 15 min até 03h00):** espera de transações abertas → referência com filtro de conhecimento → comparação com a 3989 → verificação **só dos inventários com entrada ou saída no dia** (os demais não mudam) → registro da execução.
+- **Ativação em fases:** (a) guardas + saídas; (b) 7 dias de referência em modo sombra, com comparação diária e sem leitura; (c) verificação diária; (d) só depois liberar a F1-A2.
+- **Reversão operacional:** desagendar o job; os gatilhos de guarda podem sair sem perda; tabelas preservadas (nunca apagadas sem decisão); nenhuma tela depende delas.
+- **Gates:** pacote completo da rodada A do STD-005 (migration, rollback, PRE/POST, static check com mutações, V01–V14), N1/N2 e auditoria independente.
+
+## 37. F1-A1 — Fechamento dos gates de equivalência, corte e ciclo de vida — DASH-V1-F1-A1-GATES-02 (2026-12-04)
+
+**Natureza:** leitura no LIVE + documentação. **Nenhuma escrita, nenhum objeto criado, modo TEST não aberto, F1-A1 não implementada, nenhuma captura.** §§34–36 preservadas. Artefatos de prova (somente leitura): `database/proposals/2026-12-04-f1-a1-gates/`.
+
+### 37.0 Divergência sinalizada — "TEST autorizado"
+
+O pedido previa um harness "no TEST autorizado". Estado real [M]: o TEST do STD-005 §6 é um **modo da barreira dentro do próprio LIVE**, com identidades de teste registradas e autorização específica (identidades, janela, roteiro). Hoje: `v1_13_barrier_state.mode = OPEN` (abertura funcional de 28/11, G5) e **0 identidades TEST**; nenhuma janela ou roteiro foi autorizado. Além disso, os casos do GATE A exigem dados sintéticos nas tabelas **globais** de Pricing (observações, produtos, mapeamentos, PTAX), que o TEST não isola — gravá-los afetaria o valor exibido a todos. **Não há ambiente onde esse harness possa escrever sem tocar no LIVE.** Substituição adotada, dentro da autorização ("consultas de leitura no LIVE"): a **mesma réplica** da 3989 executada sobre **mundos sintéticos em CTEs** (`VALUES`), numa transação somente leitura que não lê nem escreve tabela alguma. Os testes que dependem de escrita concorrente (GATE B2) **não foram executados**. Achado colateral: a verificação V02 do STD-005 exige barreira `CLOSED`, mas a barreira está `OPEN` desde 28/11 — o pacote da F1-A1 precisará definir o critério de barreira aplicável [D].
+
+### 37.1 GATE A — Equivalência e casos de borda
+
+**Versões [M]:** `get_card_variants_pricing_summary` md5 `e253fcc5…6b8a` (= arquivo canônico da 3989), `get_cards_pricing_summary` `7bc92ffa…fe39`, `pricing_latest_manual_price` `c7611dc8…892f`; todas `SECURITY DEFINER`, `STABLE`, `search_path=''`.
+
+**Três provas separadas:**
+1. **Equivalência atual** (réplica × 3989 no mesmo snapshot): §36.1 — 38.253/38.253, 0 divergências em 9 campos.
+2. **Corretude histórica** (réplica × expectativas independentes): harness abaixo, 22 asserções, **22 PASS**. Mundo 1 = estado no instante da captura; mundo 2 = o mesmo depois de inativar um produto e rejeitar um mapeamento. Instantes: A = 19/11 21h UTC (antes da PTAX de 19/11), B = 19/11 23h UTC (depois), C = 24/11 03h UTC (corte de 23/11), D = 25/11 12h UTC. PTAX sintéticas: 18/11 5,00 · 19/11 5,10 · 20/11 feriado · 23/11 5,30 · 24/11 5,40; fonte `OTHER` 9,99 em 19/11 (deve ser ignorada).
+3. **Reprodutibilidade** (referência gravada × recálculo posterior): casos 02 e 03 — o recálculo depois da mudança de estado dá "sem preço", a referência capturada no instante continua 40,00/45,00; casos 09 e 16 — o mesmo dia recalculado mais tarde muda de valor. Logo, só a referência **gravada** reproduz o fechamento.
+
+| # | Caso | Instante | Esperado (contrato) | Observado | |
+|---|---|---|---|---|---|
+| 1 | `observed_at` igual, `created_at` diferente | B | 12,00 × 5,10 = 61,20, observação mais recente na gravação | 61,20 | PASS |
+| 1b | `observed_at` e `created_at` iguais | B | vence o maior `id` (preço menor, 10,00) → 51,00 | 51,00 | PASS |
+| 2a/2b | produto inativado depois | C, mundo 1/2 | 40,00 no instante; "sem preço" ao recalcular depois | 40,00 / sem preço | PASS (limite) |
+| 3a/3b | mapeamento rejeitado depois | C, mundo 1/2 | 45,00; "sem preço" ao recalcular | 45,00 / sem preço | PASS (limite) |
+| 4 | preço 0,00 | C | utilizável pela 3989 → R$ 0,00, **bloqueia o preço geral (7,00)**; a soma da aplicação exclui (≤ 0) | 0,00 VARIANT | PASS |
+| 5 | preço negativo | — | **impossível**: `CHECK (price >= 0)` em `pricing_observation` e `pricing_manual_price` [M] | não executável | n/a |
+| 6 | sem preço | C | tudo nulo | nulo | PASS |
+| 7 | fim de semana (+ LP e LOW mais novas) | C | PTAX de 19/11 → 51,00; LP e LOW ignoradas | 51,00 | PASS |
+| 8 | feriado (20/11) | C | PTAX de 19/11 → 51,00 | 51,00 | PASS |
+| 9 | 21h–24h de Brasília | C / D | data UTC 24/11: no corte, PTAX 23/11 → 53,00; depois, 24/11 → 54,00 | 53,00 / 54,00 | PASS |
+| 10 | PTAX antes da publicação | A | PTAX de 18/11 → 50,00 (`OTHER` ignorada) | 50,00 | PASS |
+| 11–12 | PTAX publicada, mesma observação | B | 51,00, mesma observação, taxa de 19/11 | 51,00 | PASS |
+| 13 | geral → específico | B / C | geral `Normal` 4,00 × 5,00 = 20,00; depois específico 9,00 × 5,10 = 45,90 | 20,00 / 45,90 | PASS |
+| 14 | específico → geral | B / C | específico 30,00; nova observação em EUR sem câmbio → geral 3,00 × 5,00 = 15,00 | 30,00 / 15,00 | PASS |
+| 15 | sem referência cambial | C | sem preço, `FX_RATE_UNAVAILABLE` | idem | PASS |
+| 16 | manual BRL; manual posterior | C / D | 25,00 MANUAL; depois 30,00 | 25,00 / 30,00 | PASS |
+| 17 | fonte inativa | C | tudo nulo | nulo | PASS |
+
+**Regras de desempate confirmadas:** por variante, (`observed_at`, `created_at`, `id`) decrescentes, dentro do produto e entre produtos; no preço geral, a hierarquia de 7 printings decide antes da data; manual por (`observed_at`, `created_at`, `id`). **Ausência:** sem observação → preço geral → manual → nada; câmbio ausente nunca vira zero. **Achado (não alterado):** um preço específico 0,00 é "utilizável" e esconde o preço geral — a F1 o grava como está, marcado; a soma o exclui (regra da aplicação).
+
+**Resultado: PASS** para a regra temporal (réplica). **Ressalva:** a função que for implementada precisa repetir este harness e a comparação com a 3989 antes de qualquer execução.
+
+### 37.2 GATE B — Competência e consistência temporal
+
+| | 1 — confirmado no corte | **2 — iniciada antes do corte e confirmada** | 3 — estado observado na captura |
+|---|---|---|---|
+| Semântica | o que estava confirmado às 00:00:00 | o que **começou** antes das 00:00:00 e foi confirmado (a qualquer momento) | o que estava confirmado na hora da captura |
+| Informação necessária | instante do commit de cada escrita | instante de início (`now()`) e saber que confirmou | só o estado na captura |
+| Disponível [M] | **não**: `track_commit_timestamp = off`; nenhum instante de commit gravado | **sim**: `created_at`/saída = `now()` = início da transação (medido: `now()` fica fixo enquanto o relógio anda 2 s na mesma transação); linha existente ⇒ confirmada | sim |
+| Reprodutível | não (não há como saber depois o que estava confirmado à meia-noite) | **sim**, dos dados imutáveis | não (muda com o horário da execução) |
+| Divergência do "estado à meia-noite" | — | só transações que começaram antes e confirmaram depois (≤ ~16 s no caminho do colecionador; sem limite para `service_role`) | entradas e saídas entre 00h e a captura |
+| Operação | exigiria ligar `track_commit_timestamp` (reinício, suporte da plataforma não verificado) e gravar o commit antes que se perca | barreira de transações abertas | trivial |
+| Para o colecionador | exata, mas indisponível | "inclui as operações feitas até 23h59min59s" — verdadeira | confusa (varia por dia) |
+
+**Recomendação [R]: opção 2**, descrita sem chamá-la de fotografia exata: *"Fechamento de D: considera as cartas adicionadas ou removidas por operações iniciadas até 23h59min59s (horário de Brasília) e os preços conhecidos pelo MMKYU até esse instante."* O `capturado em` real sempre acompanha.
+
+**B2 — concorrência: NÃO EXECUTADO** (exige duas sessões gravando em `physical_card`; sem TEST disponível — §37.0). O que já está demonstrado por leitura: `now()` = início da transação [M]; isolamento padrão `read committed` [M] ⇒ **a captura precisa rodar em `REPEATABLE READ`** (ou numa única instrução) para que todas as leituras usem o mesmo snapshot; `pg_stat_activity` mostra transações e `backend_xid` [M]. Comportamento esperado por construção, a provar no TEST: (a) iniciada antes e confirmada depois → entra em D; (b) iniciada depois → D+1; (c) iniciada antes e revertida → não existe; (d) concorrentes → posição é conjunto, ordem irrelevante; (e) captura com transação aberta → **espera**; (f) lote atravessando o corte → uma transação, um `now()`, inteiro em D.
+
+**B3 — linha do tempo única** (substitui 00h05 e 00h20 das §§35–36):
+
+| Momento (Brasília) | Papel |
+|---|---|
+| **00:00:00** | fim da competência D (corte = 03:00:00 UTC) |
+| a partir de 00:00 | **barreira**: nenhuma transação com `xact_start < corte` e `backend_xid` não nulo (exceto a própria) |
+| **00:15** | início do processamento (depois de R2-F 00h05 e P8-H 00h10); se a barreira não está satisfeita, encerra sem gravar |
+| na mesma transação (`REPEATABLE READ`) | captura das referências com `created_at < corte`; comparação com a 3989 em `now()`; verificação dos inventários com movimento |
+| commit | **publicação lógica** (o `run` fica `SUCCESS`; nada é lido por clientes na F1-A1) |
+| 00:30 … 02:45 | novas tentativas a cada 15 min |
+| **03:00** | fim da janela: sem captura de D → lacuna "barreira não confirmada" ou "falha"; nunca captura sem barreira |
+
+### 37.3 Critérios operacionais revisados
+
+- **Zero divergência com a 3989 só onde a comparação é equivalente:** no job, `referência(now())` × 3989 no mesmo snapshot. A referência gravada é `referência(corte)`, que **não** se compara com a 3989.
+- **Aceite histórico próprio:** toda variante com `referência(corte) ≠ referência(now())` precisa ser explicada por observação, PTAX ou manual gravados entre o corte e a captura, ou por estado marcado (`updated_at ≥ corte`); **inexplicadas = 0** (medido em §36.1: 9.558 mudanças em 24 h, 100% explicadas). Contagem = catálogo; soma de controle gravada; harness da §37.1 aprovado pela função implementada.
+- Mantidos: catálogo inteiro; janela noturna; tentativas; referências imutáveis; transação única (zero gravação parcial); falha registrada sem dado pessoal; nenhuma reconstrução inventada; nenhuma leitura pelo cliente.
+
+### 37.4 GATE C — Ciclo de vida
+
+**C1 — Dados:**
+
+| Dado | Pessoal? | Por quê |
+|---|---|---|
+| Referência diária por variante | **não** | catálogo; nenhuma ligação com pessoa |
+| Saídas de exemplar (inventário, exemplar, variante, idioma, entrada, saída) | **sim** | o inventário leva ao titular (`inventory.owner_user_id`); revela posse e movimentação de bens |
+| Verificação diária por inventário (contagem, impressão) | **sim** | idem, indireto |
+| `inventory_id`, `physical_card_id` | **sim** (pseudônimos) | reidentificáveis pelo controlador |
+| Execuções (contagens, duração, impressão da regra) | não | só agregados |
+| Falhas | não, **se** só contagens | ids de inventário em log tornariam o log pessoal — proibido |
+| Backups/PITR | sim, enquanto existirem | contêm as linhas acima |
+
+**C2 — Política mínima [R]:**
+- **Conta ativa:** dados da F1 mantidos enquanto o inventário existir; finalidade única (histórico do acervo do próprio titular); sem leitura de terceiros.
+- **Conta inativa:** sem eliminação automática enquanto não existir política de inatividade [D]; custo nulo (inventário sem movimento não gera linha).
+- **"Apagar meu histórico"** (sem apagar a conta): elimina saídas e verificações do inventário e grava um **marco de reinício** (data) — sem ele, a reconstrução por `created_at` inventaria um passado errado (cartas que saíram sumiriam dos dias anteriores). O histórico passa a começar no marco.
+- **Exclusão de conta / inventário:** remover o inventário elimina, em cascata, saídas, verificações e marco; as saídas geradas pela própria remoção dos exemplares somem na mesma transação.
+- **Logs:** só agregados, 400 dias. **Referências:** preservadas (não pessoais).
+- **Confirmação:** consulta de verificação (zero linhas do inventário) + registro da operação sem ids pessoais.
+- **Backups:** dados eliminados permanecem até a expiração do backup; numa restauração, reaplicar as eliminações registradas — o registro precisa identificar o inventário de forma não reversível [D].
+- **Para análise jurídica/privacidade (não concluída aqui):** base legal e finalidade (LGPD); prazo para inativos; conteúdo do registro de eliminação; comunicação sobre backups; tratamento de bens como dado patrimonial. **Ter o procedimento não equivale a conformidade legal.**
+
+**C3 — Roteiro manual de eliminação (não executado):**
+1. **Pré-condições:** pedido identificado; autorização escrita do proprietário citando o pedido; job da F1 fora de execução.
+2. **Acesso:** só `postgres`, pelo executor por arquivo (STD-005 §3); nenhuma RPC exposta.
+3. **PRE (gate, leitura):** resolve o inventário do titular; conta linhas da F1 desse inventário; confirma ausência de captura em andamento (mesma trava consultiva do job).
+4. **Escrita (transação única):** trava consultiva → apaga verificações → apaga saídas → grava o marco de reinício (se a conta continua) **ou** segue o processo de exclusão do inventário (cascata) → **postcheck interno**: zero linhas da F1 do inventário (exceto o marco), senão aborta.
+5. **Falha:** a transação desfaz tudo; nova janela por decisão do operador.
+6. **POST (gate, leitura):** contagens zero; registro do executor fora do repositório (hashes, UTC, contagens), sem ids no repositório.
+
+**C4 — Resultado:** a F1-A1 pode ser ativada **sem criar registro pessoal impossível de eliminar**: cascata por inventário + roteiro manual + marco de reinício. **Não** é preciso implementar a exclusão de conta antes da F1-A1 (a F1 não a torna mais difícil); é preciso aprovar a política (Q-F8) e incluir no pacote o marco de reinício e o roteiro. A análise jurídica é recomendada antes de qualquer leitura pelo colecionador (F1-C).
+
+### 37.5 Proteções do inventário
+
+| Proteção | Impedida pelo banco | Só detectada |
+|---|---|---|
+| Variante, idioma, inventário e `created_at` imutáveis | sim (gatilho BEFORE UPDATE que recusa) | — |
+| Saída registrada na mesma transação | sim (gatilho AFTER DELETE por instrução) | — |
+| `TRUNCATE` | sim (gatilho BEFORE TRUNCATE que recusa; e `REVOKE TRUNCATE` de `service_role`, que hoje o tem [M]) | — |
+| DELETE com gatilhos desligados (`session_replication_role = replica`, `DISABLE TRIGGER`, `DROP TRIGGER`) por administrador | **não** | verificação diária (contagem/impressão) |
+| Restauração de backup | — | a verificação do dia seguinte acusa divergência |
+
+Não existe proteção absoluta contra o dono do banco; a garantia é detecção, registrada.
+
+### 37.6 Matriz de decisões (parecer; nenhuma aprovada)
+
+| ID | Proposta | Classificação |
+|---|---|---|
+| Q-F2 | Opção 2 + linha do tempo da §37.2 + `REPEATABLE READ` | **APROVÁVEL COM RESSALVA** (B2 a provar no TEST) |
+| Q-F3 | Regra temporal = 3989 no mesmo instante; gravar `referência(corte)`; paridade diária `referência(now())` × 3989; 3989 não substituída na F1-A1 | **APROVÁVEL COM RESSALVA** (harness repetido sobre a função implementada) |
+| Q-F4 | Só saídas + guardas de UPDATE/TRUNCATE + `REVOKE TRUNCATE` de `service_role` + verificação diária | **APROVÁVEL COM RESSALVA** (concorrência no TEST) |
+| Q-F5 | Referência de dia sem captura **não** é reconstruída na F1-A1 (estados sem histórico tornam o resultado inexato — casos 02b/03b); lacuna rotulada; inventário nunca tem lacuna | **APROVÁVEL** |
+| Q-F8 | Política §37.4 + roteiro + marco de reinício | **APROVÁVEL COM RESSALVA** (análise jurídica antes da F1-C) |
+| Q-F1, Q-F6, Q-F7, Q-F9 | inalteradas (§35.10) | — |
+
+### 37.7 Bloqueios e prontidão
+
+**Bloqueios remanescentes:**
+1. **B2 (concorrência) não executado** — exige TEST com escrita concorrente; hoje não há identidades TEST nem autorização de janela/roteiro.
+2. **Critério de barreira do STD-005 (V02 = CLOSED)** incompatível com o estado atual (OPEN) — decisão do proprietário para o pacote da F1 [D].
+3. **Política Q-F8** a aprovar.
+
+**Parecer:** **GO para a rodada A** do STD-005 (contrato, migration, rollback, PRE/POST, harness da §37.1 sobre a função, static check com mutações, roteiro de eliminação, marco de reinício) — **sem execução**. **NO-GO para a rodada B (LIVE)** até: B2 provado no TEST autorizado, V02 redefinido, Q-F8 aprovada e auditoria independente da rodada A.
+
+## 38. F1-A1 — Pacote de execução (rodada A) — DASH-V1-F1-A1-BUILD-01 (2026-12-04/05)
+
+**Estado: PROPOSTA — NÃO EXECUTADA no LIVE.** Artefatos em `database/proposals/2026-12-04-f1-a1-foundation/` (README do pacote = contrato de implantação detalhado). Nenhuma migration, gatilho, job, captura ou eliminação foi aplicada. §§34–37 preservadas.
+
+### 38.1 Decisões adotadas no pacote (para auditoria; nenhuma aprovação registrada em nome do proprietário)
+
+1. **Objetos no esquema `internal`** (fora da API), RLS ligado sem política, nenhum privilégio de cliente: `f1_settings`, `f1_capture_run`, `f1_competence` (CAPTURED/GAP por dia — **lacuna explícita**), `f1_variant_reference` (compartilhada, imutável), `f1_physical_card_exit`, `f1_inventory_check`, `f1_history_floor` (pessoais, cascata do inventário).
+2. **Regra de referência em um único modelo** (`src/f1_reference_selection.tpl.sql`), renderizado no corpo de `internal.f1_reference_at` e nos harnesses H1/H2/H4 — a mesma lógica é a que foi testada. Filtro de conhecimento **estrito** (`created_at < instante`). Grava também observação/produto/manual e taxa aplicados quando a referência vem do preço geral ou manual. A 3989 não é tocada.
+3. **Correção da §37.2 (REPEATABLE READ):** a captura roda em **READ COMMITTED**, cada etapa numa única instrução (um snapshot), depois da barreira. Em REPEATABLE READ o snapshot seria tirado na primeira leitura — antes ou durante a conferência da barreira — e uma transação confirmada nesse intervalo ficaria de fora; o isolamento não resolve transações abertas. A barreira (`internal.f1_open_transactions`, que limpa o cache de estatísticas a cada leitura) conta toda transação aberta desde antes do corte, escrevendo ou não, e as preparadas.
+4. **Paridade × aceite histórico:** zero divergência com a 3989 é exigido só em `referência('infinity') × 3989` na mesma instrução; a referência gravada (`referência(corte)`) é aceita se toda diferença para "agora" tiver causa registrada (observação, PTAX ou manual gravados depois do corte, ou estado alterado depois do corte); a gravação confere contagem e soma com a mesma instrução de controle (`F1_CAPTURE_UNSTABLE`).
+5. **Guardas de inventário:** saída registrada por gatilho AFTER DELETE por instrução (mesma transação); BEFORE UPDATE recusa mudar id, variante, idioma, inventário ou `created_at`; BEFORE TRUNCATE recusa; `REVOKE TRUNCATE` de `service_role`. Instante de ativação gravado **depois** de `LOCK … SHARE ROW EXCLUSIVE NOWAIT` em `physical_card` (nenhuma escrita concorrente entre ativação e gatilho).
+6. **Verificação de integridade:** inventários com movimento no dia, nunca verificados ou com verificação de 7+ dias; reconfere a verificação anterior pela reconstrução — divergência vira alerta, não bloqueia a referência.
+7. **Agendamento criado desativado** (`*/15 3-6 * * *` GMT); ativação em arquivo próprio.
+
+### 38.2 Política mínima de retenção proposta (Q-F8)
+
+Referências e competências: sem expiração (não pessoais). Saídas, verificações e marco: enquanto o inventário existir; eliminação por inventário (`internal.f1_purge_inventory_history`, roteiro com autorização escrita) ou em cascata na exclusão do inventário. Execuções: 400 dias, só contagens e códigos. Backups: dados eliminados persistem até expirar; restauração exige reaplicar as eliminações. Base legal e prazos para contas inativas: análise jurídica pendente.
+
+### 38.3 Testes
+
+| Teste | Estado | Resultado |
+|---|---|---|
+| H2 casos de borda (24 asserções: empates, inativação/rejeição posterior, zero, ausência, fim de semana, feriado, 21h–24h, PTAX antes/depois, regularização, geral↔específico, sem câmbio, manual BRL/USD, fonte inativa, observação gravada no instante exato) | **EXECUTADO** (leitura, LIVE) | 24/24 PASS |
+| H1 paridade × 3989 (3 fatias) | **EXECUTADO** | 38.253 / 0 divergências; ~60 s por fatia de 13 mil |
+| H4 liquidação da PTAX (fatia de 19 mil) | **EXECUTADO** | 4.053 liquidadas, 0 inexplicadas |
+| PRE da 5405 | **EXECUTADO** (leitura) | todos os booleanos true |
+| Static check (V03, V05, V09–V14, gerador determinístico) | **EXECUTADO** | 42 verificações + 19 mutações, 0 falhas; pegou um `*/` dentro do cabeçalho da 5406 (corrigido) |
+| Sintaxe da 5405/5406 no PostgreSQL | **NÃO EXECUTADO** | sem analisador offline; exige DDL |
+| 5901 validação desfeita (V1–V10) | **NÃO EXECUTADO** | exige 5405 + identidade TEST |
+| H3 concorrência (C1–C8) | **NÃO EXECUTADO** | exige 5405 + TEST + duas sessões |
+| DRY_RUN, captura, purge, ativação | **NÃO EXECUTADO** | exigem 5405 |
+
+### 38.4 Riscos residuais
+
+- **Tempo da captura:** a instrução de controle percorre o catálogo duas vezes e chama a 3989 uma vez; pelas medições (~60 s por 13 mil na paridade), estima-se **4–6 min** — abaixo do limite de 10 min do job, mas sem folga grande; o DRY_RUN da etapa 2 é o gate.
+- Sintaxe e comportamento das funções só se confirmam na etapa 1 (transação única; falha = nada persiste).
+- Estados sem histórico lidos na captura (marcados); posições anteriores à ativação; gatilhos desligados por administrador (detectados, não impedidos).
+- O 5901 escreve em `physical_card` do inventário TEST dentro de transação desfeita (invisível a terceiros).
+
+### 38.5 Critérios para o próximo GO (etapa 1)
+
+Auditoria independente do pacote; decisões G-V02 (barreira OPEN × V02), G-TEST (identidade, janela e roteiro para 5901/H3) e Q-F8; static check sem falhas; H1/H2/H4 reexecutados se o modelo mudar.
+
+## 39. F1-A1 — Fechamento dos gates e preparação da execução — DASH-V1-F1-A1-RELEASE-READY-01 (2026-12-05)
+
+**Estado: pacote pronto para decisão de execução; NADA executado no LIVE.** Protocolo: `database/proposals/2026-12-04-f1-a1-foundation/F1A1_RELEASE_PROTOCOL.md`.
+
+### 39.1 Decisões consolidadas
+
+| Gate | Situação |
+|---|---|
+| **G-V02** | Proprietário aceita a independência da F1-A1 em relação à barreira 5389. **STD-005 §2 permite**: cada pacote escolhe e cita as verificações que se aplicam (precedente P8-H). Exceção formal: V02 não aplicável; nenhum objeto do pacote chama ou depende da barreira (static check S9); gates registram o modo e a contagem de identidades só como informação, sem as chaves reservadas do executor (S10). Demais controles mantidos; barreira intocada. |
+| **G-TEST** | Protocolo mínimo pronto: identidade própria (`note = 'F1-A1 G-TEST'`), conta de teste criada pelo proprietário com até 20 exemplares de teste, registro fora do repositório, 5901 sempre desfeito, H3 restrito ao inventário de teste, limpeza e remoção com conferência de zero resíduo. Enquanto registrada, a identidade faz reprovar gates de outros pacotes (`identidades_teste ≠ 0`) → janela exclusiva. **Falta:** conta de teste e autorização específica. |
+| **Q-F8** | **Política aprovada pelo proprietário com ressalvas:** dados pessoais vinculados ao inventário elimináveis por procedimento controlado; referências compartilhadas preservadas; execuções agregadas por 400 dias; eliminação e reinício nunca reconstroem histórico apagado; backups e restauração seguem a eliminação; contas inativas e conformidade jurídica integral ficam com o ciclo de vida da conta. |
+
+### 39.2 Conferência dos artefatos e correções offline
+
+| Item | Resultado |
+|---|---|
+| Dependências e ordem (5405 → 5406) | 5406 confere o corpo da rotina da 5405; objetos usados existem no LIVE (PostgreSQL 17.6: `xid8`, `pg_current_xact_id`, `pg_stat_clear_snapshot`, `cron.alter_job`) [leitura] |
+| Sintaxe | **Não validada por compilação** (sem analisador offline; só no Gate 1, em transação única) |
+| Permissões e proteção | sem alteração; static check S1–S10 |
+| Atomicidade | subtransação; zero gravação parcial |
+| **Log de falha após rollback** | **Defeito corrigido:** `statement_timeout` (57014) não é capturado por `OTHERS` — a transação inteira do job seria desfeita sem registro. Novo ramo `query_canceled` → `F1_CANCELED` |
+| Consistência barreira × leitura | READ COMMITTED, barreira antes de cada instrução de leitura (§38.1) |
+| **Guardas desligadas** | **Lacuna corrigida:** a captura agora recusa (`F1_GUARDS_DISABLED`) se os gatilhos de `physical_card` não estiverem ligados |
+| **Reversão com histórico** | **Lacuna corrigida:** `ROLLBACK_5405` recusa depois da primeira saída real; criados `F1A1_CONTAIN_GUARDS.sql` (desliga saída e identidade, mantém TRUNCATE recusado) e `F1A1_RESUME_GUARDS.sql` (religa e reinicia `activated_at`) |
+| **Reconferência após reinício** | **Defeito corrigido:** a reconferência da verificação anterior chamaria a reconstrução antes do novo `activated_at` (`F1_HISTORY_UNAVAILABLE`) e faria a captura falhar sempre; agora só reconfere verificações posteriores à ativação vigente |
+| Imutabilidade, idempotência, job desativado | inalterados e conferidos (S7, T8) |
+| Equivalência com os harnesses | modelo da regra inalterado → H1/H2/H4 continuam válidos (T1, T3) |
+| 5901 | passa a exigir exatamente a identidade `F1-A1 G-TEST` |
+
+Static check: 55 verificações + 24 mutações, 0 falhas.
+
+### 39.3 Gates de execução
+
+0 preflight e leitura (H1, H2, H4, PRE) · 1 objetos (PRE → 5405 → POST) · 2 5901 + H3 (G-TEST) · 3 DRY_RUN com medição (< 6 min) · 4 uma captura controlada · 5 job desativado → ativação autorizada → 7 fechamentos. Pré-condição, PASS, evidência, STOP e reversão de cada um no protocolo. **No Gate 1, a primeira saída real torna a reversão estrutural indisponível**; resta a contenção.
+
+### 39.4 Parecer
+
+**Gate 1: GO condicionado** a (a) auditoria independente desta rodada, (b) autorização específica com sha256 de `F1A1_MANIFEST.txt` e janela fora de 00:00–03:00, (c) Gate 0 executado com PASS. **Gate 2 em diante: NO-GO** até a conta de teste e a autorização G-TEST.
+
+## 40. F1-A1 — Gate 0 executado (somente leitura) — F1-A1-GATE0-EXECUTION-01 (2026-12-05)
+
+**Gate 0 PASS. Gate 1 não executado** (aguarda autorização vinculada ao sha256 do manifesto e à janela). Pacote congelado: nenhum arquivo regenerado ou alterado nesta rodada.
+
+| Verificação | Resultado |
+|---|---|
+| `main` = `origin/main` = `84904f9`; só as alterações documentadas da F1 | PASS |
+| 24 passos de 10 manifestos: sha256 dos arquivos = manifesto | PASS (0 divergências) |
+| `F1A1_MANIFEST.txt` | sha256 `8e9fcc8b3933e00e7e132ca350f86add3d36cccb21c8b6663d6598ac09f94999` |
+| 5405 | sha256 `c9bb17c4f0fd5685bc917564007b55ed1b74ebc9519ad0f9417c827b42aea367`; postcheck fixa o md5 dos 10 corpos |
+| Contenção | `F1A1_CONTAIN_MANIFEST.txt` íntegro (gate → contenção → gate) |
+| Static check (em memória, sem gravar) | 55 + 24 mutações, 0 falhas; arquivos em disco = saída do gerador |
+| PRE (LIVE, leitura) | todos os booleanos true; `dependencias_md5` `856853571c76a77649a6f99424f0234c`; barreira OPEN e 0 identidades (informativo, G-V02) |
+| Estado | 4.801 exemplares, 4 inventários (1 com cartas), 38.253 variantes; nenhum job F1; nenhum lock em `physical_card`; nenhuma transação longa; papel `postgres` sem `statement_timeout`; `xid8`, `pg_current_xact_id`, `cron.alter_job` presentes; CLI vinculada ao projeto correto |
+| H1 paridade (3 fatias) | 38.253 / **0 divergências** (63–74 s por fatia) |
+| H4 liquidação da PTAX | 19.253 nesta rodada + 19.000 mais cedo no mesmo dia, mesma PTAX: 8.233 liquidadas, **0 inexplicadas** |
+| H2 casos de borda | não repetido: arquivo com o mesmo sha256 do executado hoje (24/24); dados sintéticos, resultado independe do LIVE |
+
+**Defeito encontrado (não bloqueia o Gate 1):** `F1A1_READONLY_HARNESS_MANIFEST.txt` é inválido para o executor — H1, H2 e H4 começam com `begin read only;` e o H1 usa `set_config`, o que o `Test-ReadOnlySql` recusa. Os harnesses foram executados pelo canal de leitura do conector. Correção (remover o manifesto ou reestruturar os harnesses) fica para a próxima rodada A; o manifesto do Gate 1 não é afetado (PRE e POST passam na regra do executor).
+
+## 41. F1-A1 — Gate 1 PASS, Gate 2 adaptado e preparação do Gate 3 — DASH-V1-F1-A1-GATE2-ADAPT-01 (2026-12-05)
+
+**Estado real:** fundação instalada no LIVE (Gate 1 PASS); **nenhuma captura, nenhuma referência, nenhum fechamento — histórico patrimonial ainda não operacional.**
+
+**Gate 1 PASS** — registro do executor `run-20261205T033148Z`: manifesto `8e9fcc8b…94999`, PRE → 5405 (`c9bb17c4…`) → POST, todos aprovados (03:31:48–03:32:01 UTC). Ativação: 03:31:50 UTC de 05/12 (00h31 de Brasília, dentro da faixa 00h–03h desaconselhada pelo protocolo; sem efeito, pois não havia job nem captura).
+
+**Decisão do proprietário:** não criar conta de teste nem ambiente isolado. **5901 e H3 — NÃO EXECUTADOS por decisão do proprietário** (dispensados, não aprovados); arquivos preservados.
+
+**Gate 2 adaptado (leitura, LIVE, 2026-12-05 14h20 UTC):**
+
+| | Resultado |
+|---|---|
+| G2.1 objetos e permissões | 7 tabelas com RLS, 0 políticas, 0 privilégios de cliente; 10 funções `SECURITY DEFINER` + `search_path` vazio, 0 EXECUTE de cliente ou PUBLIC; `internal` sem USAGE de cliente; nenhuma função privilegiada inesperada — PASS |
+| G2.2 proteções | 6 gatilhos em `physical_card` ativos; guarda sobre `id, card_variant_id, language_id, inventory_id, created_at`; 8 gatilhos de imutabilidade/TRUNCATE nas tabelas F1; `service_role` sem TRUNCATE; corpos (md5) das 10 funções = artefato; 3989, preço geral, manual e `remove_my_physical_card` inalterados (`dependencias_md5` = PRE/POST) — PASS |
+| G2.3 captura | 0 referências, 0 competências, 0 execuções, 0 verificações, 0 marcos, 0 saídas; nenhum job F1; ativação registrada (1 linha) — PASS |
+| G2.4 reconstrução (`READ ONLY`) | posição atual = inventário vivo: 4.803 = 4.803, 0 duplicações, 0 divergências de variante/idioma/inventário em 4 inventários; 2 exemplares criados depois da ativação incluídos; instante anterior à ativação recusado (`F1_HISTORY_UNAVAILABLE`) — PASS |
+| G2.5 segurança operacional | todas as consultas em transação somente leitura ou SELECT puro; só contagens; barreira OPEN e 0 identidades, intocadas — PASS |
+
+**Riscos residuais (testes dispensados):** registro de saída em lote, recusa de UPDATE/TRUNCATE em execução, concorrência e eliminação não foram exercitados; dependem do código revisado (static check) e serão observáveis em produção (saídas registradas, verificações diárias, estado das guardas).
+
+**Gate 3 — inspeção do DRY_RUN:** `internal.f1_capture('DRY_RUN')` lê preços, câmbio, catálogo, inventários e `pg_stat_activity`; toda gravação (execução, referências, verificações, competência, retenção) e a trava consultiva estão sob `if not v_dry`; efeitos sem escrita: `set_config` local da identidade sintética (limpo ao fim), `pg_stat_clear_snapshot()`; chama a 3989 (`STABLE`, leitura). **Correção offline:** o arquivo do DRY_RUN passa a provar a ausência de escrita na própria transação (`pg_stat_xact_user_tables` = 0 depois da chamada) e a reprovar acima de 6 min; criado o gate do canal (`statement_timeout` ≥ 7 min) e `F1A1_GATE3_MANIFEST.txt` (`d1a6bbc3…`, só gates). Duas condições objetivas: **(1)** a competência medida precisa ser posterior à ativação — o DRY_RUN só mede a partir de 06/12; **(2)** o canal do conector tem `statement_timeout = 2min` e o percurso é estimado em 4–6 min; o canal do executor ainda não foi medido — o primeiro passo do manifesto reprova se o limite for menor que 7 min.
+
+**Parecer Gate 3:** GO condicionado a autorização, a partir de 06/12, com o primeiro passo (canal) aprovado; se o canal reprovar, NO-GO e decisão sobre o canal. **Gate 4** (primeira captura real, uma competência) e **Gate 5** (agendamento) não autorizados.
+
+## 42. F1-A1 — Correção do Gate 3 (competência e limite de tempo) — F1-A1-GATE3-CORRECTION-01 (2026-12-05)
+
+**Gate 3 v1 STOP** (`run-20261205T142558Z`, manifesto `d1a6bbc3…`, agora **invalidado**): DRY_RUN não executado.
+
+- **Competência:** executado em 05/12, dia da ativação (00:31:50 de Brasília); a rotina mede o dia anterior (04/12), cujo corte é anterior à ativação. Primeira competência elegível: **05/12** (o fechamento é posição no corte de 00:00 de 06/12 + preços conhecidos antes dele; as saídas entre ativação e corte estão registradas). Medível a partir de **06/12 00:00**; captura real dessa competência só entre 00:15 e 02:59 de 06/12. Regra inalterada.
+- **Limite de tempo:** `statement_timeout = 120000 ms`, origem `configuration file` — padrão do servidor para toda sessão (Management API, conector, pg_cron), não do executor. Sem opção no executor e sem SET em gate (A inviável); sem outro canal autorizado com retorno (B inviável). **C mínimo (precedente 5899):** DRY_RUN como passo *write* técnico **dentro de transação READ ONLY**, `SET LOCAL statement_timeout = '8min'`, sentinela `F1G3K`; critério de 6 min inalterado. Mecanismo provado por leitura no canal da Management API (8min, `read only`, sentinela aceita). A captura do Gate 4 recebe `SET LOCAL statement_timeout = '10min'` pelo mesmo motivo.
+- **Vigente:** `F1A1_GATE3_MANIFEST.txt` v2 `83cf626bc56a4caa7e46e0f95cc7181cbdeb90584c180a1dfed35201a405550d` + `F1A1_GATE3_POST_MANIFEST.txt` `0a326c32…`. `F1A1_ETAPA2_MANIFEST.txt` regenerado (`fb2288d0…`). Manifesto do Gate 1 inalterado. Static check 57 + 27 mutações, 0 falhas.
+- **Risco:** limite do serviço HTTP acima de 2 min não medido; corte = STOP sem sentinela.
+
+## 43. Encerramento do Dashboard V1 — CLOSEOUT-DASHBOARD-V1-01 (2026-12-05)
+
+### 43.1 Decisões do proprietário (APROVADAS)
+
+1. **Dashboard V1 — HOMOLOGADO PELO PROPRIETÁRIO.**
+2. Os cinco painéis estão aprovados visualmente: **Visão geral, Coleções, Acervo, Pokédex e Valor** (Acervo §24, Pokédex §29, Valor §33; Visão geral e Coleções aprovados nesta data).
+3. A V1 não recebe novos refinamentos estéticos nem novas funcionalidades; só correção de defeito comprovado.
+4. **Conexão Inteligente** é a próxima prioridade de desenvolvimento.
+5. O **Dashboard V2** só é retomado depois da conclusão da Conexão Inteligente.
+
+### 43.2 Alcance da homologação
+
+A homologação cobre a experiência de produto aprovada dos cinco painéis, publicada em `69b1523`, `42ce408` e `84904f9`. **Não** declara concluídas as capacidades históricas da F1 (histórico patrimonial prospectivo): a F1 não tem leitura de cliente nem tela, e o Valor V1 continua sem série histórica (§30–§33). Homologação visual não encerra as pendências técnicas listadas abaixo.
+
+### 43.3 F1-A1 — estado operacional (pendência da V1, não bloqueia a próxima etapa)
+
+| Item | Estado |
+|---|---|
+| 5405 (fundação) | **Instalada no LIVE** (Gate 1 PASS, 2026-12-05; cópia canônica em `database/schema/5405_create_f1_patrimonial_foundation.sql`, bytes idênticos ao executado) |
+| Gate 2 | **PASS adaptado** (leitura; §41). Limitações: 5901 e H3 não executados por decisão do proprietário (sem conta de teste nem ambiente isolado); concorrência e validação desfeita não provadas por execução |
+| Gate 3 | **v2 preparado** (§42), ainda **não aprovado em execução real**; último STOP (v1) por competência anterior à janela elegível. Primeira competência elegível 05/12, medível a partir de 06/12 00:00 |
+| Captura patrimonial | **Nenhuma** (`f1_competence`/`f1_variant_reference` vazias) |
+| Gates 4 e 5 (agendamento e ativação) | **Não autorizados**; job 5406 não criado |
+
+Cada gate seguinte exige autorização própria (STD-005). Defeito conhecido não bloqueante: `F1A1_READONLY_HARNESS_MANIFEST.txt` não é aceito pelo executor (H1/H2/H4 abrem transação própria); as provas H1/H2/H4 foram executadas pelo conector em leitura.
+
+### 43.4 Sequência
+
+Collection V1 (concluída) → Pokédex (consolidada) → **Dashboard V1 (homologado)** → **Conexão Inteligente (próxima)** → Dashboard V2.
+
 ## 13. Histórico de decisões
 
 | Data | ID | Tipo | Registro |
@@ -1516,6 +2307,16 @@ Metodologia preservada: JustTCG, referência NM internacional, PTAX de venda do 
 | 2026-12-04 | DASH-V1-07B — redesign do Valor: dez indicadores, treemap + halteres, concentração + histograma, pódio de cartas, qualidade em síntese + detalhes | IMPLEMENTADO / TESTADO (local) | §32; homologação visual pendente |
 | 2026-12-04 | Q-V1 revisada — Cartas em destaque por preço de referência unitário; concentração segue por contribuição | APROVADO (proprietário) | §33.3 |
 | 2026-12-04 | DASH-V1-07 — Dashboard Valor (07, 07A, 07B + ajustes): composição final §33.2 | **HOMOLOGADO VISUALMENTE** (proprietário) | §33; homologação funcional integral não declarada; commit pendente |
+| 2026-12-04 | F1 — histórico patrimonial prospectivo: descoberta, alternativas A–D, recomendação D em fases F1-A/B/C, decisões Q-F1–Q-F9 | PROPOSTO | §34; nada implementado; nenhuma fase autorizada |
+| 2026-12-04 | F1-A0 — auditoria de integridade (G1–G7): inventário por reconstrução (só saídas), referência diária às 00h05 com filtro de conhecimento, liquidação da PTAX, plano de equivalência com a 3989, F1-A1 mínima | PROPOSTO | §35; nada implementado; F1-A1 não autorizada |
+| 2026-12-04 | F1-A1 preflight — provas P1–P7 (leitura): equivalência 38.253/38.253 no instante atual, captura 48,6 s, matriz de saídas, modelo temporal por início da transação + espera de transações abertas; P1 e P7 PENDENTES | PROPOSTO | §36; F1-A1 não autorizada |
+| 2026-12-04 | F1-A1 gates — harness de bordas 22/22 (réplica, leitura); competência = operação iniciada antes do corte e confirmada; linha do tempo 00h00/00h15/03h00 com barreira; política de ciclo de vida e roteiro de eliminação; GO só para a rodada A | PROPOSTO | §37; F1-A1 não autorizada |
+| 2026-12-05 | F1-A1 pacote de execução (rodada A): objetos em `internal`, modelo único da regra, READ COMMITTED + barreira, agendamento desativado, roteiro de eliminação; H1/H2/H4 executados em leitura | PROPOSTO | §38; não executado no LIVE |
+| 2026-12-05 | G-V02 exceção formal (STD-005 §2); Q-F8 política aprovada com ressalvas; G-TEST protocolo pronto; correções offline (cancelamento registrado, captura recusa guardas desligadas, contenção/retomada, reconferência após reinício) | APROVADO (G-V02, Q-F8 pelo proprietário) · PROPOSTO (demais) | §39; nada executado |
+| 2026-12-05 | F1-A1: Gate 1 executado (PASS); 5901 e H3 dispensados pelo proprietário; Gate 2 adaptado por leitura (PASS) | APROVADO (dispensa) · IMPLEMENTADO (5405) | §41; sem captura |
+| 2026-12-05 | Dashboard V1 — HOMOLOGADO PELO PROPRIETÁRIO (cinco painéis aprovados visualmente); V1 sem novos refinamentos nem funcionalidades, salvo defeito comprovado | **APROVADO** (proprietário) | §43; capacidades históricas da F1 não incluídas |
+| 2026-12-05 | Conexão Inteligente é a próxima prioridade; Dashboard V2 só depois dela | **APROVADO** (proprietário) | §43.4; ROADMAP 4.53 |
+| 2026-12-05 | F1-A1 mantida como pendência operacional da V1 (5405 no LIVE; Gate 3 v2 pendente; Gates 4/5 não autorizados), sem bloquear a próxima etapa | **APROVADO** (proprietário) | §43.3 |
 
 ## Revision History
 
@@ -1543,3 +2344,13 @@ Metodologia preservada: JustTCG, referência NM internacional, PTAX de venda do 
 | 0.20 | **DASH-V1-07A (2026-12-04).** Nova §31: Dashboard Valor V1 implementado localmente — leitura única reaproveitada, fórmulas e populações, Q-V7 (alteração × verificação; PTAX por data de observação), composição, evidências, tempos e limitações. Não homologado. |
 | 0.21 | **DASH-V1-07B (2026-12-04).** Nova §32: diagnóstico visual da V1, dez indicadores (V01–V10) com fórmulas e populações, validação real de V09/V10, alternativas, composição final e desvio justificado, evidências, tempos e limitações. Não homologado. |
 | 0.22 | **DASH-V1-VALUE-CLOSEOUT-01 (2026-12-04).** Nova §33: Dashboard Valor VISUAL HOMOLOGADO; composição final; Q-V1 revisada (cartas por preço unitário, concentração por contribuição); definições finais V01–V10; diagnóstico do erro `unitRanking` (transitório, não reproduzível); conferência, testes, regressão, segurança, desempenho e pendências. |
+| 0.23 | **DASH-V1-F1-DISCOVERY-01 (2026-12-04).** Nova §34: fronteira funcional do histórico patrimonial, auditoria (inventário só com entrada/saída por RPC e saídas sem rastro; preços imutáveis com `created_at` de conhecimento e refresh contínuo; 64% de variante-dia com nova observação; PTAX da observação; avaliação calculada na aplicação), alternativas A–D, 12 cenários, fechamento e integridade temporal, decomposição exata por convenção com exemplo reconciliado, fases, escala, UX futura e decisões Q-F1–Q-F9. Tudo PROPOSTO; nenhuma fotografia real. |
+| 0.24 | **DASH-V1-F1-A0 (2026-12-04).** Nova §35: auditoria de integridade da F1 (somente leitura) — seleção e conversão já no banco (3989); liquidação da PTAX medida (70% das observações convertidas antes da PTAX do dia; 25% entre 21h e 24h); 19,8% das observações chegam após o dia observado; estados de mapeamento sem histórico; `service_role` sem limite de tempo; inexistência de exclusão de conta. G1–G7, decomposição ao centavo com ordem e convenções, requisitos de ciclo de vida, escala revista (~9,5 GB lógico/ano a 100 mil contas) e F1-A1 mínima (saídas + referência diária + verificação). §34 preservada; contradições em §35.9. Tudo PROPOSTO. |
+| 0.25 | **DASH-V1-F1-A1-PREFLIGHT-01 (2026-12-04).** Nova §36: provas de viabilidade em leitura — réplica temporal da 3989 sem divergência nas 38.253 variantes (9 campos, mesmo snapshot); liquidação da PTAX medida (7.181 variantes, +R$ 5.001,85 em 2 min); captura do catálogo em 48,6 s; inventário completo dos caminhos de alteração de exemplares (inclui TRUNCATE de `service_role`); modelo temporal pelo início da transação com espera de transações abertas; custos de reconstrução; ciclo de vida por inventário. P2–P6 PASS; P1 e P7 PENDENTES. Nada implementado. |
+| 0.26 | **DASH-V1-F1-A1-GATES-02 (2026-12-04).** Nova §37: divergência do "TEST autorizado" (modo da barreira no LIVE, 0 identidades, barreira OPEN; tabelas de Pricing globais); harness de bordas em CTEs sintéticas, 22/22 PASS; preço negativo impossível por CHECK; preço 0,00 esconde o geral (achado); competência pela opção 2 e linha do tempo única com barreira e `REPEATABLE READ`; B2 não executado; aceite histórico por explicabilidade; ciclo de vida (dados pessoais, política, roteiro, marco de reinício); proteções impedíveis × detectáveis; GO para a rodada A, NO-GO para execução. Nada implementado. |
+| 0.27 | **DASH-V1-F1-A1-BUILD-01 (2026-12-05).** Nova §38: pacote da F1-A1 (rodada A) em `database/proposals/2026-12-04-f1-a1-foundation/` — 5405 (estruturas, guardas, rotina, eliminação), 5406 (job desativado), 5901, PRE/POST, DRY_RUN, ativação/desativação, rollback, H1–H4, gerador e static check. Correção da §37.2: READ COMMITTED com etapas em instrução única depois da barreira (REPEATABLE READ tiraria o snapshot antes da barreira). H2 24/24, H1 38.253/0, H4 0 inexplicadas, PRE true, static check 42+19 sem falhas. Nada executado no LIVE. |
+| 0.28 | **DASH-V1-F1-A1-RELEASE-READY-01 (2026-12-05).** Nova §39: G-V02 (exceção formal por STD-005 §2), G-TEST (protocolo e arquivos de registro, estado, limpeza e remoção), Q-F8 aprovada com ressalvas; conferência dos artefatos com quatro correções offline; protocolo de gates 0–5; Gate 1 GO condicionado, Gate 2+ NO-GO. Nada executado no LIVE. |
+| 0.29 | **F1-A1-GATE0-EXECUTION-01 (2026-12-05).** Nova §40: Gate 0 PASS (hashes, static check, PRE, H1 38.253/0, H4 0 inexplicadas); defeito do manifesto de harnesses registrado; Gate 1 pronto para autorização. Nada escrito no LIVE. |
+| 0.30 | **DASH-V1-F1-A1-GATE2-ADAPT-01 (2026-12-05).** Nova §41: Gate 1 PASS (5405 no LIVE); dispensa de 5901/H3; Gate 2 adaptado por leitura PASS; inspeção do DRY_RUN e manifesto do Gate 3 (canal + prova de não escrita + 6 min); condições: medir a partir de 06/12 e canal ≥ 7 min. Histórico ainda não operacional. |
+| 0.31 | **F1-A1-GATE3-CORRECTION-01 (2026-12-05).** Nova §42: causas do STOP do Gate 3 v1 (dia da ativação; `statement_timeout` de 2 min do servidor); competência 05/12 elegível a partir de 06/12; Gate 3 v2 (DRY_RUN em transação READ ONLY com limite local de 8 min e sentinela); Gate 4 com limite local de 10 min; manifesto v1 invalidado. |
+| 0.32 | **CLOSEOUT-DASHBOARD-V1-01 (2026-12-05).** Nova §43: Dashboard V1 homologado pelo proprietário (cinco painéis), V1 congelada salvo defeito comprovado, Conexão Inteligente como próxima prioridade e Dashboard V2 depois dela; estado operacional da F1-A1 (5405 no LIVE, Gate 2 adaptado, Gate 3 v2 pendente, sem captura, Gates 4/5 não autorizados); campo Status atualizado. |
