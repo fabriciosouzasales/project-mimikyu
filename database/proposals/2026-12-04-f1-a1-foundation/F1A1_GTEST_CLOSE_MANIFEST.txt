@@ -1,0 +1,5 @@
+# F1-A1 — G-TEST: limpeza do H3 e remoção da identidade (STD-005 §3, v1.4). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-04-f1-a1-foundation\F1A1_GTEST_STATE_readonly.sql|dbf9abf8605878f3e981f17d5a4ba4473277fe8558e0824fde1e7acf84f1d499|gate
+2|database\proposals\2026-12-04-f1-a1-foundation\F1A1_H3_CLEANUP.sql|3f3be54d17b529e9e4a4fabf94f7c42568c0bedbf271997e499b8c13f74f3b4b|write
+3|database\proposals\2026-12-04-f1-a1-foundation\F1A1_GTEST_STATE_readonly.sql|dbf9abf8605878f3e981f17d5a4ba4473277fe8558e0824fde1e7acf84f1d499|gate
+4|database\proposals\2026-12-04-f1-a1-foundation\F1A1_GTEST_UNREGISTER.sql|0cd9096221728a6e181a639f7a63668d566b03cb38fbc62f0ab3c4372d6ec054|write

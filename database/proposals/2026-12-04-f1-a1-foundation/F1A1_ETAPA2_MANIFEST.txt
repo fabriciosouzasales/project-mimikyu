@@ -1,0 +1,3 @@
+# F1-A1 — Gate 4: uma captura controlada (exige Gate 3 PASS) (STD-005 §3, v1.4). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-04-f1-a1-foundation\F1A1_GUARDS_STATE_readonly.sql|7b1bfc998cb483ebdd174e2e78662d00b154baec75b2dc1f0bd38bbf34a876fe|gate
+2|database\proposals\2026-12-04-f1-a1-foundation\F1A1_ETAPA2_CAPTURE.sql|b30e06544941298fafd6e28ccccf5a28aeea67c07510e78e10284f1660ca1737|write

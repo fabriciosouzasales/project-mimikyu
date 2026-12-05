@@ -1,0 +1,4 @@
+# F1-A1 / 5405 — estruturas e proteções (etapa 1) (STD-005 §3, v1.4). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-04-f1-a1-foundation\F1A1_PRE_readonly.sql|beea5b06f93e5c085a18fcf17fbbf8834623ca89680fca1920129681fcec4c03|gate
+2|database\proposals\2026-12-04-f1-a1-foundation\5405_create_f1_patrimonial_foundation.sql|c9bb17c4f0fd5685bc917564007b55ed1b74ebc9519ad0f9417c827b42aea367|write
+3|database\proposals\2026-12-04-f1-a1-foundation\F1A1_POST_readonly.sql|2b115412f3a67792f8c98cf0f602c011b02fdc14def4cc06a34f96dd10cf8045|gate

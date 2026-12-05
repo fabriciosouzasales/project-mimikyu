@@ -1,0 +1,4 @@
+# F1-A1 — harnesses somente leitura (antes da 5405) (STD-005 §3, v1.4). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-04-f1-a1-foundation\F1A1_H1_parity_readonly.sql|f3d88e59d862df8c36b3d947d62db74591750f18644bba568050ddb3866b9309|gate
+2|database\proposals\2026-12-04-f1-a1-foundation\F1A1_H2_edge_cases_readonly.sql|6dcf9fd90867a424876eaf1eff4202beacc5badd1382e823d97f60464c059c10|read
+3|database\proposals\2026-12-04-f1-a1-foundation\F1A1_H4_ptax_settlement_readonly.sql|2a8b454dbafb00bd6b1de677151427620fcca34d44652d66228f1403a4850803|gate

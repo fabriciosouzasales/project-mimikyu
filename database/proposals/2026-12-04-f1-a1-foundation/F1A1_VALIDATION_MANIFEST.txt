@@ -1,0 +1,3 @@
+# F1-A1 / 5901 — validação desfeita (exige identidade 'F1-A1 G-TEST') (STD-005 §3, v1.4). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-04-f1-a1-foundation\F1A1_GTEST_STATE_readonly.sql|dbf9abf8605878f3e981f17d5a4ba4473277fe8558e0824fde1e7acf84f1d499|gate
+2|database\proposals\2026-12-04-f1-a1-foundation\5901_validate_f1_foundation.sql|ed9c1cf705d0affd9794cf5cad7a73b38cdbf08100997f1b340763ad036baf4a|write

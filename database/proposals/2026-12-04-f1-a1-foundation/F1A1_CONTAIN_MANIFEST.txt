@@ -1,0 +1,4 @@
+# F1-A1 — contenção das guardas (só com defeito concreto) (STD-005 §3, v1.4). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-04-f1-a1-foundation\F1A1_GUARDS_STATE_readonly.sql|7b1bfc998cb483ebdd174e2e78662d00b154baec75b2dc1f0bd38bbf34a876fe|gate
+2|database\proposals\2026-12-04-f1-a1-foundation\F1A1_CONTAIN_GUARDS.sql|5b6e4a8467025c1ae5b2737aeede168175796f385a1ed214c08ff8c22f4a843b|write
+3|database\proposals\2026-12-04-f1-a1-foundation\F1A1_GUARDS_STATE_readonly.sql|7b1bfc998cb483ebdd174e2e78662d00b154baec75b2dc1f0bd38bbf34a876fe|gate
