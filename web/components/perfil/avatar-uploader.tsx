@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import type React from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
@@ -17,9 +18,15 @@ type UploadState = "idle" | "uploading" | "success" | "error" | "session-expired
 export function AvatarUploader({
   userId,
   initialAvatarPath,
+  size = "md",
+  children,
 }: {
   userId: string;
   initialAvatarPath: string | null;
+  /** "lg" (Meu perfil, CI-01A-PROFILE-UX-REFINEMENT-01): foto maior, com conteúdo opcional ao lado. */
+  size?: "md" | "lg";
+  /** Conteúdo exibido acima do botão (ex.: nome e @username). */
+  children?: React.ReactNode;
 }) {
   const [avatarPath, setAvatarPath] = useState(initialAvatarPath);
   const [state, setState] = useState<UploadState>("idle");
@@ -102,8 +109,14 @@ export function AvatarUploader({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-4">
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-surface-muted text-base font-medium text-muted-foreground">
+      <div className={size === "lg" ? "flex items-center gap-5" : "flex items-center gap-4"}>
+        <div
+          className={
+            size === "lg"
+              ? "flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-surface-muted text-lg font-medium text-muted-foreground shadow-subtle ring-4 ring-primary/10 sm:h-24 sm:w-24"
+              : "flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-surface-muted text-base font-medium text-muted-foreground"
+          }
+        >
           {avatarUrl ? (
             // Foto hospedada no Supabase Storage — sem config de
             // images.remotePatterns no projeto ainda, por isso <img> simples
@@ -115,7 +128,8 @@ export function AvatarUploader({
           )}
         </div>
 
-        <div className="space-y-1">
+        <div className="min-w-0 space-y-1">
+          {children}
           <input
             ref={inputRef}
             type="file"

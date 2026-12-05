@@ -1,9 +1,13 @@
 import { redirect } from "next/navigation";
 import { CircleUserRound } from "lucide-react";
 import { AppShell } from "@/components/app-shell/app-shell";
+import { CollectorLocationSection } from "@/components/perfil/collector-location-section";
 import { PerfilForm } from "@/components/perfil/perfil-form";
 import { Alert } from "@/components/ui/alert";
+import { loadMyCollectorLocation } from "@/lib/location/load-my-location";
 import { createClient } from "@/lib/supabase/server";
+import acervoStyles from "@/components/colecoes/acervo/acervo.module.css";
+import styles from "@/components/perfil/profile.module.css";
 
 export default async function PerfilPage() {
   const supabase = await createClient();
@@ -19,24 +23,28 @@ export default async function PerfilPage() {
     redirect("/login");
   }
 
-  const { data: profile, error } = await supabase
-    .from("user_profile")
-    .select("username, display_name, avatar_path")
-    .eq("id", user.id)
-    .maybeSingle();
+  const [{ data: profile, error }, location] = await Promise.all([
+    supabase.from("user_profile").select("username, display_name, avatar_path").eq("id", user.id).maybeSingle(),
+    loadMyCollectorLocation(supabase),
+  ]);
 
   return (
     <AppShell title="Meu perfil" icon={CircleUserRound}>
-      <div className="mx-auto max-w-2xl">
-        <div className="mb-6">
-          <div className="flex items-center gap-2">
-            <CircleUserRound className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-            <h1 className="font-heading text-xl font-medium text-foreground">Meu perfil</h1>
+      {/* Cabeçalho canônico de Collection/Pokédex (acervo.module.css: palco, título Manrope 800 e
+          lede), reutilizado sem cópia — mesmo padrão de Meu acervo e Meu progresso. */}
+      <div className={`${acervoStyles.root} ${styles.page}`}>
+        {/* Luz do palco no nível da página, com bordas dissolvidas: o .stageGlow do acervo, recortado
+            pelo overflow do cabeçalho baixo desta página, formava um retângulo visível. */}
+        <div className={styles.pageGlow} aria-hidden="true" />
+        <header className={acervoStyles.hero}>
+          <div className={acervoStyles.heroContent}>
+            <h1 className={acervoStyles.title}>Meu perfil</h1>
+            <p className={acervoStyles.lede}>
+              Sua identidade no MMKYU e <strong>onde você coleciona</strong>. Só você vê a sua localização.
+            </p>
           </div>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Dados pessoais, identidade pública e foto de perfil.
-          </p>
-        </div>
+        </header>
+        <div className={styles.headerRule} aria-hidden="true" />
 
         {error ? (
           <Alert variant="destructive">
@@ -48,12 +56,15 @@ export default async function PerfilPage() {
             e recarregue a página.
           </Alert>
         ) : (
-          <PerfilForm
-            userId={user.id}
-            username={profile.username}
-            initialDisplayName={profile.display_name}
-            initialAvatarPath={profile.avatar_path}
-          />
+          <div className={styles.grid}>
+            <PerfilForm
+              userId={user.id}
+              username={profile.username}
+              initialDisplayName={profile.display_name}
+              initialAvatarPath={profile.avatar_path}
+            />
+            <CollectorLocationSection initial={location} />
+          </div>
         )}
       </div>
     </AppShell>

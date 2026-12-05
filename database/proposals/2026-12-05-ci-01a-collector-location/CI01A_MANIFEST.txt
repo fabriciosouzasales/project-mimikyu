@@ -1,0 +1,5 @@
+# CI-01A / 5407+5408 — referência IBGE e localização privada do colecionador (STD-005 §3, v1.4). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-05-ci-01a-collector-location\CI01A_PRE_readonly.sql|01494ab2ee1927fda62bbcf8ff012041c1bbdc817c76da1a65e34abcde3ef8f4|gate
+2|database\proposals\2026-12-05-ci-01a-collector-location\5407_create_geo_br_reference.sql|a6fc399fe01c415e2bb1a9e3bc2abca0aeb06a66bf7ca2186f3cfe46096e79d2|write
+3|database\proposals\2026-12-05-ci-01a-collector-location\5408_create_collector_location.sql|5be6d0062f8620392574f2780c58ab5d6a639b8fe877ab08aa044d47357ffd1e|write
+4|database\proposals\2026-12-05-ci-01a-collector-location\CI01A_POST_readonly.sql|8599e29bc5b8ae15c46d229fa54d7937b8fb3461f908bcef06023a6ef0e31158|gate

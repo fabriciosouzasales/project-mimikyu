@@ -1,0 +1,3 @@
+# CI-01A / 5902 — validação em transação somente leitura (sentinela C1AOK). Modo write só porque o executor v1.4 aceita em gate/read apenas um SELECT único. passo|arquivo|sha256|modo
+1|database\proposals\2026-12-05-ci-01a-collector-location\CI01A_POST_readonly.sql|8599e29bc5b8ae15c46d229fa54d7937b8fb3461f908bcef06023a6ef0e31158|gate
+2|database\proposals\2026-12-05-ci-01a-collector-location\5902_validate_ci01a_collector_location.sql|21bf3ea0304a29123eb17406735f302e92813238ccdf23f2634e18419e847b7f|write

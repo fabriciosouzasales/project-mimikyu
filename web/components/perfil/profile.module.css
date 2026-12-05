@@ -1,0 +1,155 @@
+/*
+ * Meu perfil — CI-01A-PROFILE-UX-REFINEMENT-01. Mesma linguagem do Dashboard V1 (dashboard.module.css,
+ * homologado): palco de luz quente desenhado só com tokens, cartões translúcidos com borda e realce
+ * sutis, raio 1,375rem, título forte, dourado só em ação e foco. Mais contido que o Dashboard
+ * (página de formulário): vidro mais opaco e desfoque menor, para os campos manterem contraste.
+ * Sem `backdrop-filter`, o cartão vira superfície sólida — nada depende do efeito.
+ */
+
+/* Cartões e grade. A página usa o .root e o cabeçalho canônicos de acervo.module.css (largura útil
+   integral, respiro lateral do módulo); os tokens de vidro ficam aqui, no escopo da grade. */
+
+/* Luz de palco da página. Mesmos gradientes do .stageGlow do acervo, mas fora do cabeçalho (que corta
+   com overflow: hidden) e com máscara que dissolve as quatro bordas — nenhuma aresta de luz visível. */
+.page {
+  isolation: isolate;
+}
+
+.pageGlow {
+  position: absolute;
+  z-index: -1;
+  inset: -1.5rem 0 auto;
+  height: 26rem;
+  pointer-events: none;
+  background:
+    radial-gradient(38rem 18rem at 78% 30%, hsl(var(--primary) / 0.07), transparent 70%),
+    radial-gradient(30rem 16rem at 12% 10%, hsl(var(--foreground) / 0.035), transparent 70%);
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent, #000 15%, #000 45%, transparent),
+    linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent, #000 15%, #000 45%, transparent),
+    linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  mask-composite: intersect;
+}
+
+/* Fio sob o cabeçalho com detalhe dourado à esquerda (pedido do proprietário, CI-01A-PROFILE-UX-
+   REFINEMENT-01): linha neutra de 1 px e um traço curto em --primary, alinhado ao título. */
+.headerRule {
+  position: relative;
+  height: 1px;
+  margin-top: 1.25rem;
+  background: hsl(var(--border));
+}
+
+.headerRule::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 2.5rem;
+  height: 2px;
+  border-radius: 2px;
+  background: hsl(var(--primary));
+}
+
+/* ---- grade: uma coluna até ~1200 px úteis; depois identidade (5) + localização (7) ---- */
+
+.grid {
+  --profile-radius: 1.375rem;
+  --profile-glass: hsl(var(--surface) / 0.8);
+  --profile-edge: hsl(0 0% 100% / 0.75);
+  --profile-highlight: inset 0 1px 0 hsl(0 0% 100% / 0.85);
+  --profile-shadow: 0 1px 2px hsl(var(--foreground) / 0.04), 0 12px 32px -22px hsl(var(--foreground) / 0.22);
+  margin-top: 1.25rem;
+  padding-bottom: 2.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+:global(.dark) .grid {
+  --profile-glass: hsl(var(--surface) / 0.72);
+  --profile-edge: hsl(0 0% 100% / 0.09);
+  --profile-highlight: inset 0 1px 0 hsl(0 0% 100% / 0.07);
+  --profile-shadow: 0 1px 2px hsl(0 0% 0% / 0.3), 0 16px 36px -24px hsl(0 0% 0% / 0.7);
+}
+
+@media (min-width: 1280px) {
+  .grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 1.25rem;
+  }
+}
+
+/* ---- cartão ---- */
+
+.card {
+  min-width: 0;
+  padding: 1.25rem 1.25rem 1.375rem;
+  border: 1px solid var(--profile-edge);
+  border-radius: var(--profile-radius);
+  background: var(--profile-glass);
+  box-shadow: var(--profile-highlight), var(--profile-shadow);
+  -webkit-backdrop-filter: blur(12px) saturate(130%);
+  backdrop-filter: blur(12px) saturate(130%);
+  scroll-margin-top: 6rem;
+}
+
+@media (min-width: 640px) {
+  .card {
+    padding: 1.5rem 1.625rem 1.625rem;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .card {
+    background: hsl(var(--surface));
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .card {
+    background: hsl(var(--surface));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+.cardHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.cardIcon {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.75rem;
+  background: hsl(var(--primary) / 0.12);
+  color: hsl(var(--primary-ink));
+}
+
+.cardIcon svg {
+  width: 1.0625rem;
+  height: 1.0625rem;
+}
+
+.cardTitle {
+  margin: 0;
+  font: 700 1rem / 1.25 var(--font-heading);
+  color: hsl(var(--foreground));
+}
+
+.cardDesc {
+  margin: 0.25rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: hsl(var(--muted-foreground));
+}
