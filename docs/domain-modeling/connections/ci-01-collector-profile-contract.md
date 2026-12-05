@@ -4,9 +4,9 @@
 |---|---|
 | **Documento** | Contrato funcional da fundação da Conexão Inteligente (Etapa 4) e diretrizes de UX |
 | **Arquivo** | `docs/domain-modeling/connections/ci-01-collector-profile-contract.md` |
-| **Versão** | 0.6 |
+| **Versão** | 0.7 |
 | **Status** | **CI-01A — HOMOLOGADO E CONCLUÍDO (2026-12-05, `CI-01A-CLOSEOUT-01`).** Direção funcional, CI-01-R01 (P0), D-01, D-02, D-04 (bairro obrigatório) e D-05 (CEP completo obrigatório) APROVADOS. Estrutura implantada no LIVE (5407/5408), aplicação homologada funcional e visualmente pelo proprietário e código publicado no repositório (§12, §12.1). Sem deploy público da nova interface nesta rodada. **Próximo: CI-01B.** Demais decisões conforme a matriz §10. |
-| **Rodadas** | `CI-01-PROFILE-DISCOVERY` (v0.1) · `CI-01-CONTRACT-UX-CONSOLIDATION-01` (v0.2) · `CI-01A-IMPLEMENTATION-01` (v0.3) · `CI-01A-VALIDATION-01` (v0.4) · `CI-01A-FUNCTIONAL-ACCEPTANCE-01` (v0.5) · `CI-01A-PROFILE-UX-REFINEMENT-01` · `CI-01A-CLOSEOUT-01` (v0.6), 2026-12-05 |
+| **Rodadas** | `CI-01-PROFILE-DISCOVERY` (v0.1) · `CI-01-CONTRACT-UX-CONSOLIDATION-01` (v0.2) · `CI-01A-IMPLEMENTATION-01` (v0.3) · `CI-01A-VALIDATION-01` (v0.4) · `CI-01A-FUNCTIONAL-ACCEPTANCE-01` (v0.5) · `CI-01A-PROFILE-UX-REFINEMENT-01` · `CI-01A-CLOSEOUT-01` (v0.6) · `CI-01B-SETTINGS-UX-01` (v0.7), 2026-12-05 |
 | **Autoridade preservada** | C-53/C-54 (Availability), C-158/C-174/C-217 (privacidade da Lista de desejos), C-218 (fronteira CI-N1/CI-N2), C-101 (sem marketplace/pagamentos), V1-16 (condição física), ADR-020 (`user_profile` separado de `auth.users`), V1-12 (compartilhamento por convite de username) |
 | **Fora de escopo** | Mecanismo de matching (implementação), chat interno, comunidades, marketplace, pagamentos, intermediação, GPS, endereço completo |
 | **Relacionados** | `ROADMAP.md` (Etapa 4), `domain-modeling/collections/concept-decisions.md`, `domain-modeling/collections/wishlist-product-contract.md`, `05d-colecoes-e-usuarios.md`, `domain-modeling/dashboard/dashboard-product-contract.md` §43 |
@@ -328,6 +328,23 @@ D-03, D-06, D-11, D-13 (pendentes) e D-07–D-10, D-12, D-14–D-16 (recomendada
 
 **Sequência da Etapa 4:** CI-01B (cadastro do colecionador, contato e participação voluntária na Rede) é a próxima prioridade, seguida de CI-02 — Disponibilidade de exemplares, CI-03 — Solicitações e conexões e CI-04 — Matching inteligente. Pendências levadas ao CI-01B: D-03, D-06, D-07 e D-13 (gate da ativação); reconferência do CEP no servidor antes de qualquer uso para proximidade; apelido e consentimentos (CI-01-R01).
 
+
+## 13. CI-01B-SETTINGS-UX-01 — Configurações no padrão de Meu perfil (visual, local, 2026-12-05)
+
+**Estado: IMPLEMENTADO LOCALMENTE; HOMOLOGAÇÃO VISUAL PENDENTE.** Não faz parte da funcionalidade do CI-01B: sem adesão, consentimentos, notificações, SQL ou mudança no CI-01A.
+
+- **Objetivo:** levar Configurações à mesma qualidade visual e estrutural de Meu perfil e deixar a página pronta, só na composição, para os cartões futuros (contato, verificação, notificações, privacidade e consentimentos, participação na Rede, segurança).
+- **Ajustes:**
+  - cabeçalho canônico (`acervo.module.css`), luz de palco sem arestas e fio com detalhe dourado, iguais a Meu perfil;
+  - largura útil integral, sem `max-w-2xl` nem centralização;
+  - grade de cartões: Minha conta (5) e Localização (7) lado a lado a partir de 1024 px, com a mesma altura; Rede de Conexão Inteligente ocupando a linha de baixo; uma coluna abaixo de 1024 px.
+- **Minha conta:** foto, nome de exibição e @username, vindos da leitura em cache que o cabeçalho global já faz (sem consulta extra), e o botão "Abrir Meu perfil". Sem formulário duplicado.
+- **Localização:** "bairro · município (UF)" e CEP com o aviso "visível só para você"; "Editar localização" ou "Adicionar localização" levam ao fluxo existente em Meu perfil (`/perfil#onde-voce-coleciona`). Os estados de recurso indisponível e de erro foram mantidos.
+- **Rede de Conexão Inteligente:** selo "Em breve" e quatro princípios curtos (voluntária, privada, cartas com autorização, contato com aceite). Sem controle de ativação. O aviso de que é preciso informar a localização continua só para quem não tem uma cadastrada.
+- **Arquivos:** `web/app/configuracoes/page.tsx`; `web/components/perfil/profile-card.tsx` (prop opcional `aside`, sem efeito em Meu perfil); `web/components/perfil/profile.module.css` (`.gridSettings`, `.spanAll`).
+- **Verificação:** 1594/1594 testes; typecheck e ESLint sem erro; `git diff --check` limpo. No navegador: 1920, 1366, 1024, 768 e 375 px, claro e escuro, sem rolagem horizontal; "Editar localização" abre Meu perfil na seção certa. `npm run build` não executável no sandbox (SWC).
+- **Limitações:** o estado sem localização não foi reproduzido no navegador, porque exigiria apagar a localização real do proprietário (sem autorização); ele usa a mesma condição da versão anterior. Os estados de indisponível e de erro também não foram reproduzidos.
+
 ---
 
 ## Revision History
@@ -340,3 +357,4 @@ D-03, D-06, D-11, D-13 (pendentes) e D-07–D-10, D-12, D-14–D-16 (recomendada
 | 0.4 | **CI-01A-VALIDATION-01 (2026-12-05).** §12: integridade geográfica (CEP com formato válido ≠ confirmado; `postal_code_status`, só `UNVERIFIED` pelo titular) e resultado da validação local; defeito de reinício do formulário corrigido. |
 | 0.5 | **CI-01A-FUNCTIONAL-ACCEPTANCE-01 (2026-12-05).** §12: homologação funcional com a conta do proprietário (cadastro, leitura, edição; remoção não executada) e decisão do proprietário: CEP como primeiro campo, preenchendo estado e município. |
 | 0.6 | **CI-01A-CLOSEOUT-01 (2026-12-05).** CI-01A HOMOLOGADO E CONCLUÍDO: decisões definitivas, evidências dos Gates 1 e 2, homologação funcional e visual (inclui CI-01A-PROFILE-UX-REFINEMENT-01), cópias canônicas de 5407/5408, limitações aceitas e sequência CI-01B → CI-02 → CI-03 → CI-04 (§12.1). |
+| 0.7 | **CI-01B-SETTINGS-UX-01 (2026-12-05).** Nova §13: Configurações no padrão visual de Meu perfil (local, homologação pendente); sem mudança funcional. |
