@@ -1,0 +1,4 @@
+# CI-01B-1 / 5409 — fundação da Rede de Conexão Inteligente (STD-005 §3, v1.4). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-05-ci-01b-1-network-foundation\CI01B1_PRE_readonly.sql|e85be9a3ab571c1f29938b74bd2c0ca350f77a03e0e02a33206458f5f4d847ce|gate
+2|database\proposals\2026-12-05-ci-01b-1-network-foundation\5409_create_network_participation_foundation.sql|1c06999729bde84ad7932590c6f36e395e48b44709daa6dc1c1519c3d9f4f555|write
+3|database\proposals\2026-12-05-ci-01b-1-network-foundation\CI01B1_POST_readonly.sql|ad8a2c780d61c150531b2b39939c521534fdebef66865941a6ccc9f1087e95a2|gate

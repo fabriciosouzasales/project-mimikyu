@@ -4,9 +4,9 @@
 |---|---|
 | **Documento** | Contrato funcional da fundação da Conexão Inteligente (Etapa 4) e diretrizes de UX |
 | **Arquivo** | `docs/domain-modeling/connections/ci-01-collector-profile-contract.md` |
-| **Versão** | 0.8 |
+| **Versão** | 0.11 |
 | **Status** | **CI-01A — HOMOLOGADO E CONCLUÍDO (2026-12-05, `CI-01A-CLOSEOUT-01`).** Direção funcional, CI-01-R01 (P0), D-01, D-02, D-04 (bairro obrigatório) e D-05 (CEP completo obrigatório) APROVADOS. Estrutura implantada no LIVE (5407/5408), aplicação homologada funcional e visualmente pelo proprietário e código publicado no repositório (§12, §12.1). Sem deploy público da nova interface nesta rodada. **Próximo: CI-01B.** Demais decisões conforme a matriz §10. |
-| **Rodadas** | `CI-01-PROFILE-DISCOVERY` (v0.1) · `CI-01-CONTRACT-UX-CONSOLIDATION-01` (v0.2) · `CI-01A-IMPLEMENTATION-01` (v0.3) · `CI-01A-VALIDATION-01` (v0.4) · `CI-01A-FUNCTIONAL-ACCEPTANCE-01` (v0.5) · `CI-01A-PROFILE-UX-REFINEMENT-01` · `CI-01A-CLOSEOUT-01` (v0.6) · `CI-01B-SETTINGS-UX-01` (v0.7) · `CI-01B-FOUNDATION-01` (v0.8, proposta), 2026-12-05 |
+| **Rodadas** | `CI-01-PROFILE-DISCOVERY` (v0.1) · `CI-01-CONTRACT-UX-CONSOLIDATION-01` (v0.2) · `CI-01A-IMPLEMENTATION-01` (v0.3) · `CI-01A-VALIDATION-01` (v0.4) · `CI-01A-FUNCTIONAL-ACCEPTANCE-01` (v0.5) · `CI-01A-PROFILE-UX-REFINEMENT-01` · `CI-01A-CLOSEOUT-01` (v0.6) · `CI-01B-SETTINGS-UX-01` (v0.7) · `CI-01B-FOUNDATION-01` (v0.8, proposta) · `CI-01B-1-FOUNDATION-IMPLEMENTATION-01` (v0.9) · `CI-01B-1-PREDEPLOY-CORRECTION-01` (v0.10) · `CI-01B-1-CLOSEOUT-AND-PUBLISH-01` (v0.11), 2026-12-05 |
 | **Autoridade preservada** | C-53/C-54 (Availability), C-158/C-174/C-217 (privacidade da Lista de desejos), C-218 (fronteira CI-N1/CI-N2), C-101 (sem marketplace/pagamentos), V1-16 (condição física), ADR-020 (`user_profile` separado de `auth.users`), V1-12 (compartilhamento por convite de username) |
 | **Fora de escopo** | Mecanismo de matching (implementação), chat interno, comunidades, marketplace, pagamentos, intermediação, GPS, endereço completo |
 | **Relacionados** | `ROADMAP.md` (Etapa 4), `domain-modeling/collections/concept-decisions.md`, `domain-modeling/collections/wishlist-product-contract.md`, `05d-colecoes-e-usuarios.md`, `domain-modeling/dashboard/dashboard-product-contract.md` §43 |
@@ -59,12 +59,12 @@ Proximidade é sempre **derivada no servidor** e exposta só como faixa ("no seu
 | Rua, número, GPS | **Proibido na V1** | — | **APROVADO** |
 | Região de referência | Derivada | Região geográfica imediata do município (IBGE) | RECOMENDADO |
 | Adesão à rede | Ato explícito em Configurações | Começa desligada | **APROVADO** (CI-01-R01) |
-| Maioridade | Declaração explícita | D-06 | PENDENTE |
-| Termos da rede (versão) | Aceite explícito | D-13 | PENDENTE |
-| Apelido da rede | Obrigatório | Sugerido do nome de exibição, editável | RECOMENDADO |
+| Maioridade | Declaração explícita | D-06 | **APROVADO** (18+, declaração com data e versão) |
+| Termos da rede (versão) | Aceite explícito | D-13 | **APROVADO** (publicados e versionados antes da abertura) |
+| Apelido da rede | Obrigatório | Exclusivo da rede, único, 3–24 caracteres, independente do username (D-17, §15.2) | **APROVADO** |
 | Uso da Lista de desejos | Consentimento separado | Desligado por padrão (C-217) | **APROVADO** (permissão separada) |
 | Mostrar bairro | Opcional | Desligado por padrão | RECOMENDADO |
-| Alcance | Obrigatório | Bairro · cidade · região · estado; padrão cidade (D-03) | PENDENTE |
+| Alcance | Obrigatório | Bairro · cidade · região · estado; padrão cidade (D-03) | **APROVADO** |
 
 **Sobre o CEP (revisado em 2026-12-05, D-05):** o CEP completo de 8 dígitos passa a ser obrigatório, substituindo expressamente a exclusão do CEP prevista na v0.2. É privado, nunca exibido a outros colecionadores e não substitui o município como unidade de proximidade.
 
@@ -89,11 +89,11 @@ Proximidade é sempre **derivada no servidor** e exposta só como faixa ("no seu
 | Solicitações **enviadas** pendentes | Ocultas do destinatário e congeladas; voltam se reativar antes do prazo; senão expiram | Canceladas |
 | Conexões aceitas | Mantidas | Encerradas: canais de contato deixam de ser exibidos para os dois lados (D-14) |
 | Disponibilidade dos exemplares | Preservada, invisível à rede | Preservada como atributo do exemplar, invisível à rede (C-53 independe da rede) |
-| Localização | Mantida | Apagada, salvo opção explícita de manter (D-07) |
+| Localização | Mantida | **Mantida** no perfil, privada e editável; só o uso pela rede é revogado (D-07, revisado) |
 | Consentimentos | Mantidos | Revogados e registrados |
 | Reativar | Um toque, se termos e consentimentos vigentes | Refaz a adesão completa |
 
-Status das regras de pendentes e conexões: RECOMENDADO (D-14).
+Status das regras de pendentes e conexões: **APROVADO** (D-14, §15.1), com o ajuste de que, na pausa, pendentes não avançam até a retomada; efeito a partir do CI-03.
 
 ### 3.2 Requisitos para ativar
 
@@ -147,7 +147,7 @@ Depois do aceite: cada lado vê o canal de contato que o outro escolheu revelar 
 
 ### 5.5 Menores e LGPD
 
-Rede só para maiores de 18 por declaração com data e versão (D-06); menores seguem usando o restante. Princípios aplicados: finalidade, necessidade (município, bairro e CEP obrigatórios (v0.3), sem rua, número ou coordenada), livre acesso, transparência (prévia "como os outros te veem"), segurança (nenhuma leitura direta por terceiros; acesso só por funções do servidor; RLS negando por padrão), consentimento granular, versionado e revogável, eliminação (saída apaga localização; exclusão de conta — D-13).
+Rede só para maiores de 18 por declaração com data e versão (D-06); menores seguem usando o restante. Princípios aplicados: finalidade, necessidade (município, bairro e CEP obrigatórios (v0.3), sem rua, número ou coordenada), livre acesso, transparência (prévia "como os outros te veem"), segurança (nenhuma leitura direta por terceiros; acesso só por funções do servidor; RLS negando por padrão), consentimento granular, versionado e revogável, eliminação (saída revoga o uso da localização pela rede sem apagá-la — D-07; exclusão de conta — D-13).
 
 ## 6. Diretrizes de UX da Conexão Inteligente
 
@@ -218,20 +218,20 @@ Usuário sem adesão não ganha passo novo; adesão só por ato explícito; nada
 |---|---|---|---|---|---|
 | D-01 | Perfil da rede separado do perfil da conta? | (a) colunas novas em `user_profile`; (b) entidades próprias para localização e participação | (b) | Modelo do CI-01A | **APROVADA** (b) |
 | D-02 | Países na V1 | (a) só Brasil; (b) multipaís desde já | (a), com país explícito no dado para expansão | Base de municípios do CI-01A | **APROVADA** (a) |
-| D-03 | Faixas e alcance padrão | (a) bairro · cidade · região · estado, padrão cidade; (b) só cidade e estado | (a) | CI-01B (preferências); CI-01A só guarda o dado | PENDENTE |
+| D-03 | Faixas e alcance padrão | (a) bairro · cidade · região · estado, padrão cidade; (b) só cidade e estado | (a) | CI-01B (preferências); CI-01A só guarda o dado | **APROVADA** (a), §15.1 |
 | D-04 | Formato do bairro | (a) texto livre normalizado; (b) lista fechada de bairros (sem base nacional oficial); (c) não coletar | (a) | Campo do CI-01A | **APROVADA, revisada: bairro OBRIGATÓRIO**, texto normalizado e validado; sem equivalência presumida entre nomes parecidos |
 | D-05 | CEP | (a) não coletar; (b) 5 dígitos; (c) completo | — | Campo do CI-01A | **APROVADA, revisada: (c) CEP completo de 8 dígitos OBRIGATÓRIO**, privado, validado; substitui a recomendação (a) da v0.2 |
-| D-06 | Menores | (a) rede só 18+ por declaração; (b) faixa etária com consentimento parental; (c) sem restrição | (a) | CI-01B | PENDENTE |
-| D-07 | Localização ao sair da rede | (a) apagar; (b) manter; (c) perguntar | (c) com padrão apagar | CI-01B | RECOMENDADO |
+| D-06 | Menores | (a) rede só 18+ por declaração; (b) faixa etária com consentimento parental; (c) sem restrição | (a) | CI-01B | **APROVADA** (a), §15.1 |
+| D-07 | Localização ao sair da rede | (a) apagar; (b) manter; (c) perguntar | (c) com padrão apagar | CI-01B | **APROVADA, revisada: (b) manter** no perfil; saída revoga só o uso pela rede (§15.1) |
 | D-08 | Contato após aceite | (a) sem chat: cada lado escolhe o canal revelado (e-mail da conta, WhatsApp, outro); (b) mensagens no produto | (a) na V1 | CI-03 | RECOMENDADO (o pedido diz "não pressupor chat interno") |
 | D-09 | Notificação por e-mail | (a) só no produto na V1; (b) e-mail desde o início | (a) | CI-03 | RECOMENDADO |
 | D-10 | Limites de solicitação | 1 pendente por par; 30 dias após recusa; teto diário (ex.: 20) | Como proposto | CI-03 | RECOMENDADO |
 | D-11 | Moderação | (a) denúncia + fila administrativa mínima; (b) sem moderação | (a) | CI-03 | PENDENTE (política a definir) |
 | D-12 | Condição mínima no desejo | (a) opcional, depois da CI-01; (b) já na V1 | (a) | CI-04 | RECOMENDADO |
-| D-13 | Pré-requisitos jurídicos | Termos, política de privacidade e exclusão de conta antes de abrir a rede | Exigir antes do **CI-01B** (ativação), não do CI-01A | Gate da ativação | PENDENTE |
-| D-14 | Pendentes e conexões na pausa e na saída | Regras da §3.1 | §3.1 | CI-01B/CI-03 | RECOMENDADO (novo, pedido desta rodada) |
-| D-15 | "Protegido" | (a) marcação "não negociável" + reservado; (b) alocação em coleção protege automaticamente | (a) + aviso para alocado/fixado | CI-02 | RECOMENDADO (novo) |
-| D-16 | Identificação indireta | Limiar k (proposta 5), sem presença online, sem distância numérica | Como §5.4 | CI-01B+ | RECOMENDADO (novo) |
+| D-13 | Pré-requisitos jurídicos | Termos, política de privacidade e exclusão de conta antes de abrir a rede | Exigir antes do **CI-01B** (ativação), não do CI-01A | Gate da ativação | **APROVADA** (§15.1): publicados e versionados antes da abertura; canal operacional de exclusão; autoatendimento depois |
+| D-14 | Pendentes e conexões na pausa e na saída | Regras da §3.1 | §3.1 | CI-01B/CI-03 | **APROVADA** (§15.1) |
+| D-15 | "Protegido" | (a) marcação "não negociável" + reservado; (b) alocação em coleção protege automaticamente | (a) + aviso para alocado/fixado | CI-02 | **APROVADA** (§15.1), implementação no CI-02 |
+| D-16 | Identificação indireta | Limiar k (proposta 5), sem presença online, sem distância numérica | Como §5.4 | CI-01B+ | **APROVADA como princípio** (§15.1); critérios quantitativos antes do CI-04 |
 
 ### 10.1 Aprovadas pelo proprietário (2026-12-05)
 
@@ -248,7 +248,7 @@ Usuário sem adesão não ganha passo novo; adesão só por ato explícito; nada
 
 ### 10.2 Ainda pendentes
 
-D-03, D-06, D-11, D-13 (pendentes) e D-07–D-10, D-12, D-14–D-16 (recomendadas, aguardando aprovação). Nenhuma bloqueia o CI-01A; D-06 e D-13 bloqueiam o CI-01B (ativação).
+Atualizado em 2026-12-05 (CI-01B-1): D-03, D-06, D-07 (revisada), D-13, D-14, D-15, D-16 e D-17 **aprovadas** (§15.1). Seguem pendentes D-11 e recomendadas D-08–D-10 e D-12 (todas do CI-03/CI-04).
 
 ## 11. CI-01A — escopo proposto (pronto para aprovação, NÃO autorizado)
 
@@ -379,7 +379,7 @@ Decisão nova proposta, com escolha real de produto:
 
 | ID | Questão | Alternativas | Recomendação | Estado |
 |---|---|---|---|---|
-| D-17 | Apelido da rede | (a) livre, inclusive igual ao username; (b) diferente do username e do nome de exibição; (c) livre, mas com aviso quando igual ao username | (c): o apelido é sugerido a partir do primeiro nome; quando o titular escolhe o próprio username, a tela avisa que isso o torna identificável. Único entre participantes (sem diferenciar maiúsculas), 3–24 caracteres, sem links nem contatos | PENDENTE |
+| D-17 | Apelido da rede | (a) livre, inclusive igual ao username; (b) diferente do username e do nome de exibição; (c) livre, mas com aviso quando igual ao username | (c): o apelido é sugerido a partir do primeiro nome; quando o titular escolhe o próprio username, a tela avisa que isso o torna identificável. Único entre participantes (sem diferenciar maiúsculas), 3–24 caracteres, sem links nem contatos | **APROVADA** (§15.1, regras em §15.2) |
 
 ### 14.3 Elegibilidade (requisitos para ativar)
 
@@ -486,6 +486,61 @@ Fluxo: **1 Elegibilidade** (o que falta) → **2 Identidade na rede** (apelido, 
 6. Aprovação de D-14, D-15 e D-16 como princípios (efeito em incrementos posteriores).
 7. Conferência, pelo proprietário, de que "Confirm email" está ligado no Auth do projeto.
 
+
+## 15. CI-01B-1 — decisões do proprietário e fundação implementada localmente (CI-01B-1-FOUNDATION-IMPLEMENTATION-01, 2026-12-05)
+
+**Estado: CI-01B-1 — CONCLUÍDO (2026-12-05, `CI-01B-1-CLOSEOUT-AND-PUBLISH-01`): fundação instalada e validada no LIVE. CI-01B completo NÃO homologado.** Parecer independente STD-005: PASS COM RESSALVAS (0 P0/P1, 8 P2). Gate 1 `run-20261205T222657Z` PASS (manifesto `95c3fd3d…a254`); Gate 2 `run-20261205T223508Z` PASS (manifesto `d3d00419…d34e`, `C1BOK: 5903 PASS verificacoes=107`). Cópia canônica `database/schema/5409_create_network_participation_foundation.sql` (sha256 `1c069997…f555`, idêntica à executada). **A participação ainda não está disponível ao colecionador** (sem interface, sem texto publicado: ninguém consegue ativar) e **a descoberta segue bloqueada**. CI-01B-2 e CI-01B-3 pendentes. *Texto original da rodada de implementação:* Pacote: `database/proposals/2026-12-05-ci-01b-1-network-foundation/` (5409, PRE/POST, 5903, rollback, manifestos, static check). Núcleo TS: `web/lib/network/` (regras puras, sem interface).
+
+### 15.1 Decisões consolidadas (aprovadas pelo proprietário)
+
+| ID | Decisão |
+|---|---|
+| D-03 | Padrão inicial: mesma cidade. Bairro, região e estado respeitam as preferências dos dois participantes (vale o menor). Correspondência por bairro só com localização geograficamente confirmada. Nunca expor CEP nem distância exata. |
+| D-06 | Rede só para 18+. Declaração explícita do titular, com data e versão. Sem data de nascimento. A declaração não é apresentada como comprovação documental de idade. |
+| D-07 | Sair da rede não apaga a localização do Perfil do Colecionador; revoga o uso pela rede. A localização continua privada e editável. |
+| D-13 | Termos e política de privacidade publicados e versionados antes da abertura efetiva da rede. Canal documentado e operacional para pedidos de exclusão de conta; autoatendimento depois, atendidas as obrigações aplicáveis. Nenhum texto jurídico provisório apresentado como definitivo. |
+| D-14 | Pausa suspende descobertas, recomendações e novas solicitações; pendentes não avançam até a retomada. Saída encerra a participação e cancela pendentes. Cartas, coleções, inventário e Lista de desejos intactos; saída não remove a localização. |
+| D-15 | Nenhuma carta disponibilizada automaticamente; autorização exemplar por exemplar; estados de disponibilidade, reserva e proteção; aviso explícito antes de disponibilizar exemplar alocado. Implementação no CI-02. |
+| D-16 | Minimização da exposição geográfica: sem contagens pequenas, endereço, CEP ou distância precisa; critérios quantitativos definidos antes do CI-04; sem promessa de anonimato absoluto. |
+| D-17 | Apelido exclusivo da rede, único entre participantes, 3–24 caracteres, independente do username, com validação contra nomes enganosos e impersonação, regras de alteração e de conflito (§15.2). |
+
+**Ajuste em relação à proposta v0.8 (§14.6):** a pausa agora congela as pendentes (não avançam até a retomada), em vez de permitir aceitar/recusar recebidas durante a pausa. Vale a partir do CI-03.
+
+### 15.2 Regras implementadas
+
+**Estados.** Persistidos: `PREPARING`, `ACTIVE`, `PAUSED`, `LEFT`. Derivados, recalculados a cada leitura e nunca gravados: `NOT_PARTICIPANT` (sem registro) e `REQUIRES_ATTENTION` (`ACTIVE`/`PAUSED` com algum requisito faltando — e-mail, localização, apelido, alcance ou autorização obrigatória na versão vigente). Transições (tabela completa nos vetores): sem registro → `PREPARING` ao salvar o perfil da rede; `PREPARING` → `ACTIVE` (ativar, com elegibilidade) ou `LEFT`; `ACTIVE` ↔ `PAUSED` (retomar exige elegibilidade); `ACTIVE`/`PAUSED` → `LEFT`; `LEFT` → `PREPARING` ao salvar de novo (nova adesão completa). Repetir a mesma ação não muda nada.
+
+**Elegibilidade (servidor, em toda ativação e retomada).** Conta autenticada; e-mail confirmado (`auth.users.email_confirmed_at`, o mecanismo atual de cadastro, sem fluxo novo); localização completa (registro da 5408); apelido válido; alcance definido (padrão `CITY`); termos de uso aceitos, política de privacidade com ciência e maioridade declarada, cada um **na versão publicada vigente**. Sem versão publicada, o requisito aparece como `*_UNAVAILABLE` e ninguém consegue ativar. **CEP não confirmado não bloqueia:** o alcance efetivo cai para cidade até o CI-01B-2 confirmar o CEP. Telefone e endereço não são pedidos.
+
+**Autorizações.** Uma por finalidade: `TERMS_OF_USE` (aceite), `PRIVACY_POLICY` (ciência), `AGE_DECLARATION`, `WISHLIST_MATCHING`, `SHOW_NEIGHBORHOOD`, `SHOW_PHOTO`. Cada uma guarda a versão do texto e o momento; só é aceita a versão publicada vigente (o cliente precisa enviar a versão que exibiu). Histórico append-only. Revogar uma permissão opcional não tira ninguém da rede; revogar uma obrigatória deixa a participação em `REQUIRES_ATTENTION` imediatamente. Sair revoga todas, com motivo registrado.
+
+**Apelido (D-17).** NFC, espaços colapsados, 3–24 caracteres; letras (com acentos do português), dígitos, espaço, ponto, sublinhado e hífen, sem separador nas pontas nem repetido; ao menos uma letra; sem 6+ dígitos seguidos (evita telefone). **Termos reservados** (admin, administrador, moderador, moderação, suporte, oficial, staff, sistema) bloqueiam só quando são o apelido inteiro ou uma de suas palavras (separadas por espaço, ponto, sublinhado, hífen ou minúscula → maiúscula); a marca MMKYU bloqueia em qualquer posição. "Badminton" passa; "Admin Ash", "AdminAsh", "Ad.min" e "Pikachu Oficial" não. **Unicidade pela chave** sem acento, minúsculas, sem separadores e com trocas visuais (0→o, 1→i, l→i, 3→e, 5→s): "Ash.K", "ash k" e "A5HK" disputam o mesmo apelido. **Reserva e conflito:** só participações ativas ou pausadas reservam o apelido; o rascunho em preparação não reserva (adesão abandonada não bloqueia ninguém). Ao salvar, apelido já usado por participação ativa ou pausada é recusado (`NICKNAME_TAKEN`); entre rascunhos, vence quem ativar primeiro — o outro recebe `NICKNAME_TAKEN` na ativação e mantém o rascunho para trocar. Quem sai deixa de reservar. **Alteração:** livre em `PREPARING`; em `ACTIVE`/`PAUSED`, uma troca a cada 30 dias (só maiúsculas ou acentos, mantendo a chave, não contam). Igual ao username é permitido; o CI-01B-3 avisa que torna o titular identificável.
+
+**Privacidade e limite de ativação.** Quatro tabelas com RLS, nenhuma política e nenhum privilégio para `anon`/`authenticated`; oito funções do titular que só operam sobre `auth.uid()` (nenhum id vindo do cliente); dez funções internas sem EXECUTE para clientes. **Nenhuma função lê dados de outro titular** e `network_discovery_open()` é `false` até CI-02, CI-03 e CI-04 homologados — um registro `ACTIVE` não torna ninguém visível. A migration não cria participação nem publica texto. Nenhum contato pessoal é armazenado. Exclusão da conta apaga participação, autorizações e histórico.
+
+### 15.3 Verificação (rodada A)
+
+- Static check (v1.1): 191 verificações + 19 mutações, 0 falhas (inclui vetores do apelido contra as regras extraídas da 5409 e constantes iguais no TS).
+- Testes TS: 1604/1604 (10 da rede, com os 82 vetores compartilhados com a 5903); typecheck e ESLint sem erro; `git diff --check` limpo.
+- **Não executado em banco** (sem banco local, por regra; LIVE não autorizado). A 5903 (107 verificações, somente leitura) prova no banco as regras puras, o acesso e o isolamento depois do Gate 1; gravação real e concorrência ficam para a homologação do CI-01B-3.
+
+### 15.4 Dependências e riscos
+
+- **CI-01B-2:** caminho privilegiado de confirmação do CEP (§14.7); a fundação já lê `postal_code_status` e só aceita bairro com `CONFIRMED`.
+- **CI-01B-3:** fluxo em Configurações (§14.9) sobre as oito funções; aviso de apelido igual ao username; reenvio de confirmação de e-mail; textos publicados.
+- **Antes de qualquer ativação real:** textos de termos, política e declaração de maioridade aprovados pelo proprietário e publicados por migration revisada; canal de exclusão operacional (D-13); conferência de "Confirm email" no Auth.
+- **Riscos residuais:** a regra de termos reservados não pega todas as imitações ("St4ff", "ADMINash" sem fronteira de palavra) — moderação no CI-03; dois rascunhos podem escolher o mesmo apelido e só um ativa; histórico de autorizações é apagado com a conta (prazo de retenção a definir com D-13); `[[:space:]]` do banco e `\s` do JavaScript diferem em espaços Unicode raros (o banco decide).
+
+
+### 15.5 Fechamento do CI-01B-1
+
+**Pendências transferidas (sem reabrir a 5409):**
+- **CI-01B-2:** reconferência privilegiada do CEP (§14.7).
+- **CI-01B-3:** testes reais de gravação — conflito de apelido na ativação, limite de troca de apelido, pausa e retomada, saída e revogação, histórico das autorizações, duplo salvamento, concorrência relevante; confirmação efetiva de "Confirm email" no Auth; termos, política e declaração de maioridade publicados e canal de exclusão operacional **antes** de permitir adesão real.
+- **CI-02 a CI-04:** usar sempre a elegibilidade calculada (estado derivado) para descoberta e interação, nunca só o estado gravado `ACTIVE`; neutralizar a concorrência ativação × revogação antes de abrir a rede; preservar a proteção contra identificação indireta (D-16).
+- **Decisão administrativa pendente:** acesso de `service_role` às funções internas (sem alteração de privilégios agora).
+As ressalvas P2 do parecer independente não são bloqueios retroativos da 5409.
+
 ---
 
 ## Revision History
@@ -500,3 +555,6 @@ Fluxo: **1 Elegibilidade** (o que falta) → **2 Identidade na rede** (apelido, 
 | 0.6 | **CI-01A-CLOSEOUT-01 (2026-12-05).** CI-01A HOMOLOGADO E CONCLUÍDO: decisões definitivas, evidências dos Gates 1 e 2, homologação funcional e visual (inclui CI-01A-PROFILE-UX-REFINEMENT-01), cópias canônicas de 5407/5408, limitações aceitas e sequência CI-01B → CI-02 → CI-03 → CI-04 (§12.1). |
 | 0.7 | **CI-01B-SETTINGS-UX-01 (2026-12-05).** Nova §13: Configurações no padrão visual de Meu perfil (local, homologação pendente); sem mudança funcional. |
 | 0.8 | **CI-01B-FOUNDATION-01 (2026-12-05).** Nova §14 (PROPOSTA): capacidades reutilizáveis, decisões D-03/D-06/D-07/D-13–D-16 consolidadas e D-17 (apelido) nova, elegibilidade, regras de adesão, privacidade, pausa e saída, reconferência do CEP, P0 × posterior, estados de UX e divisão CI-01B-1/2/3. Nada aprovado alterado; revisão recomendada de D-07. |
+| 0.9 | **CI-01B-1-FOUNDATION-IMPLEMENTATION-01 (2026-12-05).** D-03, D-06, D-07 (revisada: manter localização), D-13–D-17 aprovadas; §2.1, §3.1, §5.5 e §10 atualizados; nova §15 com estados, elegibilidade, autorizações, apelido, privacidade e limite de ativação da fundação implementada localmente (SQL não executado). |
+| 0.10 | **CI-01B-1-PREDEPLOY-CORRECTION-01 (2026-12-05).** §15.2: termos reservados só como apelido inteiro ou palavra (marca em qualquer posição); apelido reservado só por participação ativa ou pausada, conflito decidido na ativação. Manifestos v1.0 invalidados. |
+| 0.11 | **CI-01B-1-CLOSEOUT-AND-PUBLISH-01 (2026-12-05).** CI-01B-1 concluído: Gates 1 e 2 PASS, cópia canônica da 5409, participação ainda indisponível e descoberta bloqueada; §15.5 com as pendências do CI-01B-2, CI-01B-3, CI-02 a CI-04 e a decisão sobre `service_role`. CI-01B completo não homologado. |

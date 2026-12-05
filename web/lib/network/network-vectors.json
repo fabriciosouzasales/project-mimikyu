@@ -1,0 +1,553 @@
+{
+  "_comment": "CI-01B-1 — vetores compartilhados: network-core.test.ts (TypeScript) e 5903 (banco, gerada por build_ci01b1.py). Mudar aqui exige regenerar o pacote.",
+  "nickname": [
+    {
+      "input": "Ash",
+      "normalized": "Ash",
+      "key": "ash",
+      "issue": null
+    },
+    {
+      "input": "  Treinador   Ruivo  ",
+      "normalized": "Treinador Ruivo",
+      "key": "treinadorruivo",
+      "issue": null
+    },
+    {
+      "input": "Ash.K",
+      "normalized": "Ash.K",
+      "key": "ashk",
+      "issue": null
+    },
+    {
+      "input": "A5HK",
+      "normalized": "A5HK",
+      "key": "ashk",
+      "issue": null
+    },
+    {
+      "input": "Mística_Lua",
+      "normalized": "Mística_Lua",
+      "key": "misticaiua",
+      "issue": null
+    },
+    {
+      "input": "João-123",
+      "normalized": "João-123",
+      "key": "joaoi2e",
+      "issue": null
+    },
+    {
+      "input": "Ab",
+      "normalized": "Ab",
+      "key": "ab",
+      "issue": "NICKNAME_LENGTH"
+    },
+    {
+      "input": "Abcdefghijklmnopqrstuvwxy",
+      "normalized": "Abcdefghijklmnopqrstuvwxy",
+      "key": "abcdefghijkimnopqrstuvwxy",
+      "issue": "NICKNAME_LENGTH"
+    },
+    {
+      "input": "Abcdefghijklmnopqrstuvwx",
+      "normalized": "Abcdefghijklmnopqrstuvwx",
+      "key": "abcdefghijkimnopqrstuvwx",
+      "issue": null
+    },
+    {
+      "input": ".Ash",
+      "normalized": ".Ash",
+      "key": "ash",
+      "issue": "NICKNAME_CHARACTERS"
+    },
+    {
+      "input": "Ash-",
+      "normalized": "Ash-",
+      "key": "ash",
+      "issue": "NICKNAME_CHARACTERS"
+    },
+    {
+      "input": "Ash..K",
+      "normalized": "Ash..K",
+      "key": "ashk",
+      "issue": "NICKNAME_CHARACTERS"
+    },
+    {
+      "input": "ash@mail",
+      "normalized": "ash@mail",
+      "key": "ash@maii",
+      "issue": "NICKNAME_CHARACTERS"
+    },
+    {
+      "input": "Ash<b>",
+      "normalized": "Ash<b>",
+      "key": "ash<b>",
+      "issue": "NICKNAME_CHARACTERS"
+    },
+    {
+      "input": "Ásh😀",
+      "normalized": "Ásh😀",
+      "key": "ash😀",
+      "issue": "NICKNAME_CHARACTERS"
+    },
+    {
+      "input": "123",
+      "normalized": "123",
+      "key": "i2e",
+      "issue": "NICKNAME_NO_LETTER"
+    },
+    {
+      "input": "Ash 829999999",
+      "normalized": "Ash 829999999",
+      "key": "ash829999999",
+      "issue": "NICKNAME_DIGITS"
+    },
+    {
+      "input": "Ash 82999",
+      "normalized": "Ash 82999",
+      "key": "ash82999",
+      "issue": null
+    },
+    {
+      "input": "MMKYU Oficial",
+      "normalized": "MMKYU Oficial",
+      "key": "mmkyuoficiai",
+      "issue": "NICKNAME_RESERVED"
+    },
+    {
+      "input": "Suporte",
+      "normalized": "Suporte",
+      "key": "suporte",
+      "issue": "NICKNAME_RESERVED"
+    },
+    {
+      "input": "Adm1n",
+      "normalized": "Adm1n",
+      "key": "admin",
+      "issue": "NICKNAME_RESERVED"
+    },
+    {
+      "input": "0fic1al",
+      "normalized": "0fic1al",
+      "key": "oficiai",
+      "issue": "NICKNAME_RESERVED"
+    },
+    {
+      "input": "Moderação",
+      "normalized": "Moderação",
+      "key": "moderacao",
+      "issue": "NICKNAME_RESERVED"
+    },
+    {
+      "input": "St4ff",
+      "normalized": "St4ff",
+      "key": "st4ff",
+      "issue": null
+    },
+    {
+      "input": "Badminton",
+      "normalized": "Badminton",
+      "key": "badminton",
+      "issue": null
+    },
+    {
+      "input": "BadMinton",
+      "normalized": "BadMinton",
+      "key": "badminton",
+      "issue": null
+    },
+    {
+      "input": "Sistemática",
+      "normalized": "Sistemática",
+      "key": "sistematica",
+      "issue": null
+    },
+    {
+      "input": "Suportes",
+      "normalized": "Suportes",
+      "key": "suportes",
+      "issue": null
+    },
+    {
+      "input": "Staffordshire",
+      "normalized": "Staffordshire",
+      "key": "staffordshire",
+      "issue": null
+    },
+    {
+      "input": "Admin Ash",
+      "normalized": "Admin Ash",
+      "key": "adminash",
+      "issue": "NICKNAME_RESERVED"
+    },
+    {
+      "input": "AdminAsh",
+      "normalized": "AdminAsh",
+      "key": "adminash",
+      "issue": "NICKNAME_RESERVED"
+    },
+    {
+      "input": "Ad.min",
+      "normalized": "Ad.min",
+      "key": "admin",
+      "issue": "NICKNAME_RESERVED"
+    },
+    {
+      "input": "Pikachu Oficial",
+      "normalized": "Pikachu Oficial",
+      "key": "pikachuoficiai",
+      "issue": "NICKNAME_RESERVED"
+    },
+    {
+      "input": "MMKYUfan",
+      "normalized": "MMKYUfan",
+      "key": "mmkyufan",
+      "issue": "NICKNAME_RESERVED"
+    },
+    {
+      "input": "Ash Staff",
+      "normalized": "Ash Staff",
+      "key": "ashstaff",
+      "issue": "NICKNAME_RESERVED"
+    },
+    {
+      "input": "Administrador",
+      "normalized": "Administrador",
+      "key": "administrador",
+      "issue": "NICKNAME_RESERVED"
+    }
+  ],
+  "missing": [
+    {
+      "emailConfirmed": true,
+      "hasLocation": true,
+      "nickname": "Ash",
+      "reach": "CITY",
+      "published": [
+        "TERMS_OF_USE",
+        "PRIVACY_POLICY",
+        "AGE_DECLARATION"
+      ],
+      "granted": [
+        "TERMS_OF_USE",
+        "PRIVACY_POLICY",
+        "AGE_DECLARATION"
+      ],
+      "expected": []
+    },
+    {
+      "emailConfirmed": true,
+      "hasLocation": true,
+      "nickname": "Ash",
+      "reach": "CITY",
+      "published": [],
+      "granted": [],
+      "expected": [
+        "TERMS_OF_USE_UNAVAILABLE",
+        "PRIVACY_POLICY_UNAVAILABLE",
+        "AGE_DECLARATION_UNAVAILABLE"
+      ]
+    },
+    {
+      "emailConfirmed": false,
+      "hasLocation": false,
+      "nickname": null,
+      "reach": null,
+      "published": [
+        "TERMS_OF_USE",
+        "PRIVACY_POLICY",
+        "AGE_DECLARATION"
+      ],
+      "granted": [],
+      "expected": [
+        "EMAIL_NOT_CONFIRMED",
+        "LOCATION_MISSING",
+        "NICKNAME_MISSING",
+        "REACH_MISSING",
+        "TERMS_OF_USE_MISSING",
+        "PRIVACY_POLICY_MISSING",
+        "AGE_DECLARATION_MISSING"
+      ]
+    },
+    {
+      "emailConfirmed": true,
+      "hasLocation": true,
+      "nickname": "Ash",
+      "reach": "CITY",
+      "published": [
+        "TERMS_OF_USE",
+        "PRIVACY_POLICY",
+        "AGE_DECLARATION",
+        "WISHLIST_MATCHING"
+      ],
+      "granted": [
+        "TERMS_OF_USE",
+        "AGE_DECLARATION"
+      ],
+      "expected": [
+        "PRIVACY_POLICY_MISSING"
+      ]
+    },
+    {
+      "emailConfirmed": true,
+      "hasLocation": true,
+      "nickname": "Ash",
+      "reach": "CITY",
+      "published": [
+        "TERMS_OF_USE",
+        "PRIVACY_POLICY"
+      ],
+      "granted": [
+        "TERMS_OF_USE",
+        "PRIVACY_POLICY",
+        "WISHLIST_MATCHING"
+      ],
+      "expected": [
+        "AGE_DECLARATION_UNAVAILABLE"
+      ]
+    },
+    {
+      "emailConfirmed": false,
+      "hasLocation": true,
+      "nickname": "Ash",
+      "reach": "STATE",
+      "published": [
+        "TERMS_OF_USE",
+        "PRIVACY_POLICY",
+        "AGE_DECLARATION"
+      ],
+      "granted": [
+        "TERMS_OF_USE",
+        "PRIVACY_POLICY",
+        "AGE_DECLARATION"
+      ],
+      "expected": [
+        "EMAIL_NOT_CONFIRMED"
+      ]
+    }
+  ],
+  "derived": [
+    {
+      "persisted": null,
+      "missing": [],
+      "expected": "NOT_PARTICIPANT"
+    },
+    {
+      "persisted": null,
+      "missing": [
+        "LOCATION_MISSING"
+      ],
+      "expected": "NOT_PARTICIPANT"
+    },
+    {
+      "persisted": "PREPARING",
+      "missing": [
+        "TERMS_OF_USE_MISSING"
+      ],
+      "expected": "PREPARING"
+    },
+    {
+      "persisted": "ACTIVE",
+      "missing": [],
+      "expected": "ACTIVE"
+    },
+    {
+      "persisted": "ACTIVE",
+      "missing": [
+        "EMAIL_NOT_CONFIRMED"
+      ],
+      "expected": "REQUIRES_ATTENTION"
+    },
+    {
+      "persisted": "PAUSED",
+      "missing": [],
+      "expected": "PAUSED"
+    },
+    {
+      "persisted": "PAUSED",
+      "missing": [
+        "TERMS_OF_USE_MISSING"
+      ],
+      "expected": "REQUIRES_ATTENTION"
+    },
+    {
+      "persisted": "LEFT",
+      "missing": [
+        "TERMS_OF_USE_MISSING"
+      ],
+      "expected": "LEFT"
+    }
+  ],
+  "reach": [
+    {
+      "reach": "NEIGHBORHOOD",
+      "postal": "CONFIRMED",
+      "show": true,
+      "expected": "NEIGHBORHOOD"
+    },
+    {
+      "reach": "NEIGHBORHOOD",
+      "postal": "UNVERIFIED",
+      "show": true,
+      "expected": "CITY"
+    },
+    {
+      "reach": "NEIGHBORHOOD",
+      "postal": "CONFIRMED",
+      "show": false,
+      "expected": "CITY"
+    },
+    {
+      "reach": "NEIGHBORHOOD",
+      "postal": null,
+      "show": true,
+      "expected": "CITY"
+    },
+    {
+      "reach": "CITY",
+      "postal": "UNVERIFIED",
+      "show": false,
+      "expected": "CITY"
+    },
+    {
+      "reach": "REGION",
+      "postal": "UNVERIFIED",
+      "show": false,
+      "expected": "REGION"
+    },
+    {
+      "reach": "STATE",
+      "postal": null,
+      "show": false,
+      "expected": "STATE"
+    }
+  ],
+  "transition": [
+    {
+      "current": null,
+      "action": "SAVE_PROFILE",
+      "expected": "PREPARING"
+    },
+    {
+      "current": null,
+      "action": "ACTIVATE",
+      "expected": null
+    },
+    {
+      "current": null,
+      "action": "PAUSE",
+      "expected": null
+    },
+    {
+      "current": null,
+      "action": "RESUME",
+      "expected": null
+    },
+    {
+      "current": null,
+      "action": "LEAVE",
+      "expected": null
+    },
+    {
+      "current": "PREPARING",
+      "action": "SAVE_PROFILE",
+      "expected": "PREPARING"
+    },
+    {
+      "current": "PREPARING",
+      "action": "ACTIVATE",
+      "expected": "ACTIVE"
+    },
+    {
+      "current": "PREPARING",
+      "action": "PAUSE",
+      "expected": null
+    },
+    {
+      "current": "PREPARING",
+      "action": "RESUME",
+      "expected": null
+    },
+    {
+      "current": "PREPARING",
+      "action": "LEAVE",
+      "expected": "LEFT"
+    },
+    {
+      "current": "ACTIVE",
+      "action": "SAVE_PROFILE",
+      "expected": "ACTIVE"
+    },
+    {
+      "current": "ACTIVE",
+      "action": "ACTIVATE",
+      "expected": "ACTIVE"
+    },
+    {
+      "current": "ACTIVE",
+      "action": "PAUSE",
+      "expected": "PAUSED"
+    },
+    {
+      "current": "ACTIVE",
+      "action": "RESUME",
+      "expected": "ACTIVE"
+    },
+    {
+      "current": "ACTIVE",
+      "action": "LEAVE",
+      "expected": "LEFT"
+    },
+    {
+      "current": "PAUSED",
+      "action": "SAVE_PROFILE",
+      "expected": "PAUSED"
+    },
+    {
+      "current": "PAUSED",
+      "action": "ACTIVATE",
+      "expected": null
+    },
+    {
+      "current": "PAUSED",
+      "action": "PAUSE",
+      "expected": "PAUSED"
+    },
+    {
+      "current": "PAUSED",
+      "action": "RESUME",
+      "expected": "ACTIVE"
+    },
+    {
+      "current": "PAUSED",
+      "action": "LEAVE",
+      "expected": "LEFT"
+    },
+    {
+      "current": "LEFT",
+      "action": "SAVE_PROFILE",
+      "expected": "PREPARING"
+    },
+    {
+      "current": "LEFT",
+      "action": "ACTIVATE",
+      "expected": null
+    },
+    {
+      "current": "LEFT",
+      "action": "PAUSE",
+      "expected": null
+    },
+    {
+      "current": "LEFT",
+      "action": "RESUME",
+      "expected": null
+    },
+    {
+      "current": "LEFT",
+      "action": "LEAVE",
+      "expected": "LEFT"
+    }
+  ]
+}
