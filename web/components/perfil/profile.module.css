@@ -84,6 +84,23 @@
   }
 }
 
+/* Configurações (CI-01B-SETTINGS-UX-01): mesma grade e mesmos tokens; cartões curtos, então as duas
+   colunas começam antes (1024 px) e os cartões da mesma linha ficam com a mesma altura. */
+.gridSettings {
+  align-items: stretch;
+}
+
+@media (min-width: 1024px) {
+  .gridSettings {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 1.25rem;
+  }
+}
+
+.spanAll {
+  grid-column: 1 / -1;
+}
+
 /* ---- cartão ---- */
 
 .card {
