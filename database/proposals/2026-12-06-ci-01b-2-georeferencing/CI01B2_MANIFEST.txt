@@ -1,0 +1,4 @@
+# CI-01B-2 / 5410 — reconferência do CEP e fundação da distância (STD-005 §3, v1.4). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-06-ci-01b-2-georeferencing\CI01B2_PRE_readonly.sql|9bf51872e1d9ffe60ec508858ee9ef406e25200cae85e6e5e73fbc3cfcfefcdf|gate
+2|database\proposals\2026-12-06-ci-01b-2-georeferencing\5410_create_postal_check_and_geo_distance.sql|96477db4dced65d56819ca8dab234ab1c274976c33fbf968b7e199ded9f61dfd|write
+3|database\proposals\2026-12-06-ci-01b-2-georeferencing\CI01B2_POST_readonly.sql|4046f16c9f5d7a9e145bcecf4bde28c37745a1fd56917e3511e3775001c885d0|gate

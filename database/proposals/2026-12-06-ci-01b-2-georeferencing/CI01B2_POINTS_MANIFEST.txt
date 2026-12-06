@@ -1,0 +1,4 @@
+# CI-01B-2 / 5411 — carga da referência municipal do IBGE (STD-005 §3, v1.4). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-06-ci-01b-2-georeferencing\CI01B2_POINTS_PRE_readonly.sql|e3216bb3b6393ab6423f350c1d2db54a1186e35fe0acb272ee49c0c814ed7936|gate
+2|database\proposals\2026-12-06-ci-01b-2-georeferencing\5411_load_ibge_municipality_points.sql|3c4f606df8de5523631ecefceafcbd629ba4bdbc46024e910fd55a07987ecb3a|write
+3|database\proposals\2026-12-06-ci-01b-2-georeferencing\CI01B2_POINTS_POST_readonly.sql|342ca963142f88541b13c98a5645d2900f0c110ba8680f5d8c257d8baa8e7970|gate

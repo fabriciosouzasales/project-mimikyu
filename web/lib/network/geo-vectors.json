@@ -1,0 +1,715 @@
+{
+  "_comment": "CI-01B-2 — vetores compartilhados: geo-core.test.ts (TypeScript) e 5904 (banco, gerada por build_ci01b2.py). Pontos de AL: centroides e áreas do IBGE (API de malhas v3, 2026-12-05), usados só como casos de teste; far_a/far_b são pontos fictícios.",
+  "points": {
+    "maceio": {
+      "municipalityCode": 2704302,
+      "latitude": -9.5224,
+      "longitude": -35.7114,
+      "areaKm2": 509.32
+    },
+    "arapiraca": {
+      "municipalityCode": 2700300,
+      "latitude": -9.7493,
+      "longitude": -36.641,
+      "areaKm2": 345.655
+    },
+    "marechal": {
+      "municipalityCode": 2704708,
+      "latitude": -9.7153,
+      "longitude": -35.9096,
+      "areaKm2": 340.98
+    },
+    "satuba": {
+      "municipalityCode": 2708907,
+      "latitude": -9.5781,
+      "longitude": -35.8455,
+      "areaKm2": 41.268
+    },
+    "riolargo": {
+      "municipalityCode": 2707701,
+      "latitude": -9.48,
+      "longitude": -35.8644,
+      "areaKm2": 293.816
+    },
+    "far_a": {
+      "municipalityCode": 1,
+      "latitude": -23.5505,
+      "longitude": -46.6333,
+      "areaKm2": 1521.1
+    },
+    "far_b": {
+      "municipalityCode": 2,
+      "latitude": -22.9068,
+      "longitude": -43.1729,
+      "areaKm2": 1200.3
+    }
+  },
+  "classify": [
+    {
+      "a": "maceio",
+      "b": "arapiraca",
+      "expected": {
+        "available": true,
+        "relation": "DISTINCT_MUNICIPALITIES",
+        "precision": "MUNICIPALITY",
+        "distanceKm": 105.0,
+        "uncertaintyKm": 23.2,
+        "confidence": "NORMAL"
+      },
+      "band": "UP_TO_250"
+    },
+    {
+      "a": "maceio",
+      "b": "marechal",
+      "expected": {
+        "available": true,
+        "relation": "DISTINCT_MUNICIPALITIES",
+        "precision": "MUNICIPALITY",
+        "distanceKm": 30.5,
+        "uncertaintyKm": 23.2,
+        "confidence": "NORMAL"
+      },
+      "band": "UP_TO_50"
+    },
+    {
+      "a": "maceio",
+      "b": "satuba",
+      "expected": {
+        "available": true,
+        "relation": "DISTINCT_MUNICIPALITIES",
+        "precision": "MUNICIPALITY",
+        "distanceKm": 16.0,
+        "uncertaintyKm": 16.4,
+        "confidence": "LOW"
+      },
+      "band": "UP_TO_25"
+    },
+    {
+      "a": "satuba",
+      "b": "riolargo",
+      "expected": {
+        "available": true,
+        "relation": "DISTINCT_MUNICIPALITIES",
+        "precision": "MUNICIPALITY",
+        "distanceKm": 11.1,
+        "uncertaintyKm": 13.3,
+        "confidence": "LOW"
+      },
+      "band": "UP_TO_25"
+    },
+    {
+      "a": "arapiraca",
+      "b": "riolargo",
+      "expected": {
+        "available": true,
+        "relation": "DISTINCT_MUNICIPALITIES",
+        "precision": "MUNICIPALITY",
+        "distanceKm": 90.3,
+        "uncertaintyKm": 20.2,
+        "confidence": "NORMAL"
+      },
+      "band": "UP_TO_100"
+    },
+    {
+      "a": "maceio",
+      "b": "maceio",
+      "expected": {
+        "available": true,
+        "relation": "SAME_MUNICIPALITY",
+        "precision": "MUNICIPALITY",
+        "distanceKm": null,
+        "upperBoundKm": 25.5,
+        "confidence": "LOW"
+      },
+      "band": "SAME_CITY"
+    },
+    {
+      "a": "satuba",
+      "b": "satuba",
+      "expected": {
+        "available": true,
+        "relation": "SAME_MUNICIPALITY",
+        "precision": "MUNICIPALITY",
+        "distanceKm": null,
+        "upperBoundKm": 7.2,
+        "confidence": "LOW"
+      },
+      "band": "SAME_CITY"
+    },
+    {
+      "a": "maceio",
+      "b": null,
+      "expected": {
+        "available": false,
+        "reason": "REFERENCE_MISSING"
+      },
+      "band": null
+    },
+    {
+      "a": null,
+      "b": null,
+      "expected": {
+        "available": false,
+        "reason": "REFERENCE_MISSING"
+      },
+      "band": null
+    },
+    {
+      "a": "far_a",
+      "b": "far_b",
+      "expected": {
+        "available": true,
+        "relation": "DISTINCT_MUNICIPALITIES",
+        "precision": "MUNICIPALITY",
+        "distanceKm": 360.7,
+        "uncertaintyKm": 41.6,
+        "confidence": "NORMAL"
+      },
+      "band": "OVER_250"
+    }
+  ],
+  "due": [
+    {
+      "name": "sem localização",
+      "hasLocation": false,
+      "status": null,
+      "postalCode": null,
+      "municipalityCode": null,
+      "last": null,
+      "nowH": 100,
+      "expected": {
+        "due": false,
+        "reason": "LOCATION_MISSING"
+      },
+      "attemptsMin": []
+    },
+    {
+      "name": "já confirmado",
+      "hasLocation": true,
+      "status": "CONFIRMED",
+      "postalCode": "01310100",
+      "municipalityCode": 2704302,
+      "last": null,
+      "nowH": 100,
+      "expected": {
+        "due": false,
+        "reason": "ALREADY_CONFIRMED"
+      },
+      "attemptsMin": []
+    },
+    {
+      "name": "primeira consulta",
+      "hasLocation": true,
+      "status": "UNVERIFIED",
+      "postalCode": "01310100",
+      "municipalityCode": 2704302,
+      "last": null,
+      "nowH": 100,
+      "expected": {
+        "due": true,
+        "reason": "FIRST_CHECK"
+      },
+      "attemptsMin": []
+    },
+    {
+      "name": "limite diário",
+      "hasLocation": true,
+      "status": "UNVERIFIED",
+      "postalCode": "01310100",
+      "municipalityCode": 2704302,
+      "last": {
+        "postalCode": "57000000",
+        "municipalityCode": 2704302,
+        "result": "NOT_FOUND",
+        "checkedAtH": 99
+      },
+      "nowH": 100,
+      "expected": {
+        "due": false,
+        "reason": "DAILY_LIMIT"
+      },
+      "attemptsMin": [
+        5400,
+        5520,
+        5640,
+        5760,
+        5940
+      ]
+    },
+    {
+      "name": "janela expirada libera",
+      "hasLocation": true,
+      "status": "UNVERIFIED",
+      "postalCode": "01310100",
+      "municipalityCode": 2704302,
+      "last": {
+        "postalCode": "57000000",
+        "municipalityCode": 2704302,
+        "result": "NOT_FOUND",
+        "checkedAtH": 70
+      },
+      "nowH": 100,
+      "expected": {
+        "due": true,
+        "reason": "VALUES_CHANGED"
+      },
+      "attemptsMin": [
+        4200,
+        4260,
+        4320,
+        4380,
+        4440
+      ]
+    },
+    {
+      "name": "mudou CEP",
+      "hasLocation": true,
+      "status": "UNVERIFIED",
+      "postalCode": "01310100",
+      "municipalityCode": 2704302,
+      "last": {
+        "postalCode": "01310000",
+        "municipalityCode": 2704302,
+        "result": "CONFIRMED",
+        "checkedAtH": 99
+      },
+      "nowH": 100,
+      "expected": {
+        "due": true,
+        "reason": "VALUES_CHANGED"
+      },
+      "attemptsMin": [
+        5940
+      ]
+    },
+    {
+      "name": "mudou município",
+      "hasLocation": true,
+      "status": "UNVERIFIED",
+      "postalCode": "01310100",
+      "municipalityCode": 2704302,
+      "last": {
+        "postalCode": "01310100",
+        "municipalityCode": 2700300,
+        "result": "MISMATCH",
+        "checkedAtH": 99
+      },
+      "nowH": 100,
+      "expected": {
+        "due": true,
+        "reason": "VALUES_CHANGED"
+      },
+      "attemptsMin": [
+        5940
+      ]
+    },
+    {
+      "name": "divergente pede correção",
+      "hasLocation": true,
+      "status": "UNVERIFIED",
+      "postalCode": "01310100",
+      "municipalityCode": 2704302,
+      "last": {
+        "postalCode": "01310100",
+        "municipalityCode": 2704302,
+        "result": "MISMATCH",
+        "checkedAtH": 10
+      },
+      "nowH": 100,
+      "expected": {
+        "due": false,
+        "reason": "NEEDS_CORRECTION"
+      },
+      "attemptsMin": [
+        600
+      ]
+    },
+    {
+      "name": "inexistente pede correção",
+      "hasLocation": true,
+      "status": "UNVERIFIED",
+      "postalCode": "01310100",
+      "municipalityCode": 2704302,
+      "last": {
+        "postalCode": "01310100",
+        "municipalityCode": 2704302,
+        "result": "NOT_FOUND",
+        "checkedAtH": 10
+      },
+      "nowH": 100,
+      "expected": {
+        "due": false,
+        "reason": "NEEDS_CORRECTION"
+      },
+      "attemptsMin": [
+        600
+      ]
+    },
+    {
+      "name": "indisponível recente espera",
+      "hasLocation": true,
+      "status": "UNVERIFIED",
+      "postalCode": "01310100",
+      "municipalityCode": 2704302,
+      "last": {
+        "postalCode": "01310100",
+        "municipalityCode": 2704302,
+        "result": "UNAVAILABLE",
+        "checkedAtH": 96
+      },
+      "nowH": 100,
+      "expected": {
+        "due": false,
+        "reason": "RETRY_LATER"
+      },
+      "attemptsMin": [
+        5760
+      ]
+    },
+    {
+      "name": "indisponível antigo tenta",
+      "hasLocation": true,
+      "status": "UNVERIFIED",
+      "postalCode": "01310100",
+      "municipalityCode": 2704302,
+      "last": {
+        "postalCode": "01310100",
+        "municipalityCode": 2704302,
+        "result": "UNAVAILABLE",
+        "checkedAtH": 94
+      },
+      "nowH": 100,
+      "expected": {
+        "due": true,
+        "reason": "RETRY"
+      },
+      "attemptsMin": [
+        5640
+      ]
+    },
+    {
+      "name": "confirmado antigo e status reiniciado",
+      "hasLocation": true,
+      "status": "UNVERIFIED",
+      "postalCode": "01310100",
+      "municipalityCode": 2704302,
+      "last": {
+        "postalCode": "01310100",
+        "municipalityCode": 2704302,
+        "result": "CONFIRMED",
+        "checkedAtH": 10
+      },
+      "nowH": 100,
+      "expected": {
+        "due": true,
+        "reason": "RETRY"
+      },
+      "attemptsMin": [
+        600
+      ]
+    },
+    {
+      "hasLocation": true,
+      "status": "UNVERIFIED",
+      "postalCode": "01310100",
+      "municipalityCode": 2704302,
+      "nowH": 100,
+      "name": "reserva pendente recente",
+      "last": {
+        "postalCode": "01310100",
+        "municipalityCode": 2704302,
+        "result": "PENDING",
+        "checkedAtH": 99.95
+      },
+      "expected": {
+        "due": false,
+        "reason": "IN_PROGRESS"
+      },
+      "attemptsMin": [
+        5940
+      ]
+    },
+    {
+      "hasLocation": true,
+      "status": "UNVERIFIED",
+      "postalCode": "01310100",
+      "municipalityCode": 2704302,
+      "nowH": 100,
+      "name": "reserva pendente sem resultado conta como indisponível",
+      "last": {
+        "postalCode": "01310100",
+        "municipalityCode": 2704302,
+        "result": "PENDING",
+        "checkedAtH": 99
+      },
+      "expected": {
+        "due": false,
+        "reason": "RETRY_LATER"
+      },
+      "attemptsMin": [
+        5940
+      ]
+    },
+    {
+      "hasLocation": true,
+      "status": "UNVERIFIED",
+      "postalCode": "01310100",
+      "municipalityCode": 2704302,
+      "nowH": 100,
+      "name": "reserva pendente antiga libera nova tentativa",
+      "last": {
+        "postalCode": "01310100",
+        "municipalityCode": 2704302,
+        "result": "PENDING",
+        "checkedAtH": 90
+      },
+      "expected": {
+        "due": true,
+        "reason": "RETRY"
+      },
+      "attemptsMin": [
+        5400
+      ]
+    },
+    {
+      "hasLocation": true,
+      "status": "UNVERIFIED",
+      "postalCode": "01310100",
+      "municipalityCode": 2704302,
+      "nowH": 100,
+      "name": "limite exato: quinta tentativa já usada",
+      "last": {
+        "postalCode": "01310000",
+        "municipalityCode": 2704302,
+        "result": "UNAVAILABLE",
+        "checkedAtH": 99
+      },
+      "expected": {
+        "due": false,
+        "reason": "DAILY_LIMIT"
+      },
+      "attemptsMin": [
+        4800,
+        5100,
+        5400,
+        5700,
+        5940
+      ]
+    },
+    {
+      "hasLocation": true,
+      "status": "UNVERIFIED",
+      "postalCode": "01310100",
+      "municipalityCode": 2704302,
+      "nowH": 100,
+      "name": "quarta tentativa usada ainda permite a quinta",
+      "last": {
+        "postalCode": "01310000",
+        "municipalityCode": 2704302,
+        "result": "UNAVAILABLE",
+        "checkedAtH": 99
+      },
+      "expected": {
+        "due": true,
+        "reason": "VALUES_CHANGED"
+      },
+      "attemptsMin": [
+        4800,
+        5100,
+        5400,
+        5940
+      ]
+    },
+    {
+      "hasLocation": true,
+      "status": "UNVERIFIED",
+      "postalCode": "01310100",
+      "municipalityCode": 2704302,
+      "name": "janela móvel: nenhuma tentativa na janela",
+      "last": null,
+      "attemptsMin": [],
+      "nowH": 100,
+      "expected": {
+        "due": true,
+        "reason": "FIRST_CHECK"
+      }
+    },
+    {
+      "hasLocation": true,
+      "status": "UNVERIFIED",
+      "postalCode": "01310100",
+      "municipalityCode": 2704302,
+      "name": "janela móvel: tentativas distribuídas nas últimas 24 h bloqueiam a sexta",
+      "last": {
+        "postalCode": "01310000",
+        "municipalityCode": 2704302,
+        "result": "UNAVAILABLE",
+        "checkedAtH": 99
+      },
+      "attemptsMin": [
+        4620,
+        5280,
+        5640,
+        5940,
+        5970
+      ],
+      "nowH": 100,
+      "expected": {
+        "due": false,
+        "reason": "DAILY_LIMIT"
+      }
+    },
+    {
+      "hasLocation": true,
+      "status": "UNVERIFIED",
+      "postalCode": "01310100",
+      "municipalityCode": 2704302,
+      "name": "janela móvel: tentativa com exatamente 24 h já não conta",
+      "last": {
+        "postalCode": "01310000",
+        "municipalityCode": 2704302,
+        "result": "UNAVAILABLE",
+        "checkedAtH": 99
+      },
+      "attemptsMin": [
+        4560,
+        5760,
+        5820,
+        5880,
+        5940
+      ],
+      "nowH": 100,
+      "expected": {
+        "due": true,
+        "reason": "VALUES_CHANGED"
+      }
+    },
+    {
+      "hasLocation": true,
+      "status": "UNVERIFIED",
+      "postalCode": "01310100",
+      "municipalityCode": 2704302,
+      "name": "janela móvel: tentativa com 23h59 ainda conta",
+      "last": {
+        "postalCode": "01310000",
+        "municipalityCode": 2704302,
+        "result": "UNAVAILABLE",
+        "checkedAtH": 99
+      },
+      "attemptsMin": [
+        4561,
+        5760,
+        5820,
+        5880,
+        5940
+      ],
+      "nowH": 100,
+      "expected": {
+        "due": false,
+        "reason": "DAILY_LIMIT"
+      }
+    },
+    {
+      "hasLocation": true,
+      "status": "UNVERIFIED",
+      "postalCode": "01310100",
+      "municipalityCode": 2704302,
+      "name": "janela móvel: t0 + 23h55 ainda bloqueia",
+      "last": {
+        "postalCode": "01310000",
+        "municipalityCode": 2704302,
+        "result": "UNAVAILABLE",
+        "checkedAtH": 99
+      },
+      "attemptsMin": [
+        4565,
+        6000,
+        6000,
+        6000,
+        6000
+      ],
+      "nowH": 100,
+      "expected": {
+        "due": false,
+        "reason": "DAILY_LIMIT"
+      }
+    },
+    {
+      "hasLocation": true,
+      "status": "UNVERIFIED",
+      "postalCode": "01310100",
+      "municipalityCode": 2704302,
+      "name": "janela móvel: novo período com tudo expirado",
+      "last": {
+        "postalCode": "01310000",
+        "municipalityCode": 2704302,
+        "result": "UNAVAILABLE",
+        "checkedAtH": 99
+      },
+      "attemptsMin": [
+        3120,
+        3180,
+        4200,
+        4440,
+        4500
+      ],
+      "nowH": 100,
+      "expected": {
+        "due": true,
+        "reason": "VALUES_CHANGED"
+      }
+    },
+    {
+      "hasLocation": true,
+      "status": "UNVERIFIED",
+      "postalCode": "01310100",
+      "municipalityCode": 2704302,
+      "name": "janela móvel: localização apagada e recriada mantém o limite",
+      "last": null,
+      "attemptsMin": [
+        5700,
+        5760,
+        5820,
+        5880,
+        5940
+      ],
+      "nowH": 100,
+      "expected": {
+        "due": false,
+        "reason": "DAILY_LIMIT"
+      }
+    }
+  ],
+  "result": [
+    {
+      "lookup": {
+        "kind": "found",
+        "municipalityCode": 2704302
+      },
+      "declared": 2704302,
+      "expected": "CONFIRMED"
+    },
+    {
+      "lookup": {
+        "kind": "found",
+        "municipalityCode": 2700300
+      },
+      "declared": 2704302,
+      "expected": "MISMATCH"
+    },
+    {
+      "lookup": {
+        "kind": "not_found"
+      },
+      "declared": 2704302,
+      "expected": "NOT_FOUND"
+    },
+    {
+      "lookup": {
+        "kind": "unavailable"
+      },
+      "declared": 2704302,
+      "expected": "UNAVAILABLE"
+    }
+  ]
+}

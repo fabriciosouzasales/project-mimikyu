@@ -1,0 +1,3 @@
+# CI-01B-2 / 5904 — validação em transação somente leitura (sentinela C1COK). Modo write só porque o executor v1.4 aceita em gate/read apenas um SELECT único. passo|arquivo|sha256|modo
+1|database\proposals\2026-12-06-ci-01b-2-georeferencing\CI01B2_POST_readonly.sql|4046f16c9f5d7a9e145bcecf4bde28c37745a1fd56917e3511e3775001c885d0|gate
+2|database\proposals\2026-12-06-ci-01b-2-georeferencing\5904_validate_ci01b2_geo.sql|65f4c3da8a73e525e5358cd4040e3e1cdda6623beb7acd074cb9f587c6a81fe9|write

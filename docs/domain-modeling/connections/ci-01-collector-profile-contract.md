@@ -4,9 +4,9 @@
 |---|---|
 | **Documento** | Contrato funcional da fundação da Conexão Inteligente (Etapa 4) e diretrizes de UX |
 | **Arquivo** | `docs/domain-modeling/connections/ci-01-collector-profile-contract.md` |
-| **Versão** | 0.11 |
+| **Versão** | 0.17 |
 | **Status** | **CI-01A — HOMOLOGADO E CONCLUÍDO (2026-12-05, `CI-01A-CLOSEOUT-01`).** Direção funcional, CI-01-R01 (P0), D-01, D-02, D-04 (bairro obrigatório) e D-05 (CEP completo obrigatório) APROVADOS. Estrutura implantada no LIVE (5407/5408), aplicação homologada funcional e visualmente pelo proprietário e código publicado no repositório (§12, §12.1). Sem deploy público da nova interface nesta rodada. **Próximo: CI-01B.** Demais decisões conforme a matriz §10. |
-| **Rodadas** | `CI-01-PROFILE-DISCOVERY` (v0.1) · `CI-01-CONTRACT-UX-CONSOLIDATION-01` (v0.2) · `CI-01A-IMPLEMENTATION-01` (v0.3) · `CI-01A-VALIDATION-01` (v0.4) · `CI-01A-FUNCTIONAL-ACCEPTANCE-01` (v0.5) · `CI-01A-PROFILE-UX-REFINEMENT-01` · `CI-01A-CLOSEOUT-01` (v0.6) · `CI-01B-SETTINGS-UX-01` (v0.7) · `CI-01B-FOUNDATION-01` (v0.8, proposta) · `CI-01B-1-FOUNDATION-IMPLEMENTATION-01` (v0.9) · `CI-01B-1-PREDEPLOY-CORRECTION-01` (v0.10) · `CI-01B-1-CLOSEOUT-AND-PUBLISH-01` (v0.11), 2026-12-05 |
+| **Rodadas** | `CI-01-PROFILE-DISCOVERY` (v0.1) · `CI-01-CONTRACT-UX-CONSOLIDATION-01` (v0.2) · `CI-01A-IMPLEMENTATION-01` (v0.3) · `CI-01A-VALIDATION-01` (v0.4) · `CI-01A-FUNCTIONAL-ACCEPTANCE-01` (v0.5) · `CI-01A-PROFILE-UX-REFINEMENT-01` · `CI-01A-CLOSEOUT-01` (v0.6) · `CI-01B-SETTINGS-UX-01` (v0.7) · `CI-01B-FOUNDATION-01` (v0.8, proposta) · `CI-01B-1-FOUNDATION-IMPLEMENTATION-01` (v0.9) · `CI-01B-1-PREDEPLOY-CORRECTION-01` (v0.10) · `CI-01B-1-CLOSEOUT-AND-PUBLISH-01` (v0.11), 2026-12-05 · `CI-01B-2-GEOREFERENCING-01` (v0.12) · `CI-01B-2-IBGE-COVERAGE-CORRECTION-01` (v0.13) · `CI-01B-2-PREDEPLOY-CORRECTION-01` (v0.14) · `CI-01B-2-ROLLING-WINDOW-CORRECTION-01` (v0.15) · `CI-01B-2-GATE1-PREPARATION-01` (v0.16) · `CI-01B-2-GATE5A-INACTIVE-WEB-RELEASE-01` (v0.17), 2026-12-06 |
 | **Autoridade preservada** | C-53/C-54 (Availability), C-158/C-174/C-217 (privacidade da Lista de desejos), C-218 (fronteira CI-N1/CI-N2), C-101 (sem marketplace/pagamentos), V1-16 (condição física), ADR-020 (`user_profile` separado de `auth.users`), V1-12 (compartilhamento por convite de username) |
 | **Fora de escopo** | Mecanismo de matching (implementação), chat interno, comunidades, marketplace, pagamentos, intermediação, GPS, endereço completo |
 | **Relacionados** | `ROADMAP.md` (Etapa 4), `domain-modeling/collections/concept-decisions.md`, `domain-modeling/collections/wishlist-product-contract.md`, `05d-colecoes-e-usuarios.md`, `domain-modeling/dashboard/dashboard-product-contract.md` §43 |
@@ -541,6 +541,103 @@ Fluxo: **1 Elegibilidade** (o que falta) → **2 Identidade na rede** (apelido, 
 - **Decisão administrativa pendente:** acesso de `service_role` às funções internas (sem alteração de privilégios agora).
 As ressalvas P2 do parecer independente não são bloqueios retroativos da 5409.
 
+
+## 16. CI-01B-2 — Reconferência do CEP e distância aproximada (CI-01B-2-GEOREFERENCING-01, 2026-12-06)
+
+**Estado (2026-12-06, `CI-01B-2-GATE5A-INACTIVE-WEB-RELEASE-01`): IMPLANTADO NO LIVE E INATIVO — NÃO HOMOLOGADO.** Gates 1–4 PASS: 5410 (`run-20261206T160644Z`), 5904 (`run-20261206T160936Z`, 42 verificações), 5411 com 5.570 pontos municipais (`run-20261206T161231Z`), Edge Function `confirm-collector-postal-code` v1 (sem login → 401). Reconferência automática **desativada** (`MMKYU_POSTAL_RECHECK` ausente = desligada). Distância municipal disponível só como capacidade interna (descoberta fechada); dentro do mesmo município não há estimativa em km. Exceção `5101837` preservada. D-18 (coordenadas por CEP) pendente. Homologação real (reserva, limite móvel, concorrência, esquecimento, indisponibilidade) pendente. Cópias canônicas da 5410 e 5411 em `database/schema/`. *Estado original da rodada:* RF-CI-GEO-01 incorporado (decisão do proprietário); implementação local; precisão por CEP dependente de decisão (D-18). Pacote: `database/proposals/2026-12-06-ci-01b-2-georeferencing/`.
+
+### 16.1 RF-CI-GEO-01 — Distância aproximada entre colecionadores (APROVADO)
+
+O sistema deverá calcular a distância geográfica aproximada entre dois colecionadores participantes, em quilômetros, com base em referências geográficas derivadas de suas localidades cadastradas, respeitando a qualidade dos dados e as preferências de privacidade.
+
+Critérios:
+1. Priorizar referências da área do CEP, quando confiáveis.
+2. Usar a referência municipal como alternativa.
+3. Distinguir precisão por CEP e por município.
+4. Centroides municipais coincidentes nunca provam distância zero.
+5. Nunca revelar latitude, longitude, CEP completo ou endereço.
+6. Permitir o uso da distância para ordenação futura.
+7. Sem GPS nem localização em tempo real.
+8. Sem referência adequada, não inventar valor.
+9. Preservar os controles contra identificação indireta.
+
+A distância é em linha reta. O uso no matching pertence ao CI-04.
+
+### 16.2 Fontes avaliadas
+
+| Fonte | Precisão | Cobertura | Custo | Dependência | Privacidade | Escalabilidade |
+|---|---|---|---|---|---|---|
+| ViaCEP | só confirma CEP → município (código IBGE); **não fornece coordenadas** (campos usados em produção: `ibge`, `uf`, `localidade`, `bairro`) | nacional, sem garantia formal | gratuito | serviço externo sem SLA | envia o CEP do titular (já ocorre no CI-01A) | uma consulta por salvamento; limite próprio no MMKYU |
+| IBGE — API de malhas v3 (metadados por UF) | município: centroide, área e retângulo envolvente, oficiais | 5.571 municípios | gratuito, dado público oficial | **coleta única** (27 chamadas), depois dado próprio | nenhum dado do usuário sai | tabela local de 5.571 linhas |
+| IBGE — sedes municipais (BC250/localidades) | sede urbana do município (melhor que o centroide em municípios grandes) | nacional | gratuito | arquivo geoespacial a processar | nenhum | idem |
+| Coordenadas por CEP (BrasilAPI v2 via OpenStreetMap, AwesomeAPI, CEP Aberto) | heterogênea; muitos CEPs sem ponto ou com ponto do logradouro/município; sem validação conhecida | parcial | gratuito com limites ou token | terceiros sem SLA; ODbL (compartilhamento pela mesma licença) no caso do OSM | envia o CEP a terceiros | limites de uso |
+| Correios (DNE/GeoDNE) e geocodificadores comerciais (Google, HERE, Mapbox) | alta | nacional | **pago**; termos de armazenamento restritivos | contrato | envia o CEP a terceiros | boa |
+
+Não foi possível consultar ViaCEP e BrasilAPI pelo canal de leitura desta rodada (bloqueio por robots.txt); a avaliação do ViaCEP se apoia no parser em produção (`web/lib/location/postal-lookup.ts`) e na homologação do CI-01A. A API de malhas do IBGE foi consultada (UF 27, 102 municípios, centroide + área + retângulo).
+
+**Recomendação V1:** referência **municipal do IBGE** (centroide + área + retângulo), coletada uma vez e mantida como dado próprio; ViaCEP só para reconferir CEP → município. Precisão por CEP fica fora da V1 até uma fonte validada e licenciada ser aprovada (**D-18, PENDENTE**: alternativas = (a) não usar CEP para distância na V1 — recomendado; (b) fonte gratuita de terceiros com validação amostral e cuidado de licença; (c) fonte comercial). Evolução sem custo recomendada antes do CI-04: trocar o centroide pela **sede municipal** do IBGE nos municípios grandes.
+
+### 16.3 Regras de precisão
+
+- **Precisão `MUNICIPALITY`** (única na V1): ponto representativo do município + incerteza = raio equivalente da área (`√(área/π)`).
+- **Municípios distintos:** distância = linha reta entre os pontos, arredondada a 0,1 km para uso interno; incerteza = soma dos dois raios; confiança `LOW` quando a incerteza ≥ distância (vizinhos próximos), senão `NORMAL`.
+- **Mesmo município:** relação `SAME_MUNICIPALITY`, **sem número** (`distance_km` nulo), só um teto aproximado (diâmetro equivalente) e confiança `LOW`. Nunca "0 km".
+- **Sem referência** (município sem ponto carregado): `REFERENCE_MISSING`; nada é estimado.
+- **Coordenada incompatível:** a tabela recusa ponto fora do Brasil ou fora do retângulo do próprio município; o gerador da carga também.
+- **Precisão `POSTAL_CODE`:** reservada, não implementada (D-18).
+- **Mudança de localização:** a distância é calculada na hora a partir do município gravado; não há cópia a recalcular.
+
+### 16.4 Reconferência do CEP
+
+- **Caminho privilegiado:** Edge Function `confirm-collector-postal-code` (JWT do titular → `auth.getUser()`), que usa `service_role` para duas funções de banco exclusivas: `svc_begin_collector_postal_check` (decide se vale consultar) e `svc_finish_collector_postal_check` (registra e confirma). O titular continua sem poder gravar `CONFIRMED`; o id vem do JWT, nunca do corpo.
+- **Compare-and-set:** só confirma se CEP e município gravados ainda são os consultados e o status é `UNVERIFIED`; senão o resultado é registrado como desatualizado (`STALE`).
+- **Invalidação:** mudar CEP ou município volta a `UNVERIFIED` (regra da 5408, mantida).
+- **Política de consulta (limite rígido):** no máximo **5 tentativas por titular em qualquer intervalo móvel de 24 h** (contam só as iniciadas há menos de 24 h; ex.: 1 em t0 e 4 em t0 + 23h55 → em t0 + 24h cabe uma única nova tentativa), reservadas de forma atômica antes da consulta externa (contam mesmo se o serviço não responder; chamada concorrente recebe "em andamento" sem consumir cota; falha anterior à reserva não consome). Divergente ou inexistente só reconsulta depois de o titular corrigir; indisponível, ou reserva sem resultado há mais de 5 min, tenta de novo após 6 h; já confirmado não consulta.
+- **Exclusão ou mudança da localização:** CEP, município e resultado da última tentativa são apagados na hora; fica só a contagem da janela, sem dado de localização. Uma nova localização nunca herda tentativa anterior. Sair da rede não apaga a localização (D-07) nem mexe nisso.
+- **Retenção do controle de tentativas (decisão do proprietário, P2-2, opção 1):** por titular ficam guardados no máximo 5 instantes de tentativa, sem CEP nem município. Instantes com 24 h ou mais não contam para novas tentativas, mas **não são apagados automaticamente após 24 h**: a remoção física acontece na próxima reserva (que descarta os vencidos) ou na exclusão da conta. CEP, município e resultado da consulta são eliminados na hora quando a localização é apagada ou alterada. A retenção residual será reavaliada junto com a política de privacidade antes da abertura pública da rede (D-13).
+- **Quando:** depois de salvar a localização, só se o ViaCEP acabou de responder com o mesmo município (evita chamada inútil quando o serviço está fora); na jornada de adesão (CI-01B-3); sob demanda limitada pela política. Liga-se com `MMKYU_POSTAL_RECHECK=on` depois da implantação; roda após a resposta e nunca bloqueia o salvamento.
+- **Indisponibilidade:** nunca bloqueia; o CEP fica `UNVERIFIED` e a participação segue no nível de cidade (alcance efetivo, 5409).
+- **Bairro:** sempre declarado, nunca conferido. Nada da resposta do serviço é guardado além do resultado.
+
+### 16.5 Privacidade
+
+- Coordenadas, áreas e consultas ficam em tabelas sem acesso direto de clientes (RLS, nenhuma política, nenhum privilégio para `anon`/`authenticated`).
+- `network_distance_between` é interna (sem EXECUTE para clientes), só calcula para dois titulares com estado **derivado** `ACTIVE` e nunca devolve coordenada ou CEP.
+- **Distância interna × exibida:** o valor com 0,1 km é só para ordenação interna futura; a exibição usa **faixas** (mesma cidade, até 25, 50, 100, 250, acima de 250 km — limiares propostos, a confirmar com os critérios quantitativos de D-16 antes do CI-04) e só é permitida com a descoberta aberta (`network_discovery_open()`, hoje false). Nenhum número individual é exibido.
+- Sem promessa de anonimato absoluto; consultas repetidas serão limitadas no CI-04 (D-16).
+
+### 16.6 Casos obrigatórios
+
+| # | Caso | Distância calculável | Precisão | Exibível |
+|---|---|---|---|---|
+| 1 | Dois com CEP georreferenciado | sim, pelo município (CEP não é usado na V1) | MUNICIPALITY | só faixa, com descoberta aberta |
+| 2 | CEP georreferenciado × só município | sim, pelo município | MUNICIPALITY | idem |
+| 3 | Dois só com município | sim | MUNICIPALITY | idem |
+| 4 | Mesmo município | não há número; relação SAME_MUNICIPALITY + teto | MUNICIPALITY (LOW) | faixa "mesma cidade" |
+| 5 | Municípios distintos | sim, com incerteza | MUNICIPALITY (NORMAL/LOW) | faixa |
+| 6 | Mudança de CEP | sim (usa o município atual); confirmação anterior invalidada | MUNICIPALITY | idem |
+| 7 | CEP inconsistente | sim pelo município declarado; CEP fica UNVERIFIED (MISMATCH/NOT_FOUND) | MUNICIPALITY | idem |
+| 8 | Provedor indisponível | sim pelo município; CEP UNVERIFIED, nova tentativa em 6 h | MUNICIPALITY | idem |
+| 9 | Referência ausente | não (REFERENCE_MISSING) | — | não |
+| 10 | Coordenada inválida/incompatível | recusada na carga e pela tabela → caso 9 | — | não |
+| 11 | Revogação ou saída | não (NOT_PARTICIPATING pelo estado derivado) | — | não |
+| 12 | Sem autorização de exibição | calculável só internamente | — | não (descoberta fechada; no CI-04, alcance dos dois e D-16) |
+
+### 16.7 Implementação local e verificação
+
+- **5410** (proposta): tabelas `geo_br_municipality_point` (vazia) e `collector_postal_check`; funções de serviço; regras puras (`network_haversine_km`, `network_geo_uncertainty_km`, `network_distance_classify`, `network_distance_band`, `collector_postal_check_due`); `network_distance_between`. Não altera 5407, 5408 nem 5409 (só a confirmação privilegiada escreve o status do CEP, como previsto no CI-01A).
+- **5904** (proposta): 30 verificações somente leitura (22 vetores compartilhados com o TypeScript, serviço com titular fictício, distância sem participantes, privilégios).
+- **5411** (pendente): carga gerada do retrato coletado pelo script do proprietário.
+- **Edge Function** (não implantada) e **gatilho** em `saveLocationAction`, desligado por `MMKYU_POSTAL_RECHECK`.
+- Static check 99 + 12 mutações, 0 falhas; testes 1609/1609 (5 novos de distância e consulta) + 6/6 da Edge Function; typecheck e ESLint sem erro. Nada executado em banco.
+
+### 16.8 Dependências e riscos
+
+- **Coleta do IBGE:** feita em 2026-12-06 e reconciliada código a código com a referência canônica: 5.570 de 5.571, com uma **exceção autorizada**, `5101837 — Boa Esperança do Norte (MT)`, ausente da malha devolvida pela API (edição não informada). Sem coordenada fabricada ou herdada; a localidade continua no cadastro e na rede; distância indisponível (`REFERENCE_MISSING`); correspondência por município, região e estado continua válida (códigos). A exceção é removida quando a fonte oficial trouxer o município. A referência de Sorriso e Nova Ubiratã pode refletir a divisão anterior. 5411 gerada offline, não executada. Procedência e hashes no README do pacote §5.
+- **D-18** (fonte por CEP) — só se a precisão municipal se mostrar insuficiente.
+- **Implantação:** Gates da 5410, da 5411 e deploy da Edge Function, cada um com autorização.
+- **Riscos:** centroide de municípios muito extensos fica longe da área urbana (mitigado pela incerteza e pela evolução para sede municipal); ViaCEP sem SLA e sem garantia de cobertura (nunca bloqueia); mudança de malha do IBGE exige nova coleta (rara); custo zero na V1.
+
 ---
 
 ## Revision History
@@ -558,3 +655,9 @@ As ressalvas P2 do parecer independente não são bloqueios retroativos da 5409.
 | 0.9 | **CI-01B-1-FOUNDATION-IMPLEMENTATION-01 (2026-12-05).** D-03, D-06, D-07 (revisada: manter localização), D-13–D-17 aprovadas; §2.1, §3.1, §5.5 e §10 atualizados; nova §15 com estados, elegibilidade, autorizações, apelido, privacidade e limite de ativação da fundação implementada localmente (SQL não executado). |
 | 0.10 | **CI-01B-1-PREDEPLOY-CORRECTION-01 (2026-12-05).** §15.2: termos reservados só como apelido inteiro ou palavra (marca em qualquer posição); apelido reservado só por participação ativa ou pausada, conflito decidido na ativação. Manifestos v1.0 invalidados. |
 | 0.11 | **CI-01B-1-CLOSEOUT-AND-PUBLISH-01 (2026-12-05).** CI-01B-1 concluído: Gates 1 e 2 PASS, cópia canônica da 5409, participação ainda indisponível e descoberta bloqueada; §15.5 com as pendências do CI-01B-2, CI-01B-3, CI-02 a CI-04 e a decisão sobre `service_role`. CI-01B completo não homologado. |
+| 0.12 | **CI-01B-2-GEOREFERENCING-01 (2026-12-06).** Nova §16: RF-CI-GEO-01 (distância aproximada) aprovado; matriz de fontes; recomendação de referência municipal do IBGE; D-18 (fonte por CEP) pendente; regras de precisão; reconferência privilegiada do CEP; privacidade (interno × faixa exibida); 12 casos; implementação local (5410/5904 propostas, 5411 pendente da coleta, Edge Function não implantada). |
+| 0.13 | **CI-01B-2-IBGE-COVERAGE-CORRECTION-01 (2026-12-06).** §16.8: coleta do IBGE reconciliada por código (5.570 de 5.571), exceção autorizada 5101837 (Boa Esperança do Norte) sem coordenada, limitação de edição da malha; 5411 gerada offline. |
+| 0.14 | **CI-01B-2-PREDEPLOY-CORRECTION-01 (2026-12-06).** §16.4: limite rígido de 5 tentativas em 24 h com reserva atômica; esquecimento do CEP ao apagar/mudar a localização; validação 5904 e POST da 5411 reforçados; P2-5 e P2-6 aceitos; comportamento em banco pendente de homologação. |
+| 0.15 | **CI-01B-2-ROLLING-WINDOW-CORRECTION-01 (2026-12-06).** §16.4: janela de 24 h passa de fixa a **móvel** (instantes das tentativas, no máximo 5), conforme decisão do proprietário; 5904 com 42 verificações. |
+| 0.16 | **CI-01B-2-GATE1-PREPARATION-01 (2026-12-06).** §16.4: decisão P2-2 (opção 1) — retenção de até 5 instantes por titular, sem remoção automática após 24 h (limpeza na próxima reserva ou exclusão da conta), reavaliação com a política de privacidade antes da abertura da rede. Sem mudança de SQL. |
+| 0.17 | **CI-01B-2-GATE5A-INACTIVE-WEB-RELEASE-01 (2026-12-06).** §16: CI-01B-2 implantado no LIVE (Gates 1–4 PASS) e inativo; homologação real pendente; cópias canônicas 5410/5411. |

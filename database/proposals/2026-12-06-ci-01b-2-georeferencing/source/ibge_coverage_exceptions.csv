@@ -1,0 +1,2 @@
+code,name,uf,reason,added_on
+5101837,Boa Esperança do Norte,MT,"Ausente da malha devolvida pela API de malhas v3 (padrão, sem parâmetro periodo); município de criação recente; sem centroide oficial nesta coleta. Sem coordenada: distância indisponível; município, região e estado seguem válidos. Remover quando a fonte oficial trouxer o município.",2026-12-06

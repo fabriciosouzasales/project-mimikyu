@@ -108,3 +108,9 @@ enabled = true
 verify_jwt = true
 import_map = "./functions/pricing-set-matching-preview/deno.json"
 entrypoint = "./functions/pricing-set-matching-preview/index.ts"
+
+[functions.confirm-collector-postal-code]
+enabled = true
+verify_jwt = true
+import_map = "./functions/confirm-collector-postal-code/deno.json"
+entrypoint = "./functions/confirm-collector-postal-code/index.ts"

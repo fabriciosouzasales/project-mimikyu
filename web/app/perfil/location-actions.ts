@@ -5,6 +5,7 @@
 // outra pessoa nem detalhe técnico de erro.
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import {
   type CollectorLocation,
@@ -25,6 +26,12 @@ import { lookupPostalCode } from "@/lib/location/postal-lookup";
 import { federativeUnitByAcronym, federativeUnitByCode } from "@/lib/location/states";
 
 const SEARCH_LIMIT = 30;
+
+// CI-01B-2: reconferência privilegiada do CEP (Edge Function confirm-collector-postal-code, 5410).
+// Desligada por padrão: só liga com MMKYU_POSTAL_RECHECK=on (variável ausente = desligada; nada é chamado
+// e nenhuma tentativa é consumida). Ligada, roda depois da resposta, nunca atrasa nem bloqueia o
+// salvamento; falha é ignorada (o CEP só fica UNVERIFIED).
+const POSTAL_RECHECK_ENABLED = process.env.MMKYU_POSTAL_RECHECK === "on";
 
 async function requireUser() {
   const supabase = await createClient();
@@ -160,6 +167,17 @@ export async function saveLocationAction(_prev: SaveLocationState, formData: For
 
   revalidatePath("/perfil");
   revalidatePath("/configuracoes");
+  // Só quando o ViaCEP acabou de responder com o mesmo município: se ele está fora do ar, uma segunda
+  // consulta agora também falharia (evita chamada externa inútil).
+  if (POSTAL_RECHECK_ENABLED && check.status === "match" && location.postalCodeStatus !== "CONFIRMED") {
+    after(async () => {
+      try {
+        await supabase.functions.invoke("confirm-collector-postal-code", { method: "POST", timeout: 8000 });
+      } catch {
+        // indisponível: tenta de novo numa próxima oportunidade (política no banco)
+      }
+    });
+  }
   return { status: "saved", location, postalVerified: check.status === "match" };
 }
 

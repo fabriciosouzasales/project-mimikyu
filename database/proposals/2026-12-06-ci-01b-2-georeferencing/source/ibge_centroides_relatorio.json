@@ -1,0 +1,63 @@
+{
+    "source":  "IBGE — API de malhas v3 (servicodados.ibge.gov.br)",
+    "endpoint_template":  "https://servicodados.ibge.gov.br/api/v3/malhas/estados/{UF}/metadados?intrarregiao=municipio",
+    "parameters":  {
+                       "intrarregiao":  "municipio",
+                       "periodo":  "não informado (padrão da API)"
+                   },
+    "queried_at_utc":  "2026-12-06T04:26:40Z",
+    "malha_edition":  null,
+    "edition_note":  "A API não informa a edição da malha devolvida. Ela pode refletir divisão territorial anterior a desmembramentos recentes (ex.: Sorriso e Nova Ubiratã antes de Boa Esperança do Norte).",
+    "per_uf":  {
+                   "11":  52,
+                   "12":  22,
+                   "13":  62,
+                   "14":  15,
+                   "15":  144,
+                   "16":  16,
+                   "17":  139,
+                   "21":  217,
+                   "22":  224,
+                   "23":  184,
+                   "24":  167,
+                   "25":  223,
+                   "26":  185,
+                   "27":  102,
+                   "28":  75,
+                   "29":  417,
+                   "31":  853,
+                   "32":  78,
+                   "33":  92,
+                   "35":  645,
+                   "41":  399,
+                   "42":  295,
+                   "43":  497,
+                   "50":  79,
+                   "51":  141,
+                   "52":  246,
+                   "53":  1
+               },
+    "total":  5570,
+    "reference_total":  5571,
+    "missing":  [
+                    {
+                        "code":  5101837,
+                        "name":  "Boa Esperança do Norte",
+                        "uf":  "MT"
+                    }
+                ],
+    "excess":  [
+
+               ],
+    "exceptions_accepted":  [
+                                {
+                                    "code":  5101837,
+                                    "reason":  "Ausente da malha devolvida pela API de malhas v3 (padrão, sem parâmetro periodo); município de criação recente; sem centroide oficial nesta coleta. Sem coordenada: distância indisponível; município, região e estado seguem válidos. Remover quando a fonte oficial trouxer o município."
+                                }
+                            ],
+    "csv_file":  "ibge_centroides_municipios.csv",
+    "csv_sha256":  "6a2b0b957ba32c583def8f2377cfe89f21e5c7e13992c7777659bc3e9b551cdd",
+    "reference_file":  "database/proposals/2026-12-05-ci-01a-collector-location/source/ibge_municipios_2026-12-05.csv",
+    "reference_sha256":  "85b9ee8d89fa54a18089b8945ff36c9a75cd74abad7900a2452597fb15dd3d1d",
+    "exceptions_sha256":  "bab6bd9428da3cf903f25950003d0b6cfe60288e204670d9769f340fea6585d5"
+}
