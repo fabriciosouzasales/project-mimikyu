@@ -1,0 +1,4 @@
+# 5415 — regularização assistida de contas existentes de menores (STD-005 §3, executor v1.4). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-07-guardian-assisted-regularization\GUARD_PRE_readonly.sql|f3317fc1466fc6aa35a134101fe24bfb484e8e0098791c7c62d4bef37bd7eaa0|gate
+2|database\proposals\2026-12-07-guardian-assisted-regularization\5415_guardian_assisted_regularization.sql|3accf3d28563faedb6ad2439bc169d7e222fbaae0273a891dcf1324bc85cba5c|write
+3|database\proposals\2026-12-07-guardian-assisted-regularization\GUARD_POST_readonly.sql|f79f6b94279aacdb452c960102a1ea05dc281f24ffcf28c65c813ee733284f8c|gate

@@ -765,6 +765,8 @@ export type SharingFailure =
   | "state_changed"
   /** 5414: tornar pública exige 18 anos ou mais. */
   | "age_restricted"
+  /** 5415: convites indisponíveis para menores de 12 anos. */
+  | "invites_unavailable"
   /** Sem resposta (rede, tempo esgotado): a escrita pode ou não ter acontecido. */
   | "uncertain"
   | "unknown";
@@ -789,6 +791,7 @@ export function classifySharingFailure(code: string | undefined, message: string
   if (m === "MEMBER_NOT_ACTIVE") return "member_not_active";
   if (m === "INVITE_STATE_CHANGED") return "state_changed";
   if (m === "AGE_RESTRICTED") return "age_restricted";
+  if (m === "INVITES_UNAVAILABLE") return "invites_unavailable";
   // Função ausente (proposta ainda não aplicada) ou sem permissão.
   if (code === "PGRST202" || code === "42883" || code === "42501") return "unavailable";
   return "unknown";
@@ -810,6 +813,8 @@ export function sharingFailureMessage(reason: SharingFailure): string {
       return "Esta coleção chegou ao limite de 50 pessoas entre participantes e convites.";
     case "age_restricted":
       return "Tornar uma coleção pública está disponível a partir de 18 anos.";
+    case "invites_unavailable":
+      return "Convites de colaboração não estão disponíveis para esta conta.";
     case "archived":
       return "Coleção arquivada: reative-a para convidar ou torná-la pública.";
     case "not_found":

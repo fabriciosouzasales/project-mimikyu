@@ -32,13 +32,13 @@
 
 ## 4. Quem pode usar
 
-4.1. O MMKYU pode ser usado por pessoas **a partir de 12 anos**. Menores de 12 anos ainda não podem criar conta.
+4.1. O MMKYU pode ser usado por pessoas **a partir de 12 anos**. Menores de 12 anos ainda não podem criar conta. **[PENDENTE — revisão jurídica: contas já existentes de menores, inclusive de menores de 12 anos, podem ser mantidas mediante confirmação escrita e consentimento do responsável (regularização assistida, termo do responsável 2026-12); novos cadastros de menores de 17 anos continuam fechados.]**
 
 4.2. No cadastro, pedimos o mês e o ano de nascimento, apenas para definir sua faixa etária. Essa informação é uma declaração sua e não uma verificação de idade. Como não pedimos o dia, a mudança de faixa só acontece depois do fim do mês do seu aniversário.
 
 4.3. **De 12 a 16 anos**, a conta precisa estar vinculada a um responsável legal (pai, mãe ou responsável), que confirma o vínculo e pode acompanhá-la, conforme o art. 24 da Lei nº 15.211/2025. Até essa confirmação, a conta fica aguardando o responsável. **[PENDENTE: validação jurídica do procedimento de vínculo e de confirmação do responsável.]**
 
-4.4. **Menores de 18 anos** usam normalmente os recursos de organização da coleção, com proteções ativadas por padrão. Nesta versão, ficam indisponíveis para eles: a localização privada com CEP, o compartilhamento público de coleções e a Rede de Conexão Inteligente. **[PENDENTE: regras para convites de colaboração entre usuários.]**
+4.4. **Menores de 18 anos** usam normalmente os recursos de organização da coleção, com proteções ativadas por padrão. Nesta versão, ficam indisponíveis para eles: a localização privada com CEP, o compartilhamento público de coleções e a Rede de Conexão Inteligente; para menores de 12 anos, também os convites de colaboração. **[PENDENTE: regras para convites de colaboração entre usuários.]**
 
 4.5. A Rede de Conexão Inteligente é exclusiva para maiores de 18 anos e tem Termos próprios.
 

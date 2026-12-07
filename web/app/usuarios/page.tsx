@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Users } from "lucide-react";
 import { AppShell } from "@/components/app-shell/app-shell";
+import { GuardianRegularizationCard } from "@/components/usuarios/guardian-regularization-card";
 import { UsersTable, type AdminUserRow } from "@/components/usuarios/users-table";
 import { Alert } from "@/components/ui/alert";
 import { createClient } from "@/lib/supabase/server";
@@ -51,12 +52,16 @@ export default async function UsuariosPage() {
             Não foi possível carregar a lista de usuários. Tente recarregar a página.
           </Alert>
         ) : (
-          <UsersTable
-            initialUsers={initialUsers}
-            initialTotalCount={initialTotalCount}
-            pageSize={PAGE_SIZE}
-            currentUserId={user.id}
-          />
+          <div className="flex flex-col gap-6">
+            <UsersTable
+              initialUsers={initialUsers}
+              initialTotalCount={initialTotalCount}
+              pageSize={PAGE_SIZE}
+              currentUserId={user.id}
+            />
+            {/* 5415: regularização assistida de contas existentes de menores (sujeita à revisão jurídica). */}
+            <GuardianRegularizationCard />
+          </div>
         )}
       </div>
     </AppShell>

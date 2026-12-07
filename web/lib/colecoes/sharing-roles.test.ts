@@ -153,3 +153,8 @@ test("E3-2 (V1): 'Convidar de novo' — papel recusado só é reaproveitado com 
   assert.ok(code.includes('editorRoles ? "uncertain" : "unknown"'));
   assert.match(sharingFailureMessage("uncertain"), /A lista foi atualizada/);
 });
+
+test("5414/5415: recusas por idade antes do 42501 genérico", () => {
+  assert.equal(classifySharingFailure("42501", "AGE_RESTRICTED"), "age_restricted");
+  assert.equal(classifySharingFailure("42501", "INVITES_UNAVAILABLE"), "invites_unavailable");
+});

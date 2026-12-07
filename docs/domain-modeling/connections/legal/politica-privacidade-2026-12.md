@@ -122,13 +122,15 @@ Para exercer esses direitos, escreva para **privacidade@mmkyu.com.br** a partir 
 
 ## 10. Crianças e adolescentes
 
-10.1. O MMKYU aceita cadastros **a partir de 12 anos**. Não coletamos intencionalmente dados de menores de 12 anos; se identificarmos uma conta nessa situação, ela será suspensa e excluída **[PENDENTE: prazo]**.
+10.1. O MMKYU aceita cadastros **a partir de 12 anos**. Não coletamos intencionalmente dados de menores de 12 anos por novos cadastros. **[PENDENTE — revisão jurídica: contas já existentes de menores de 12 anos podem ser mantidas com o consentimento específico de um dos pais ou do responsável legal (LGPD, art. 14 §1), registrado pelo suporte a partir de confirmação escrita (termo do responsável 2026-12); sem esse consentimento, a conta permanece pausada.]**
 
 10.2. Tratamos dados de adolescentes no seu melhor interesse (LGPD, art. 14) e apenas para oferecer os recursos de coleção. **Não** usamos dados de menores para publicidade, perfilamento ou recomendações comerciais.
 
 10.3. **De 12 a 16 anos**, a conta é vinculada a um responsável legal, que confirma o vínculo com a própria conta no MMKYU. O responsável pode ver a situação da conta vinculada e os recursos disponíveis, pedir informações, correção ou exclusão e encerrar o vínculo. O responsável **não** tem acesso às cartas e coleções do adolescente pelo MMKYU **[CONFIRMAR: escopo da supervisão]**.
 
-10.4. Para menores de 18 anos, ficam indisponíveis nesta versão: a localização privada com CEP, as coleções públicas e a Rede de Conexão Inteligente (seção 11).
+10.4. Para menores de 18 anos, ficam indisponíveis nesta versão: a localização privada com CEP, as coleções públicas e a Rede de Conexão Inteligente (seção 11); para menores de 12 anos, também os convites de colaboração.
+
+10.6. Do responsável vinculado guardamos apenas nome, e-mail, relação com o menor, versão do termo, data da confirmação e referência do pedido; nenhum documento. **[PENDENTE: prazo de retenção desse registro.]**
 
 10.5. A faixa etária é definida pelo mês e ano de nascimento informados. Essa declaração não é uma verificação independente de idade; a mudança de faixa só ocorre depois do fim do mês do aniversário. Faixas incorretas podem ser contestadas por **suporte@mmkyu.com.br**.
 
