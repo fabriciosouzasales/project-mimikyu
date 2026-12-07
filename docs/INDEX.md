@@ -4,7 +4,7 @@
 |--------|-------|
 | **Documento** | Índice |
 | **Arquivo** | `docs/INDEX.md` |
-| **Versão** | 4.23 |
+| **Versão** | 4.24 |
 | **Status** | Aprovado |
 | **Objetivo** | Catálogo único de tudo que existe na documentação do projeto — um resumo de uma linha por documento, para orientar uma sessão nova sem precisar ler cada arquivo. |
 | **Manutenção** | Atualizar sempre que um documento for criado, removido ou tiver título/resumo alterado de forma relevante (mesma disciplina de `adr/ADR-INDEX.md`/`standards/STD-INDEX.md`). |
@@ -151,6 +151,7 @@ Catálogo completo com status em [`standards/STD-INDEX.md`](standards/STD-INDEX.
 
 | Documento | Resumo |
 |---|---|
+| [`operations/account-deletion-runbook.md`](operations/account-deletion-runbook.md) | **Procedimento de exclusão administrativa de conta (P1)** — PROPOSTO (2026-12-07): pedido, Fase A (suspensão), Fase B (expurgo), Storage e Authentication no painel, Fase C (conclusão), guarda e descarte. Depende da 5417. |
 | [`operations/import-card-assets.md`](operations/import-card-assets.md) | Guia operacional passo a passo da importação manual de imagens de carta. |
 | [`operations/v1-13-e4-homologation.md`](operations/v1-13-e4-homologation.md) | Matriz da E4 da V1-13: titular, EDITOR e VIEWER, convites, fichário, Pokédex, tokens, privacidade, concorrência, histórico, mobile e regressões (obrigatório × não bloqueante). EXECUTADA — PASS (2026-11-27), com resultado por bloco e pendências. |
 | [`operations/v1-15-ns19-closeout.md`](operations/v1-15-ns19-closeout.md) | V1-15 — matriz B1–B8 na interpretação NS-19 (estado, ação, evidência), medições em produção e roteiro de homologação do proprietário para o encerramento da Collection V1.0. EM EXECUÇÃO. |
@@ -574,3 +575,4 @@ Catálogo completo com status em [`standards/STD-INDEX.md`](standards/STD-INDEX.
 | 4.21 | **Documentos gerais (2026-12-07).** Minuta dos Termos Gerais de Uso (`2026-12`), separada dos documentos da Rede. |
 | 4.22 | **Fundação do cadastro geral (2026-12-07).** Resumo do contrato CI-01 (v0.30, 5413 + 5414 no LIVE). |
 | 4.23 | **Regularização assistida (2026-12-07).** Minuta do termo do responsável. |
+| 4.24 | **P1 (2026-12-07).** Procedimento de exclusão administrativa de conta. |

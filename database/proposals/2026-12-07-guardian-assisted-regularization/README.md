@@ -1,6 +1,6 @@
 # Regularização assistida de contas existentes de menores — 5415
 
-**Estado: IMPLANTADA NO LIVE (2026-12-07), regularização FECHADA.** Execução pelo executor STD-005 com o manifesto `GUARD_MANIFEST.txt` `2822d83778228d94994e92155da9d98e97564ca0cacc7ec75f01a5b9b20a548f`: PRE PASS → 5415 → POST PASS (informado pelo proprietário; identificador do run não registrado nesta documentação). Cópia canônica `database/schema/5415_guardian_assisted_regularization.sql` com bytes idênticos ao arquivo do manifesto (`3accf3d2…cba5c`). Cartão administrativo validado em produção pelo proprietário. Nenhum vínculo registrado. Abertura: pacote 5416 (`2026-12-07-guardian-regularization-open`).
+**Estado: IMPLANTADA NO LIVE (2026-12-07), regularização FECHADA.** Execução pelo executor STD-005 com o manifesto `GUARD_MANIFEST.txt` `2822d83778228d94994e92155da9d98e97564ca0cacc7ec75f01a5b9b20a548f`: PRE PASS → 5415 → POST PASS, execução `run-20261207T183037Z`. Cópia canônica `database/schema/5415_guardian_assisted_regularization.sql` com bytes idênticos ao arquivo do manifesto (`3accf3d2…cba5c`). Cartão administrativo validado em produção pelo proprietário. Nenhum vínculo registrado. Abertura: pacote 5416 (`2026-12-07-guardian-regularization-open`).
 
 ## Decisões do proprietário (2026-12-07)
 

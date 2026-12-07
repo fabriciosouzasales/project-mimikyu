@@ -1,0 +1,4 @@
+# P1 / 5417 — exclusão administrativa mínima (STD-005 §3, executor v1.4). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-07-p1-account-deletion\P1_PRE_readonly.sql|fc1eb3c5984c0abff7a4df94463b39e99e7dcf7fdaea17d4eedaade9604235ed|gate
+2|database\proposals\2026-12-07-p1-account-deletion\5417_account_deletion_procedure.sql|69eb2e06be7a6af25b3de2eb3c6defd400cb0e1187f845bc0977e07932024e3a|write
+3|database\proposals\2026-12-07-p1-account-deletion\P1_POST_readonly.sql|0323912d03e44ab08d984e9d56966ed4c20595f7c0a5d2245f6ad9542a6640f2|gate

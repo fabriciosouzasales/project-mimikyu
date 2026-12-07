@@ -22,3 +22,6 @@ database/proposals/2026-09-18-edition-context-axis/harness/local-pg17/
 
 # Artefatos locais da CLI do Supabase
 supabase/.temp/
+
+# P1 — arquivos de execução por conta (contêm o nome de usuário do titular); nunca versionados.
+database/operations/account-deletion/bound/
