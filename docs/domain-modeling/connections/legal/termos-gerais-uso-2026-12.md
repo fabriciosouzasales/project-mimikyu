@@ -32,7 +32,7 @@
 
 ## 4. Quem pode usar
 
-4.1. O MMKYU pode ser usado por pessoas **a partir de 12 anos**. Menores de 12 anos ainda não podem criar conta. **[PENDENTE — revisão jurídica: contas já existentes de menores, inclusive de menores de 12 anos, podem ser mantidas mediante confirmação escrita e consentimento do responsável (regularização assistida, termo do responsável 2026-12); novos cadastros de menores de 17 anos continuam fechados.]**
+4.1. O MMKYU pode ser usado por pessoas **a partir de 12 anos**. Menores de 12 anos ainda não podem criar conta. Contas já existentes de menores, inclusive de menores de 12 anos, podem ser mantidas mediante confirmação expressa e consentimento do responsável, verificados pelo suporte (regularização assistida, termo do responsável 2026-12). Novos cadastros de menores de 17 anos continuam fechados.
 
 4.2. No cadastro, pedimos o mês e o ano de nascimento, apenas para definir sua faixa etária. Essa informação é uma declaração sua e não uma verificação de idade. Como não pedimos o dia, a mudança de faixa só acontece depois do fim do mês do seu aniversário.
 
@@ -88,7 +88,7 @@ Ao usar o MMKYU, você se compromete a não:
 
 10.1. O MMKYU pode suspender ou encerrar contas que violem estes Termos, informando o motivo quando possível. **[PENDENTE: procedimento de contestação.]**
 
-10.2. Você pode pedir a exclusão da sua conta a qualquer momento por **privacidade@mmkyu.com.br**, a partir do e-mail da conta. **[PENDENTE: prazo de atendimento e procedimento operacional.]** Os efeitos da exclusão sobre seus dados estão descritos na Política de privacidade.
+10.2. Você pode pedir a exclusão da sua conta a qualquer momento por **privacidade@mmkyu.com.br**, a partir do e-mail da conta. Respondemos ao pedido em até 5 dias úteis, informando o andamento; a efetivação da exclusão depende de um procedimento operacional ainda em implantação, sem prazo fixo garantido neste momento. Os efeitos da exclusão sobre seus dados estão descritos na Política de privacidade.
 
 10.3. Se o MMKYU for descontinuado, avisaremos com antecedência razoável **[PENDENTE: prazo]** e indicaremos como obter uma cópia dos seus dados **[PENDENTE: formato]**.
 

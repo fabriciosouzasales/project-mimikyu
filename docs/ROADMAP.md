@@ -4,7 +4,7 @@
 |--------|-------|
 | **Documento** | Roadmap |
 | **Arquivo** | `docs/ROADMAP.md` |
-| **Versão** | 4.59 |
+| **Versão** | 4.60 |
 | **Status** | Aprovado |
 | **Objetivo** | Consolidar, em uma única fonte de verdade, a trajetória macro do Project Mimikyu — o que já foi concluído, o que está em andamento e o que é direção futura provável, mas ainda não comprometida. |
 | **Escopo** | Marcos de alto nível (Fases/Sub-Fases/Blocos). Não substitui `docs/README.md` (estado atual detalhado), `05-modelo-de-dados.md` (execução física) nem `06-pipeline-importacao.md` (estratégia de importação). |
@@ -1067,3 +1067,4 @@ Itens reais, já identificados em auditoria ou por decisão explícita de adiame
 | 4.57 | **Etapa 4 — CI-01B-2 encerrado (2026-12-07, `CI-01B-2-CLOSEOUT-AND-ACTIVATION-PREP-01`).** Gate 5B-B suficiente; 5B-C dispensado; ativação controlada preparada; P1 de encerramento de conta antes do lançamento público; próxima: CI-01B-3. |
 | 4.58 | **Etapa 4 — CI-01B-3a concluído (2026-12-07).** Preparação do perfil na Rede em Configurações (rascunho privado), alcance "Todo o Brasil" (5412 no LIVE), Configurações e Meu perfil reformulados; próxima: CI-01B-3b (textos, autorizações, ativação). |
 | 4.59 | **Etapa 4 — fundação do cadastro geral implantada (2026-12-07).** 5413 + 5414 no LIVE (`run-20261207T164922Z`, PASS): documentos gerais (não publicados), perfil etário por mês/ano, cadastro 12+ (12–16 aguardam vínculo parental; 17 com proteções), Rede/CEP/coleção pública só para adultos, sem bloqueio global; web `1762521`. Pendências: fluxo parental 12–16, publicação dos documentos jurídicos, exclusão de contas P1. Contrato CI-01 v0.30 §18. |
+| 4.60 | **Etapa 4 — regularização assistida (2026-12-07).** 5415 no LIVE (fechada), canônica; 5416 (abertura) preparada; procedimento operacional do responsável; dependência P1 (exclusão de conta) registrada. |

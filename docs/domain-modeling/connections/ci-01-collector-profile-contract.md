@@ -4,7 +4,7 @@
 |---|---|
 | **Documento** | Contrato funcional da fundação da Conexão Inteligente (Etapa 4) e diretrizes de UX |
 | **Arquivo** | `docs/domain-modeling/connections/ci-01-collector-profile-contract.md` |
-| **Versão** | 0.31 |
+| **Versão** | 0.33 |
 | **Status** | **CI-01A — HOMOLOGADO E CONCLUÍDO (2026-12-05, `CI-01A-CLOSEOUT-01`).** Direção funcional, CI-01-R01 (P0), D-01, D-02, D-04 (bairro obrigatório) e D-05 (CEP completo obrigatório) APROVADOS. Estrutura implantada no LIVE (5407/5408), aplicação homologada funcional e visualmente pelo proprietário e código publicado no repositório (§12, §12.1). Sem deploy público da nova interface nesta rodada. **Próximo: CI-01B.** Demais decisões conforme a matriz §10. |
 | **Rodadas** | `CI-01-PROFILE-DISCOVERY` (v0.1) · `CI-01-CONTRACT-UX-CONSOLIDATION-01` (v0.2) · `CI-01A-IMPLEMENTATION-01` (v0.3) · `CI-01A-VALIDATION-01` (v0.4) · `CI-01A-FUNCTIONAL-ACCEPTANCE-01` (v0.5) · `CI-01A-PROFILE-UX-REFINEMENT-01` · `CI-01A-CLOSEOUT-01` (v0.6) · `CI-01B-SETTINGS-UX-01` (v0.7) · `CI-01B-FOUNDATION-01` (v0.8, proposta) · `CI-01B-1-FOUNDATION-IMPLEMENTATION-01` (v0.9) · `CI-01B-1-PREDEPLOY-CORRECTION-01` (v0.10) · `CI-01B-1-CLOSEOUT-AND-PUBLISH-01` (v0.11), 2026-12-05 · `CI-01B-2-GEOREFERENCING-01` (v0.12) · `CI-01B-2-IBGE-COVERAGE-CORRECTION-01` (v0.13) · `CI-01B-2-PREDEPLOY-CORRECTION-01` (v0.14) · `CI-01B-2-ROLLING-WINDOW-CORRECTION-01` (v0.15) · `CI-01B-2-GATE1-PREPARATION-01` (v0.16) · `CI-01B-2-GATE5A-INACTIVE-WEB-RELEASE-01` (v0.17), 2026-12-06 |
 | **Autoridade preservada** | C-53/C-54 (Availability), C-158/C-174/C-217 (privacidade da Lista de desejos), C-218 (fronteira CI-N1/CI-N2), C-101 (sem marketplace/pagamentos), V1-16 (condição física), ADR-020 (`user_profile` separado de `auth.users`), V1-12 (compartilhamento por convite de username) |
@@ -667,6 +667,10 @@ Cartão "Rede de Conexão Inteligente" de Configurações passa a mostrar o esta
 
 **Regularização assistida de contas existentes de menores (rodada A, 2026-12-07, local, não executada):** decisões do proprietário — preservar e regularizar as contas existentes de 4, 9 e 13 anos condicionado à validação jurídica; cadastro novo de menores de 17 fechado; convites indisponíveis para menores de 12; colecionismo privado preservado; Rede 18+, CEP e coleção pública como na 5414; sem módulo familiar. Pacote `database/proposals/2026-12-07-guardian-assisted-regularization/` (5415, manifesto `2822d837…`): vínculo do responsável registrado pelo suporte, regularização **fechada no banco** até a revisão jurídica; cartão em Usuários; minuta `legal/termo-responsavel-2026-12.md`.
 
+**Abertura da regularização assistida (decisão do proprietário, 2026-12-07):** dispensado o parecer jurídico formal prévio; procedimento operacional — informação clara ao responsável (termo 2026-12), confirmação expressa por escrito, verificação razoável por segundo canal, registro rastreável. 5415 no LIVE (PASS, regularização fechada); 5416 preparada (abre a regularização; manifesto `86640c4f…`, não executada). Sem afirmação de revisão jurídica externa ou conformidade certificada.
+
+**5415 implantada no LIVE (PASS, regularização fechada); cópia canônica em `database/schema/` (`3accf3d2…`).** Prazos adotados pelo proprietário (2026-12-07): resposta a pedidos de exclusão em até 5 dias úteis, **sem prazo fixo de efetivação** enquanto não houver procedimento executável; guarda da evidência de autorização durante o vínculo e por 12 meses após o encerramento, ressalvadas hipóteses justificadas. **Dependência material:** não existe hoje procedimento manual de exclusão de conta utilizável (o material do encerramento da conta TEST, CI-01B-2 §19, nunca foi executado e é histórico técnico); P1 — Encerramento de conta — permanece pendente.
+
 **Para liberar a ativação:** textos aprovados juridicamente; página pública de cada texto aprovado; migration de publicação (`network_consent_document` PUBLISHED com `content_sha256` do texto); inclusão da versão em `APPROVED_DOCUMENT_VERSIONS`; procedimento operacional de exclusão de conta (P1); conferência de "Confirm email" no Supabase Auth; homologação real.
 
 ## Revision History
@@ -704,3 +708,5 @@ Cartão "Rede de Conexão Inteligente" de Configurações passa a mostrar o esta
 | 0.29 | **Correção proporcional (2026-12-07).** §18: 5414 sem bloqueio global; cadastro de 17 anos liberado; 12–16 aguardam vínculo parental. |
 | 0.30 | **Fundação do cadastro geral implantada (2026-12-07).** §18: 5413 + 5414 no LIVE (`run-20261207T164922Z`), cópias canônicas, validação funcional PASS; pendências: fluxo parental 12–16, publicação dos documentos, exclusão de contas P1. |
 | 0.31 | **Regularização assistida (2026-12-07).** §18: 5415 preparada (não executada, fechada até a revisão jurídica); termo do responsável. |
+| 0.32 | **Abertura da regularização assistida (2026-12-07).** §18: procedimento operacional no lugar do parecer prévio; 5416 preparada. |
+| 0.33 | **Closeout 5415 e prazos (2026-12-07).** §18: 5415 no LIVE e canônica; prazos de resposta a exclusão e de guarda da evidência; dependência P1. |

@@ -3,7 +3,8 @@
 // Regularização assistida de contas existentes de menores (5415) — ferramenta do suporte em Usuários.
 // Fluxo: consultar a conta → registrar a faixa confirmada pelo responsável → registrar o vínculo (dados da
 // confirmação escrita) → revogar quando pedido. Sem painel de responsáveis nem supervisão. Com a regularização
-// fechada no banco (até a revisão jurídica), o registro do vínculo é recusado e o formulário fica desabilitado.
+// fechada no banco, o registro do vínculo é recusado. Com ela aberta (5416), registrar faixa e vínculo só é
+// possível depois de o suporte confirmar os três requisitos do procedimento (PROCEDURE_STEPS).
 
 import { useState, useTransition } from "react";
 import { SettingsCard } from "@/components/configuracoes/settings-card";
@@ -17,12 +18,15 @@ import { Select } from "@/components/ui/select";
 import {
   BAND_LABELS,
   GUARDIAN_TERM_VERSION,
+  PROCEDURE_STEPS,
+  type ProcedureStepId,
   type GuardianForm,
   type GuardianLookup,
   RELATIONSHIPS,
   RELATIONSHIP_LABELS,
   SCOPE_LABELS,
   guardianScopeFor,
+  procedureComplete,
 } from "@/lib/platform/guardian-core";
 import { MONTH_LABELS } from "@/lib/platform/platform-core";
 import {
@@ -51,10 +55,12 @@ export function GuardianRegularizationCard() {
   const [birth, setBirth] = useState({ year: "", month: "", reason: "" });
   const [form, setForm] = useState<GuardianForm>(EMPTY_FORM);
   const [revokeReason, setRevokeReason] = useState("");
+  const [steps, setSteps] = useState<Partial<Record<ProcedureStepId, boolean>>>({});
 
   function refresh(name = lookup?.username ?? username) {
     start(async () => {
       const r = await lookupGuardianStatusAction(name);
+      setSteps({});
       if (r.ok) setLookup(r.lookup);
       else {
         setLookup(null);
@@ -77,13 +83,14 @@ export function GuardianRegularizationCard() {
 
   const scope = lookup ? guardianScopeFor(lookup.age.band) : null;
   const closed = lookup ? !lookup.regularizationOpen : true;
+  const ready = !closed && procedureComplete(steps);
 
   return (
     <SettingsCard
       id="regularizacao-assistida"
       title="Regularização assistida de menores"
-      description="Contas já existentes de menores: registrar a faixa e o vínculo do responsável a partir da confirmação escrita recebida por privacidade@mmkyu.com.br. Só o necessário; nenhum documento é guardado."
-      badge={<Badge variant="warning">Sujeito à revisão jurídica</Badge>}
+      description="Contas já existentes de menores: registrar a faixa e o vínculo do responsável depois do procedimento (termo enviado, confirmação expressa por escrito, verificação da condição de responsável). Só o necessário; nenhum documento é guardado."
+      badge={<Badge variant="warning">Procedimento assistido</Badge>}
       footer="Rede, localização com CEP e coleção pública continuam indisponíveis para menores. Convites, indisponíveis para menores de 12."
     >
       <form
@@ -140,11 +147,28 @@ export function GuardianRegularizationCard() {
             </div>
           </dl>
 
-          {closed && (
-            <Alert variant="warning">
-              A regularização está fechada até a conclusão da revisão jurídica (confirmação por e-mail, comprovação do
-              responsável, retenção e documentos). Nenhum vínculo pode ser registrado agora.
-            </Alert>
+          {closed ? (
+            <Alert variant="warning">A regularização assistida está fechada no momento. Nenhum vínculo pode ser registrado.</Alert>
+          ) : (
+            scope && (
+              <fieldset className="space-y-2">
+                <legend className="text-sm font-semibold text-foreground">Antes de registrar, confirme o procedimento</legend>
+                {PROCEDURE_STEPS.map((s) => (
+                  <label key={s.id} className="flex items-start gap-2.5 text-sm text-foreground">
+                    <input
+                      type="checkbox"
+                      checked={steps[s.id] === true}
+                      onChange={(e) => setSteps((c) => ({ ...c, [s.id]: e.target.checked }))}
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-[hsl(var(--primary))]"
+                    />
+                    {s.label}
+                  </label>
+                ))}
+                <p className="text-xs text-muted-foreground">
+                  Na referência do pedido, anote o e-mail recebido (data/assunto) e como a condição de responsável foi verificada.
+                </p>
+              </fieldset>
+            )
           )}
 
           {/* 1. faixa confirmada pelo responsável */}
@@ -165,7 +189,7 @@ export function GuardianRegularizationCard() {
                 type="button"
                 size="sm"
                 variant="outline"
-                disabled={pending || closed}
+                disabled={pending || !ready}
                 onClick={() => run(() => recordBirthMonthAction(lookup.userId, birth.year, birth.month, birth.reason), "Faixa registrada.")}
               >
                 Registrar faixa
@@ -195,7 +219,7 @@ export function GuardianRegularizationCard() {
               <Button
                 type="button"
                 size="sm"
-                disabled={pending || closed}
+                disabled={pending || !ready}
                 onClick={() => run(() => recordGuardianConsentAction(lookup.userId, form), "Vínculo registrado. A conta volta a usar o colecionismo privado.")}
               >
                 Registrar vínculo

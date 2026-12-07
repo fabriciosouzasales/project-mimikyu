@@ -2,8 +2,21 @@
 // A autoridade é o banco (admin_record_guardian_consent / admin_revoke_guardian_consent /
 // admin_correct_user_birth_month); aqui só antecipamos a validação e traduzimos respostas.
 //
-// Condição: nenhum registro real antes da revisão jurídica (confirmação por e-mail, comprovação do
-// responsável, retenção e ajustes dos documentos). No banco, platform_guardian_regularization_open() = false.
+// Procedimento (decisão do proprietário, 2026-12-07; sem parecer jurídico formal prévio): informação clara
+// ao responsável (termo 2026-12), confirmação expressa por escrito, verificação razoável da condição de
+// responsável e registro rastreável. A abertura no banco é a 5416 (platform_guardian_regularization_open()).
+
+/** Requisitos que o suporte confirma antes de registrar faixa ou vínculo (todos obrigatórios). */
+export const PROCEDURE_STEPS = [
+  { id: "informed", label: "Termo do responsável (versão 2026-12) enviado ao responsável" },
+  { id: "confirmed", label: "Confirmação expressa recebida por escrito, do e-mail do próprio responsável" },
+  { id: "verified", label: "Condição de responsável verificada por um segundo canal (ex.: contato telefônico ou presencial)" },
+] as const;
+export type ProcedureStepId = (typeof PROCEDURE_STEPS)[number]["id"];
+
+export function procedureComplete(checked: Partial<Record<ProcedureStepId, boolean>>): boolean {
+  return PROCEDURE_STEPS.every((s) => checked[s.id] === true);
+}
 
 import type { AgeBand } from "./platform-core.ts";
 
@@ -140,7 +153,7 @@ export function parseGuardianLookup(raw: unknown): GuardianLookup | null {
 export const GUARDIAN_ERROR_MESSAGES: Record<string, string> = {
   NOT_AUTHORIZED: "Acesso restrito a administradores.",
   USER_NOT_FOUND: "Não encontramos uma conta com esse nome de usuário.",
-  REGULARIZATION_CLOSED: "A regularização assistida está fechada até a conclusão da revisão jurídica.",
+  REGULARIZATION_CLOSED: "A regularização assistida está fechada no momento.",
   AGE_MISSING: "Registre primeiro a faixa etária confirmada pelo responsável.",
   GUARDIAN_NOT_REQUIRED: "Esta conta não precisa de responsável (17 anos ou mais).",
   GUARDIAN_ALREADY_ACTIVE: "Já existe um vínculo ativo para esta conta. Revogue-o antes de registrar outro.",

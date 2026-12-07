@@ -59,7 +59,7 @@ export default async function UsuariosPage() {
               pageSize={PAGE_SIZE}
               currentUserId={user.id}
             />
-            {/* 5415: regularização assistida de contas existentes de menores (sujeita à revisão jurídica). */}
+            {/* 5415: regularização assistida de contas existentes de menores (procedimento assistido; abertura pela 5416). */}
             <GuardianRegularizationCard />
           </div>
         )}

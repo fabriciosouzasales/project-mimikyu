@@ -116,13 +116,13 @@ Para exercer esses direitos, escreva para **privacidade@mmkyu.com.br** a partir 
 
 ## 9. Exclusão da conta
 
-9.1. Neste momento, a exclusão da conta é feita **por solicitação** para **privacidade@mmkyu.com.br**, a partir do e-mail da conta. **[PENDENTE: prazo de atendimento e procedimento operacional de exclusão.]** Uma opção de exclusão diretamente no MMKYU está prevista para uma etapa futura.
+9.1. Neste momento, a exclusão da conta é feita **por solicitação** para **privacidade@mmkyu.com.br**, a partir do e-mail da conta. Respondemos ao pedido em até 5 dias úteis, informando o andamento. A efetivação da exclusão depende de um procedimento operacional ainda em implantação e não tem prazo fixo garantido neste momento. Uma opção de exclusão diretamente no MMKYU está prevista para uma etapa futura.
 
 9.2. Com a exclusão, apagamos sua conta, coleção, localização e participação na Rede, ressalvados os dados que a lei permita ou exija guardar (seção 6).
 
 ## 10. Crianças e adolescentes
 
-10.1. O MMKYU aceita cadastros **a partir de 12 anos**. Não coletamos intencionalmente dados de menores de 12 anos por novos cadastros. **[PENDENTE — revisão jurídica: contas já existentes de menores de 12 anos podem ser mantidas com o consentimento específico de um dos pais ou do responsável legal (LGPD, art. 14 §1), registrado pelo suporte a partir de confirmação escrita (termo do responsável 2026-12); sem esse consentimento, a conta permanece pausada.]**
+10.1. O MMKYU aceita cadastros **a partir de 12 anos**. Não coletamos intencionalmente dados de menores de 12 anos por novos cadastros. Contas já existentes de menores de 12 anos podem ser mantidas com o consentimento específico de um dos pais ou do responsável legal (LGPD, art. 14 §1), obtido por confirmação expressa por escrito, com verificação da condição de responsável por um segundo canal e registro rastreável pelo suporte (termo do responsável 2026-12). Sem esse consentimento, a conta permanece pausada.
 
 10.2. Tratamos dados de adolescentes no seu melhor interesse (LGPD, art. 14) e apenas para oferecer os recursos de coleção. **Não** usamos dados de menores para publicidade, perfilamento ou recomendações comerciais.
 
@@ -130,7 +130,7 @@ Para exercer esses direitos, escreva para **privacidade@mmkyu.com.br** a partir 
 
 10.4. Para menores de 18 anos, ficam indisponíveis nesta versão: a localização privada com CEP, as coleções públicas e a Rede de Conexão Inteligente (seção 11); para menores de 12 anos, também os convites de colaboração.
 
-10.6. Do responsável vinculado guardamos apenas nome, e-mail, relação com o menor, versão do termo, data da confirmação e referência do pedido; nenhum documento. **[PENDENTE: prazo de retenção desse registro.]**
+10.6. Do responsável vinculado guardamos apenas nome, e-mail, relação com o menor, versão do termo, data da confirmação e referência do pedido; nenhum documento. Esse registro é guardado enquanto o vínculo existir e por 12 meses após o seu encerramento, salvo hipóteses justificadas de conservação.
 
 10.5. A faixa etária é definida pelo mês e ano de nascimento informados. Essa declaração não é uma verificação independente de idade; a mudança de faixa só ocorre depois do fim do mês do aniversário. Faixas incorretas podem ser contestadas por **suporte@mmkyu.com.br**.
 

@@ -9,6 +9,7 @@ import {
   guardianErrorMessage,
   guardianFormIssue,
   guardianScopeFor,
+  procedureComplete,
   parseGuardianLookup,
   reasonIssue,
 } from "./guardian-core.ts";
@@ -57,7 +58,13 @@ test("consulta: forma inesperada vira null; vínculo ausente = null", () => {
 });
 
 test("mensagens: códigos do banco viram frase; regularização fechada explicada", () => {
-  assert.match(guardianErrorMessage({ message: "REGULARIZATION_CLOSED" }), /revisão jurídica/);
+  assert.match(guardianErrorMessage({ message: "REGULARIZATION_CLOSED" }), /fechada/);
   assert.equal(guardianErrorMessage({ code: "PGRST202" }), GUARDIAN_ERROR_MESSAGES.UNAVAILABLE);
   assert.equal(guardianErrorMessage({ message: "X" }), GUARDIAN_ERROR_MESSAGES.UNKNOWN);
+});
+
+test("procedimento: registro só com os três requisitos confirmados", () => {
+  assert.equal(procedureComplete({}), false);
+  assert.equal(procedureComplete({ informed: true, confirmed: true }), false);
+  assert.equal(procedureComplete({ informed: true, confirmed: true, verified: true }), true);
 });

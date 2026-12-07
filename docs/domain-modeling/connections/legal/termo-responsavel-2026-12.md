@@ -1,8 +1,8 @@
 # Termo do responsável — regularização de conta existente de menor
 
-> **MINUTA PARA REVISÃO JURÍDICA — NÃO DEFINITIVA, NÃO UTILIZADA.**
-> Versão preliminar: `2026-12` · Uso: só para contas **já existentes** de menores (regularização assistida, 5415). Novos cadastros de menores de 17 anos continuam fechados.
-> **Nenhuma regularização real antes da revisão jurídica** de: suficiência da confirmação por e-mail, forma de comprovação da condição de responsável, retenção do registro e ajustes nos Termos Gerais (§4) e na Política de privacidade (§10).
+> **Versão `2026-12` — procedimento assistido adotado pelo MMKYU (decisão do proprietário, 2026-12-07).**
+> Uso: só para contas **já existentes** de menores (regularização assistida, 5415/5416). Novos cadastros de menores de 17 anos continuam fechados.
+> Este texto **não** passou por revisão jurídica externa e não representa certificação de conformidade. Prazos adotados pelo proprietário em 2026-12-07 (resposta a pedidos de exclusão e guarda da evidência).
 
 ---
 
@@ -24,28 +24,29 @@ A conta **@[usuário]** no MMKYU Collector, um serviço para organizar coleçõe
 - Tornar coleções públicas.
 - Convites de colaboração, para menores de 12 anos.
 
-## Quais dados tratamos
+## Quais dados tratamos e para quê
 
-- Os dados da conta (e-mail, nome de usuário, nome de exibição e foto, se houver).
-- As informações da coleção registradas na conta.
-- O mês e o ano de nascimento, só para definir a faixa etária.
-- Sobre você: nome, e-mail, relação com o menor e a data desta confirmação.
+- **Dados da conta:** e-mail, nome de usuário, nome de exibição e foto, se houver.
+- **Coleção:** as informações registradas na conta.
+- **Faixa etária:** o mês e o ano de nascimento, só para definir a faixa.
+- **Sobre você:** nome, e-mail, relação com o menor, a data desta confirmação e como confirmamos que você é o responsável.
 
-Não pedimos nem guardamos documentos. Não usamos esses dados para publicidade nem perfilamento.
+A finalidade é apenas oferecer à conta os recursos de colecionismo privado. Não pedimos nem guardamos documentos. Não usamos esses dados para publicidade nem perfilamento, e não os vendemos. Os dados ficam em prestadores de infraestrutura (banco de dados e hospedagem) contratados pelo MMKYU.
 
-## Para confirmar, responda a este e-mail informando
+Responsável pelo MMKYU: Fabrício de Souza Sales.
+
+## Para confirmar, responda a este e-mail, do seu próprio e-mail, informando
 
 1. Que você é **mãe, pai ou responsável legal** de @[usuário].
 2. O **mês e o ano de nascimento** do menor.
 3. **[Menores de 12 anos]** "Dou meu consentimento específico para o tratamento dos dados de @[usuário] no MMKYU Collector, nos termos deste termo, versão 2026-12."
    **[12 a 16 anos]** "Confirmo o vínculo como responsável pela conta @[usuário] no MMKYU Collector, nos termos deste termo, versão 2026-12."
 
-**[PENDENTE: comprovação adicional da condição de responsável, se exigida pela revisão jurídica.]**
+Depois da sua resposta, vamos **confirmar por um segundo canal** que você é o responsável, por exemplo por um contato telefônico rápido. Não pediremos documentos.
 
 ## Seus direitos
 
 - Você pode **revogar** esta confirmação a qualquer momento, respondendo a este e-mail. A conta volta a ficar pausada.
-- Você pode pedir **informações, correção ou exclusão** dos dados por privacidade@mmkyu.com.br. **[PENDENTE: prazo de atendimento e procedimento de exclusão (P1).]**
-- O registro desta confirmação é guardado por **[PENDENTE: prazo de retenção]**.
-
-Responsável pelo MMKYU: Fabrício de Souza Sales. Política de privacidade: **[PENDENTE: endereço da versão publicada]**.
+- Você pode pedir **informações ou correção** dos dados por privacidade@mmkyu.com.br. Respondemos em até 15 dias.
+- Você pode pedir a **exclusão** da conta e dos dados por privacidade@mmkyu.com.br. Respondemos ao pedido de exclusão em até 5 dias úteis, informando o andamento. A efetivação da exclusão depende de um procedimento operacional ainda em implantação e não tem prazo fixo garantido neste momento; enquanto isso, a conta pode ser pausada a seu pedido.
+- O registro desta confirmação é guardado enquanto o vínculo existir e por 12 meses após o seu encerramento, salvo hipóteses justificadas de conservação (por exemplo, para atender a uma obrigação legal ou defender direitos).

@@ -1,0 +1,4 @@
+# 5416 — abre a regularização assistida (STD-005 §3, executor v1.4). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-07-guardian-regularization-open\OPEN_PRE_readonly.sql|c9af7d6fe9c5c4fefc0573499c23d8a377a9904f250680f2b7bac30bb30e88b0|gate
+2|database\proposals\2026-12-07-guardian-regularization-open\5416_open_guardian_regularization.sql|5c01b5a113fc2f6ff13db1a53afd89731a3cff79d0bbbaa29b01be45c62e5625|write
+3|database\proposals\2026-12-07-guardian-regularization-open\OPEN_POST_readonly.sql|69ca15df118ddf2f45408ce227177069bb0424ccc673dd437eecc063e80e2f2f|gate

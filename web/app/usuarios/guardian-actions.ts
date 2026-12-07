@@ -2,7 +2,7 @@
 
 // Regularização assistida (5415) — ações do suporte, só administradores (o banco confere is_admin()).
 // Consulta por nome de usuário; registro da faixa confirmada pelo responsável (admin_correct_user_birth_month,
-// 5413); registro e revogação do vínculo. Nenhum registro real antes da revisão jurídica: com a regularização
+// 5413); registro e revogação do vínculo, depois do procedimento assistido (termo, confirmação expressa e verificação). Com a regularização
 // fechada no banco, o registro do vínculo é recusado (REGULARIZATION_CLOSED).
 
 import { revalidatePath } from "next/cache";
