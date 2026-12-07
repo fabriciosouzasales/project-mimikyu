@@ -1,0 +1,4 @@
+# CI-01B-3a / 5412 — alcance COUNTRY (STD-005 §3, executor v1.4). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-07-ci-01b-3a-country-reach\CI01B3A_PRE_readonly.sql|fcf7942c3ed4ec8ba835b412aca5d5bbfb5fb6f7809c460a38f2b7fd48ba33a5|gate
+2|database\proposals\2026-12-07-ci-01b-3a-country-reach\5412_add_country_network_reach.sql|d9c0e5c649845140e58db498811e59ddf874778ebf23c6e0119ba1b6cc961b21|write
+3|database\proposals\2026-12-07-ci-01b-3a-country-reach\CI01B3A_POST_readonly.sql|6714393100d583aa27a6b93129da8b4a7041956a13e20670f9876526202622f6|gate

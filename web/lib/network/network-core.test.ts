@@ -56,7 +56,7 @@ test("estado derivado (vetores compartilhados)", () => {
 });
 
 test("alcance efetivo: bairro só com CEP confirmado e permissão (vetores compartilhados)", () => {
-  for (const v of vectors.reach) {
+  for (const v of [...vectors.reach, ...vectors.reach_5412]) {
     assert.equal(effectiveReach(v.reach as Reach, v.postal, v.show), v.expected);
   }
 });

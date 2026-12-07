@@ -21,7 +21,7 @@ import { InlineFeedback } from "@/components/ui/feedback";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
-import { ProfileCard } from "@/components/perfil/profile-card";
+import { SettingsCard } from "@/components/configuracoes/settings-card";
 import {
   type CollectorLocation,
   type CollectorLocationInitial,
@@ -62,11 +62,16 @@ export function CollectorLocationSection({ initial }: { initial: CollectorLocati
   const [notice, setNotice] = useState<{ tone: "success" | "warning"; text: string } | null>(null);
 
   return (
-    <ProfileCard
+    <SettingsCard
       id="onde-voce-coleciona"
-      icon={MapPin}
       title="Onde você coleciona"
-      description="Servirá, no futuro, para encontrar colecionadores perto de você. Só você vê estas informações."
+      description="Usada para encontrar colecionadores perto de você, se você participar da Rede. Só você vê estas informações."
+      footer={
+        <span className="flex items-start gap-1.5">
+          <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          Não pedimos rua, número nem localização do aparelho. Nada disso aparece para outros colecionadores.
+        </span>
+      }
     >
       <div className="space-y-4">
         {notice && (
@@ -115,14 +120,8 @@ export function CollectorLocationSection({ initial }: { initial: CollectorLocati
             }}
           />
         )}
-
-        <p className="flex items-start gap-2 text-xs text-muted-foreground">
-          <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          Não pedimos rua, número nem localização do aparelho. Estes dados não aparecem em coleções
-          compartilhadas, no Dashboard nem para outros colecionadores.
-        </p>
       </div>
-    </ProfileCard>
+    </SettingsCard>
   );
 }
 

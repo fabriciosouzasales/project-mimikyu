@@ -549,5 +549,19 @@
       "action": "LEAVE",
       "expected": "LEFT"
     }
+  ],
+  "reach_5412": [
+    {
+      "reach": "COUNTRY",
+      "postal": null,
+      "show": false,
+      "expected": "COUNTRY"
+    },
+    {
+      "reach": "COUNTRY",
+      "postal": "CONFIRMED",
+      "show": true,
+      "expected": "COUNTRY"
+    }
   ]
 }

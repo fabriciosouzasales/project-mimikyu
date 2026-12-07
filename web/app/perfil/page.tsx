@@ -33,39 +33,38 @@ export default async function PerfilPage() {
       {/* Cabeçalho canônico de Collection/Pokédex (acervo.module.css: palco, título Manrope 800 e
           lede), reutilizado sem cópia — mesmo padrão de Meu acervo e Meu progresso. */}
       <div className={`${acervoStyles.root} ${styles.page}`}>
-        {/* Luz do palco no nível da página, com bordas dissolvidas: o .stageGlow do acervo, recortado
-            pelo overflow do cabeçalho baixo desta página, formava um retângulo visível. */}
         <div className={styles.pageGlow} aria-hidden="true" />
-        <header className={acervoStyles.hero}>
-          <div className={acervoStyles.heroContent}>
-            <h1 className={acervoStyles.title}>Meu perfil</h1>
-            <p className={acervoStyles.lede}>
-              Sua identidade no MMKYU e <strong>onde você coleciona</strong>. Só você vê a sua localização.
-            </p>
-          </div>
-        </header>
-        <div className={styles.headerRule} aria-hidden="true" />
+        <div className="mx-auto w-full max-w-3xl">
+          <header className={acervoStyles.hero}>
+            <div className={acervoStyles.heroContent}>
+              <h1 className={acervoStyles.title}>Meu perfil</h1>
+              <p className={acervoStyles.lede}>
+                Sua identidade no MMKYU e <strong>onde você coleciona</strong>. Só você vê a sua localização.
+              </p>
+            </div>
+          </header>
+          <div className={styles.headerRule} aria-hidden="true" />
 
-        {error ? (
-          <Alert variant="destructive">
-            Não foi possível carregar seu perfil agora. Tente recarregar a página.
-          </Alert>
-        ) : !profile ? (
-          <Alert variant="warning">
-            Perfil ainda não carregado. Se você acabou de criar sua conta, aguarde alguns instantes
-            e recarregue a página.
-          </Alert>
-        ) : (
-          <div className={styles.grid}>
-            <PerfilForm
-              userId={user.id}
-              username={profile.username}
-              initialDisplayName={profile.display_name}
-              initialAvatarPath={profile.avatar_path}
-            />
-            <CollectorLocationSection initial={location} />
+          <div className="mt-6 flex flex-col gap-5 pb-10">
+            {error ? (
+              <Alert variant="destructive">Não foi possível carregar seu perfil agora. Tente recarregar a página.</Alert>
+            ) : !profile ? (
+              <Alert variant="warning">
+                Perfil ainda não carregado. Se você acabou de criar sua conta, aguarde alguns instantes e recarregue a página.
+              </Alert>
+            ) : (
+              <>
+                <PerfilForm
+                  userId={user.id}
+                  username={profile.username}
+                  initialDisplayName={profile.display_name}
+                  initialAvatarPath={profile.avatar_path}
+                />
+                <CollectorLocationSection initial={location} />
+              </>
+            )}
           </div>
-        )}
+        </div>
       </div>
     </AppShell>
   );

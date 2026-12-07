@@ -101,7 +101,8 @@ export function nicknameMatchesUsername(nickname: string, username: string): boo
 
 // ---- alcance (D-03) ----
 
-export const REACHES = ["NEIGHBORHOOD", "CITY", "REGION", "STATE"] as const;
+// Do menor para o maior (D-03; COUNTRY = "Todo o Brasil", 5412). Entre dois participantes vale o menor (CI-04).
+export const REACHES = ["NEIGHBORHOOD", "CITY", "REGION", "STATE", "COUNTRY"] as const;
 export type Reach = (typeof REACHES)[number];
 export const DEFAULT_REACH: Reach = "CITY";
 

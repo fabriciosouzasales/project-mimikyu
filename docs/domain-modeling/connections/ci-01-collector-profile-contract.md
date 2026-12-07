@@ -4,7 +4,7 @@
 |---|---|
 | **Documento** | Contrato funcional da fundação da Conexão Inteligente (Etapa 4) e diretrizes de UX |
 | **Arquivo** | `docs/domain-modeling/connections/ci-01-collector-profile-contract.md` |
-| **Versão** | 0.19 |
+| **Versão** | 0.22 |
 | **Status** | **CI-01A — HOMOLOGADO E CONCLUÍDO (2026-12-05, `CI-01A-CLOSEOUT-01`).** Direção funcional, CI-01-R01 (P0), D-01, D-02, D-04 (bairro obrigatório) e D-05 (CEP completo obrigatório) APROVADOS. Estrutura implantada no LIVE (5407/5408), aplicação homologada funcional e visualmente pelo proprietário e código publicado no repositório (§12, §12.1). Sem deploy público da nova interface nesta rodada. **Próximo: CI-01B.** Demais decisões conforme a matriz §10. |
 | **Rodadas** | `CI-01-PROFILE-DISCOVERY` (v0.1) · `CI-01-CONTRACT-UX-CONSOLIDATION-01` (v0.2) · `CI-01A-IMPLEMENTATION-01` (v0.3) · `CI-01A-VALIDATION-01` (v0.4) · `CI-01A-FUNCTIONAL-ACCEPTANCE-01` (v0.5) · `CI-01A-PROFILE-UX-REFINEMENT-01` · `CI-01A-CLOSEOUT-01` (v0.6) · `CI-01B-SETTINGS-UX-01` (v0.7) · `CI-01B-FOUNDATION-01` (v0.8, proposta) · `CI-01B-1-FOUNDATION-IMPLEMENTATION-01` (v0.9) · `CI-01B-1-PREDEPLOY-CORRECTION-01` (v0.10) · `CI-01B-1-CLOSEOUT-AND-PUBLISH-01` (v0.11), 2026-12-05 · `CI-01B-2-GEOREFERENCING-01` (v0.12) · `CI-01B-2-IBGE-COVERAGE-CORRECTION-01` (v0.13) · `CI-01B-2-PREDEPLOY-CORRECTION-01` (v0.14) · `CI-01B-2-ROLLING-WINDOW-CORRECTION-01` (v0.15) · `CI-01B-2-GATE1-PREPARATION-01` (v0.16) · `CI-01B-2-GATE5A-INACTIVE-WEB-RELEASE-01` (v0.17), 2026-12-06 |
 | **Autoridade preservada** | C-53/C-54 (Availability), C-158/C-174/C-217 (privacidade da Lista de desejos), C-218 (fronteira CI-N1/CI-N2), C-101 (sem marketplace/pagamentos), V1-16 (condição física), ADR-020 (`user_profile` separado de `auth.users`), V1-12 (compartilhamento por convite de username) |
@@ -495,7 +495,7 @@ Fluxo: **1 Elegibilidade** (o que falta) → **2 Identidade na rede** (apelido, 
 
 | ID | Decisão |
 |---|---|
-| D-03 | Padrão inicial: mesma cidade. Bairro, região e estado respeitam as preferências dos dois participantes (vale o menor). Correspondência por bairro só com localização geograficamente confirmada. Nunca expor CEP nem distância exata. |
+| D-03 | Padrão inicial: mesma cidade. Bairro, região e estado respeitam as preferências dos dois participantes (vale o menor). Correspondência por bairro só com localização geograficamente confirmada. Nunca expor CEP nem distância exata. **Emenda 2026-12-07 (proprietário): "Todo o Brasil" (`COUNTRY`) é o maior alcance — ordem bairro < cidade < região < estado < Brasil; entre dois participantes continua valendo o menor (regra aplicada no CI-04). Implementação: 5412 (CI-01B-3a), sem efeito de visibilidade enquanto a descoberta estiver fechada.** |
 | D-06 | Rede só para 18+. Declaração explícita do titular, com data e versão. Sem data de nascimento. A declaração não é apresentada como comprovação documental de idade. |
 | D-07 | Sair da rede não apaga a localização do Perfil do Colecionador; revoga o uso pela rede. A localização continua privada e editável. |
 | D-13 | Termos e política de privacidade publicados e versionados antes da abertura efetiva da rede. Canal documentado e operacional para pedidos de exclusão de conta; autoatendimento depois, atendidas as obrigações aplicáveis. Nenhum texto jurídico provisório apresentado como definitivo. |
@@ -640,6 +640,13 @@ Não foi possível consultar ViaCEP e BrasilAPI pelo canal de leitura desta roda
 
 ---
 
+
+## 17. CI-01B-3a — Preparar meu perfil na Rede (CONCLUÍDO, 2026-12-07)
+
+**Estado: CI-01B-3a CONCLUÍDO (2026-12-07).** Homologado pelo proprietário (interface, rascunho privado salvo e editável, "Todo o Brasil" persistente); 5412 implantada no LIVE (`run-20261207T025251Z`, PRE/5412/POST PASS); typecheck, ESLint, testes e build PASS. Configurações e Meu perfil reformulados em coluna central com cartões de corpo + rodapé de ação. Ativação, autorizações e descoberta seguem fora (CI-01B-3b). *Registro da implementação:*
+
+Cartão "Rede de Conexão Inteligente" de Configurações passa a mostrar o estado real (`get_my_network_status`) e permite salvar apelido e alcance (cidade, região ou estado) num **rascunho privado** (`save_my_network_profile` → `PREPARING`), sem efeito na rede. Lista "Para participar" a partir das pendências do servidor: e-mail (com reenvio da confirmação), localização (atalho para Meu perfil), apelido e alcance, e documentos da Rede como "em preparação" enquanto não houver versão publicada. Aviso permanente: a ativação depende da publicação dos termos, da política e da declaração de maioridade, e a descoberta está fechada. Botão "Ativar participação" desabilitado com o motivo. Prévia "como outros verão você" só com apelido e município/UF (§5.2). Sem autorizações, sem ativação, sem pausa/saída, sem bairro, sem outros participantes. Código: `web/lib/network/network-ui.ts` (+ testes), `web/lib/network/load-my-network.ts`, `web/app/configuracoes/network-actions.ts`, `web/components/configuracoes/network-prepare-section.tsx`, `web/app/configuracoes/page.tsx`. Próximo: CI-01B-3b (textos publicados, autorizações, ativação, pausa, retomada, saída e homologação real). **Revisão de UX (2026-12-07, após homologação funcional):** apresentação com proposta de valor e uma ação, formulário focado com prévia ao vivo e exemplo do alcance no município do titular, rascunho salvo como "privado e ainda não ativo", pendências em linha compacta. **Alcance "Todo o Brasil":** D-03 emendada; 5412 implantada no LIVE e quarta opção na interface (pacote `database/proposals/2026-12-07-ci-01b-3a-country-reach/`).
+
 ## Revision History
 
 | Versão | Descrição |
@@ -663,3 +670,6 @@ Não foi possível consultar ViaCEP e BrasilAPI pelo canal de leitura desta roda
 | 0.17 | **CI-01B-2-GATE5A-INACTIVE-WEB-RELEASE-01 (2026-12-06).** §16: CI-01B-2 implantado no LIVE (Gates 1–4 PASS) e inativo; homologação real pendente; cópias canônicas 5410/5411. |
 | 0.18 | **CI-01B-2-GATE5B-C-PREPARATION-01 (2026-12-06).** §16: Gate 5B-B PASS (reconferência autenticada real); Gate 5B-C preparado, não executado. |
 | 0.19 | **CI-01B-2-CLOSEOUT-AND-ACTIVATION-PREP-01 (2026-12-07).** §16: CI-01B-2 encerrado com o Gate 5B-B; 5B-C dispensado com riscos aceitos; ativação controlada preparada; exclusão de contas como P1. |
+| 0.20 | **CI-01B-3a (2026-12-07).** §17: preparação do perfil na Rede em Configurações (rascunho privado), implementada localmente; sem ativação nem autorizações. |
+| 0.21 | **CI-01B-3a — alcance COUNTRY (2026-12-07).** §15.1 D-03 emendada ("Todo o Brasil" como maior alcance); 5412 preparada, não executada. |
+| 0.22 | **CI-01B-3a concluído (2026-12-07).** §17: homologação do proprietário, 5412 no LIVE (`run-20261207T025251Z`), reformulação de Configurações e Meu perfil. |
