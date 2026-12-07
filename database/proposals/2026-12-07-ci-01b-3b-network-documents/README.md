@@ -1,6 +1,6 @@
 # CI-01B-3b — Publicação dos documentos da Rede — 5418
 
-**Estado: RODADA A — GERADO, NÃO EXECUTADO (2026-12-07).** Textos sem pendências; registro do site e migration gerados do mesmo cálculo. Manifesto `REDE_DOCS_MANIFEST.txt` `7603b31faf0cd1ea01b51e394521da5010896e5ec36aadfa7aa82db172471438` (PRE → 5418 → POST).
+**Estado: IMPLANTADA NO LIVE — CI-01B-3b CLOSED (2026-12-07).** Execução `run-20261207T233534Z`, manifesto `REDE_DOCS_MANIFEST.txt` `7603b31faf0cd1ea01b51e394521da5010896e5ec36aadfa7aa82db172471438`: PRE PASS → 5418 exit 0 → POST PASS. Cópia canônica `database/schema/5418_publish_network_documents.sql` idêntica ao executado (`de26c303…3eaa0`). Web `0a56576` (Vercel Ready). Homologação funcional do proprietário em produção: documentos 2026-12 publicados; aceite, ciência e declaração 18+ registrados; ativar, pausar, retomar e sair PASS; conta de homologação terminou DESLIGADA; descoberta fechada.
 
 ## Decisões do proprietário (2026-12-07)
 
