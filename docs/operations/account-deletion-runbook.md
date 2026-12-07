@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| **Estado** | PROPOSTO (2026-12-07) — depende da 5417 no LIVE. Não usar antes. |
+| **Estado** | DISPONÍVEL — 5417 no LIVE (`run-20261207T200522Z`, 2026-12-07); primeira exclusão real pendente de validação operacional. |
 | **Pacote** | `database/proposals/2026-12-07-p1-account-deletion/` |
 | **Quem executa** | o proprietário (operador), pelo executor STD-005 e pelo painel do Supabase |
 | **Escopo** | uma conta por vez; sem interface, sem autoexclusão, sem automação, sem lote |

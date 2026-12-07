@@ -4,7 +4,7 @@
 |---|---|
 | **Documento** | Contrato funcional da fundação da Conexão Inteligente (Etapa 4) e diretrizes de UX |
 | **Arquivo** | `docs/domain-modeling/connections/ci-01-collector-profile-contract.md` |
-| **Versão** | 0.34 |
+| **Versão** | 0.36 |
 | **Status** | **CI-01A — HOMOLOGADO E CONCLUÍDO (2026-12-05, `CI-01A-CLOSEOUT-01`).** Direção funcional, CI-01-R01 (P0), D-01, D-02, D-04 (bairro obrigatório) e D-05 (CEP completo obrigatório) APROVADOS. Estrutura implantada no LIVE (5407/5408), aplicação homologada funcional e visualmente pelo proprietário e código publicado no repositório (§12, §12.1). Sem deploy público da nova interface nesta rodada. **Próximo: CI-01B.** Demais decisões conforme a matriz §10. |
 | **Rodadas** | `CI-01-PROFILE-DISCOVERY` (v0.1) · `CI-01-CONTRACT-UX-CONSOLIDATION-01` (v0.2) · `CI-01A-IMPLEMENTATION-01` (v0.3) · `CI-01A-VALIDATION-01` (v0.4) · `CI-01A-FUNCTIONAL-ACCEPTANCE-01` (v0.5) · `CI-01A-PROFILE-UX-REFINEMENT-01` · `CI-01A-CLOSEOUT-01` (v0.6) · `CI-01B-SETTINGS-UX-01` (v0.7) · `CI-01B-FOUNDATION-01` (v0.8, proposta) · `CI-01B-1-FOUNDATION-IMPLEMENTATION-01` (v0.9) · `CI-01B-1-PREDEPLOY-CORRECTION-01` (v0.10) · `CI-01B-1-CLOSEOUT-AND-PUBLISH-01` (v0.11), 2026-12-05 · `CI-01B-2-GEOREFERENCING-01` (v0.12) · `CI-01B-2-IBGE-COVERAGE-CORRECTION-01` (v0.13) · `CI-01B-2-PREDEPLOY-CORRECTION-01` (v0.14) · `CI-01B-2-ROLLING-WINDOW-CORRECTION-01` (v0.15) · `CI-01B-2-GATE1-PREPARATION-01` (v0.16) · `CI-01B-2-GATE5A-INACTIVE-WEB-RELEASE-01` (v0.17), 2026-12-06 |
 | **Autoridade preservada** | C-53/C-54 (Availability), C-158/C-174/C-217 (privacidade da Lista de desejos), C-218 (fronteira CI-N1/CI-N2), C-101 (sem marketplace/pagamentos), V1-16 (condição física), ADR-020 (`user_profile` separado de `auth.users`), V1-12 (compartilhamento por convite de username) |
@@ -673,6 +673,10 @@ Cartão "Rede de Conexão Inteligente" de Configurações passa a mostrar o esta
 
 **P1 — exclusão administrativa mínima (rodada A, 2026-12-07, não executada):** pacote `database/proposals/2026-12-07-p1-account-deletion/` (5417, manifesto `e3bdaece…`) e procedimento `docs/operations/account-deletion-runbook.md`; histórico etário apagado com a conta; evidência mínima do responsável conservada (pseudônimo, que não é anonimização; 12 meses); conclusão só após expurgo, Storage e Authentication. A 5416 aguarda a P1 operacional.
 
+**P1 implantada (2026-12-07):** 5417 no LIVE (`run-20261207T200522Z`, PRE PASS → 5417 → POST PASS), cópia canônica em `database/schema/`; procedimento disponível; primeira exclusão real pendente de validação operacional (não é pré-requisito da 5416, decisão do proprietário).
+
+**Estado em 2026-12-07 (closeout 5416 + 5417):** 5416 no LIVE (`run-20261207T201048Z`, PASS) — regularização assistida aberta, interface administrativa validada; 5417 no LIVE (`run-20261207T200522Z`, PASS) — P1 instalada, **primeira exclusão real não homologada**. Cópias canônicas em `database/schema/`. **Vínculos das três contas existentes de menores ainda não concluídos** (dependem da confirmação válida do responsável). Cadastro público de menores de 17 anos continua fechado.
+
 **Para liberar a ativação:** textos aprovados juridicamente; página pública de cada texto aprovado; migration de publicação (`network_consent_document` PUBLISHED com `content_sha256` do texto); inclusão da versão em `APPROVED_DOCUMENT_VERSIONS`; procedimento operacional de exclusão de conta (P1); conferência de "Confirm email" no Supabase Auth; homologação real.
 
 ## Revision History
@@ -713,3 +717,5 @@ Cartão "Rede de Conexão Inteligente" de Configurações passa a mostrar o esta
 | 0.32 | **Abertura da regularização assistida (2026-12-07).** §18: procedimento operacional no lugar do parecer prévio; 5416 preparada. |
 | 0.33 | **Closeout 5415 e prazos (2026-12-07).** §18: 5415 no LIVE e canônica; prazos de resposta a exclusão e de guarda da evidência; dependência P1. |
 | 0.34 | **P1 (2026-12-07).** §18: 5417 e procedimento de exclusão preparados. |
+| 0.35 | **P1 implantada (2026-12-07).** §18: 5417 no LIVE e canônica; 5416 liberada para execução. |
+| 0.36 | **Closeout 5416 + 5417 (2026-12-07).** §18: regularização aberta no LIVE; P1 instalada sem exclusão real homologada; vínculos das três contas pendentes. |

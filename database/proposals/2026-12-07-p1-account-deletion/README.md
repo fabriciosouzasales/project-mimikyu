@@ -1,6 +1,6 @@
 # P1 — Exclusão administrativa mínima de conta — 5417
 
-**Estado: RODADA A — PROPOSTA, NÃO EXECUTADA (2026-12-07; ajustes: janela do token e terceiros).** Nenhuma conta excluída, nada escrito no LIVE. A 5416 (abertura da regularização) aguarda a conclusão operacional da P1.
+**Estado: IMPLANTADA NO LIVE (2026-12-07) — primeira exclusão real PENDENTE de validação operacional.** Execução `run-20261207T200522Z` (executor STD-005), manifesto `P1_MANIFEST.txt` `e3bdaece1b83660d49aa49fe6d97b30acc2e179544acd88c2886e22ba847efee`: PRE PASS → 5417 exit 0 → POST PASS. Cópia canônica `database/schema/5417_account_deletion_procedure.sql` com bytes idênticos ao executado (`69eb2e06…4e3a`). Nenhum pedido aberto; nenhuma conta alterada. Decisão do proprietário: a primeira exclusão real não é pré-requisito da 5416.
 
 ## Diagnóstico (leitura somente do catálogo no LIVE, 2026-12-07)
 

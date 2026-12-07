@@ -1,6 +1,6 @@
 # Abertura da regularização assistida — 5416
 
-**Estado: RODADA A — PROPOSTA, NÃO EXECUTADA (2026-12-07).** Depende da 5415 no LIVE (PASS). Nenhuma conta alterada.
+**Estado: IMPLANTADA NO LIVE (2026-12-07) — regularização assistida ABERTA.** Execução `run-20261207T201048Z`, manifesto `OPEN_MANIFEST.txt` `86640c4ff726febb3b2de9a8b16c35d46d3522956753511ba847c5528eb51d8f`: PRE PASS → 5416 exit 0 → POST PASS. Cópia canônica `database/schema/5416_open_guardian_regularization.sql` idêntica ao executado. Interface administrativa validada em produção. **Nenhum vínculo registrado**: as três contas existentes de menores seguem pendentes de confirmação do responsável pelo procedimento. Cadastro público de menores continua fechado.
 
 ## Decisão do proprietário (2026-12-07)
 
