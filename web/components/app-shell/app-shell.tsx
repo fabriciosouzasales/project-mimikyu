@@ -3,6 +3,9 @@ import type { ReactNode } from "react";
 import { Header } from "@/components/app-shell/header";
 import { Sidebar } from "@/components/app-shell/sidebar";
 import { DeletedCollectionNotice } from "@/components/colecoes/colecoes/collection-lifecycle";
+import { redirect } from "next/navigation";
+import { getCachedPlatformStatus } from "@/lib/platform/load-my-platform";
+import { platformGate } from "@/lib/platform/platform-core";
 import { getCachedIsAdmin } from "@/lib/supabase/request-auth-cache";
 
 /**
@@ -38,7 +41,10 @@ export async function AppShell({
   // resultado já obtido por requireCatalogoAdmin() (quando a página passa por
   // ele) em vez de refazer a chamada de rede. Ver
   // lib/supabase/request-auth-cache.ts.
-  const { data: isAdmin } = await getCachedIsAdmin();
+  // Cadastro geral (5413): pendência da conta (faixa etária, documentos aceitáveis, bloqueio por idade)
+  // leva à tela "Antes de continuar". Sem 5413 ou com erro de leitura, nada é exigido aqui.
+  const [{ data: isAdmin }, platform] = await Promise.all([getCachedIsAdmin(), getCachedPlatformStatus()]);
+  if (platformGate(platform).kind !== "none") redirect("/antes-de-continuar");
 
   return (
     <div className="flex h-dvh overflow-hidden bg-background print:h-auto print:overflow-visible">

@@ -4,9 +4,10 @@
 //   1. apresentação (proposta de valor, privacidade em uma linha, uma ação);
 //   2. formulário focado (apelido + alcance, com prévia ao vivo e exemplo prático do alcance);
 //   3. rascunho salvo (privado, não ativo) + pendências em linha compacta.
-// Só salva o rascunho privado (save_my_network_profile, 5409). Não ativa, não registra autorizações e não
-// mostra outros participantes: a ativação depende dos documentos da Rede (CI-01B-3b) e a descoberta segue
-// fechada. Regras e estado vêm do servidor; a interface só antecipa a validação do apelido.
+// CI-01B-3b: depois do rascunho, cartão "Documentos da Rede" (aceite, ciência e declaração, cada um com
+// versão) e as ações da participação (ativar, pausar, retomar, sair) pelas funções da 5409. Ativar e
+// retomar ficam bloqueados até os documentos estarem aprovados, publicados e registrados
+// (network-documents.ts; o servidor repete a checagem). A descoberta segue fechada.
 
 import { useId, useState, useTransition } from "react";
 import Link from "next/link";
@@ -41,7 +42,22 @@ import {
   saveErrorField,
   saveErrorMessage,
 } from "@/lib/network/network-ui";
-import { resendConfirmationEmailAction, saveNetworkProfileAction } from "@/app/configuracoes/network-actions";
+import {
+  type ParticipationAction,
+  ACTIVATION_BLOCK_MESSAGES,
+  LEAVE_EFFECTS,
+  PARTICIPATION_ACTION_LABELS,
+  actionErrorMessage,
+  activationBlock,
+  participationActions,
+} from "@/lib/network/network-documents";
+import { NetworkDocumentsCard } from "@/components/configuracoes/network-documents-card";
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  changeNetworkParticipationAction,
+  resendConfirmationEmailAction,
+  saveNetworkProfileAction,
+} from "@/app/configuracoes/network-actions";
 
 type Place = { municipality: string; stateAcronym: string } | null;
 
@@ -77,6 +93,10 @@ export function NetworkPrepareSection({
   const [touched, setTouched] = useState(false);
   const [serverError, setServerError] = useState<NetworkErrorCode | null>(null);
   const [pending, startTransition] = useTransition();
+  const [actionPending, startAction] = useTransition();
+  const [runningAction, setRunningAction] = useState<ParticipationAction | null>(null);
+  const [actionResult, setActionResult] = useState<{ tone: "success" | "error"; text: string } | null>(null);
+  const [confirmLeave, setConfirmLeave] = useState(false);
 
   const phase = networkPhase(status);
   if (!status || phase === "unavailable") {
@@ -105,7 +125,25 @@ export function NetworkPrepareSection({
     setTouched(false);
     setServerError(null);
     setJustSaved(false);
+    setActionResult(null);
     setEditing(true);
+  }
+
+  function runAction(action: ParticipationAction) {
+    setActionResult(null);
+    setRunningAction(action);
+    startAction(async () => {
+      const result = await changeNetworkParticipationAction(action);
+      setRunningAction(null);
+      setConfirmLeave(false);
+      if (result.ok) {
+        setStatus(result.status);
+        setJustSaved(false);
+        setActionResult({ tone: "success", text: PARTICIPATION_ACTION_LABELS[action].done });
+      } else {
+        setActionResult({ tone: "error", text: actionErrorMessage(result.error) });
+      }
+    });
   }
 
   function submit(event: React.FormEvent) {
@@ -279,48 +317,142 @@ export function NetworkPrepareSection({
             <PreviewCard nickname="" reach={DEFAULT_REACH} place={place} />
           </div>
         </div>
-        <p className="mt-4 text-xs text-muted-foreground">A Rede abre em breve. Deixe seu perfil pronto agora.</p>
+        {actionResult ? (
+          <div className="mt-4" aria-live="polite">
+            <InlineFeedback tone={actionResult.tone}>{actionResult.text}</InlineFeedback>
+          </div>
+        ) : (
+          <p className="mt-4 text-xs text-muted-foreground">A Rede abre em breve. Deixe seu perfil pronto agora.</p>
+        )}
       </SettingsCard>
     );
   }
 
-  // ---- 3. rascunho salvo (ou participação, só leitura) ----
+  // ---- 3. rascunho salvo ou participação + documentos (CI-01B-3b) ----
   const checklist = buildChecklist(status);
+  const block = activationBlock(status);
+  const actions = participationActions(status.persistedStatus);
+  const blockId = `${ids}-block`;
+  const participating = phase === "participant";
+  const headline = justSaved
+    ? "Perfil salvo"
+    : status.status === "ACTIVE"
+      ? "Você participa da Rede"
+      : status.status === "PAUSED"
+        ? "Participação pausada"
+        : status.status === "REQUIRES_ATTENTION"
+          ? "Sua participação requer atenção"
+          : "Seu perfil na Rede está pronto";
+  const lede =
+    status.status === "ACTIVE"
+      ? "A descoberta ainda está fechada: ninguém vê seu perfil por enquanto. Você será avisado quando ela abrir."
+      : status.status === "PAUSED"
+        ? "Você não aparece para ninguém enquanto estiver pausado. Suas escolhas continuam guardadas."
+        : status.status === "REQUIRES_ATTENTION"
+          ? "Um documento foi atualizado ou falta um requisito. Enquanto isso, você não aparece na Rede."
+          : block === "DOCUMENTS_IN_REVIEW"
+            ? "Você poderá ativá-lo quando os documentos da Rede forem publicados."
+            : "Registre os documentos abaixo e ative quando quiser.";
+  const footerText =
+    block && actions.some((a) => a === "ACTIVATE" || a === "RESUME")
+      ? ACTIVATION_BLOCK_MESSAGES[block]
+      : participating
+        ? "Descoberta fechada: ninguém vê seu perfil por enquanto."
+        : "Privado e ainda não ativo: ninguém pode ver seu perfil.";
+
   return (
-    <SettingsCard
-      {...CARD}
-      badge={badge}
-      footer={
-        <span className="flex items-center gap-1.5">
-          <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          {phase === "draft" ? "Privado e ainda não ativo: ninguém pode ver seu perfil." : "A gestão da participação estará disponível em breve."}
-        </span>
-      }
-      action={
-        phase === "draft" ? (
-          <Button type="button" variant="outline" size="sm" onClick={openEditor}>
-            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-            Editar
-          </Button>
-        ) : null
-      }
-    >
-      <div className="grid gap-5 sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] sm:items-center">
-        <div className="min-w-0" aria-live="polite">
-          <p className="flex items-center gap-2 text-base font-semibold text-foreground">
-            <CheckCircle2 className="h-5 w-5 shrink-0 text-success" aria-hidden="true" />
-            {justSaved ? "Perfil salvo" : "Seu perfil na Rede está pronto"}
-          </p>
-          <p className="mt-1.5 text-sm text-muted-foreground">
-            Você poderá ativá-lo quando os termos da Rede forem publicados.
-          </p>
+    <>
+      <SettingsCard
+        {...CARD}
+        badge={badge}
+        footer={
+          <span id={blockId} className="flex items-center gap-1.5">
+            <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            {footerText}
+          </span>
+        }
+        action={
+          <>
+            <Button type="button" variant="ghost" size="sm" onClick={openEditor} disabled={actionPending}>
+              <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+              Editar
+            </Button>
+            {actions.map((a) => {
+              const gated = a === "ACTIVATE" || a === "RESUME";
+              const disabled = actionPending || (gated && block !== null);
+              const label = runningAction === a ? PARTICIPATION_ACTION_LABELS[a].pending : PARTICIPATION_ACTION_LABELS[a].label;
+              return (
+                <Button
+                  key={a}
+                  type="button"
+                  size="sm"
+                  variant={gated ? "default" : a === "LEAVE" ? "ghost" : "outline"}
+                  disabled={disabled}
+                  aria-describedby={gated && block ? blockId : undefined}
+                  onClick={() => (a === "LEAVE" ? setConfirmLeave(true) : runAction(a))}
+                >
+                  {label}
+                </Button>
+              );
+            })}
+          </>
+        }
+      >
+        <div className="grid gap-5 sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] sm:items-center">
+          <div className="min-w-0" aria-live="polite">
+            <p className="flex items-center gap-2 text-base font-semibold text-foreground">
+              <CheckCircle2
+                className={cn("h-5 w-5 shrink-0", status.status === "REQUIRES_ATTENTION" ? "text-warning" : "text-success")}
+                aria-hidden="true"
+              />
+              {headline}
+            </p>
+            <p className="mt-1.5 text-sm text-muted-foreground">{lede}</p>
+            {actionResult && (
+              <div className="mt-3">
+                <InlineFeedback tone={actionResult.tone}>{actionResult.text}</InlineFeedback>
+              </div>
+            )}
+          </div>
+          <PreviewCard nickname={status.nickname ?? ""} reach={status.reach ?? DEFAULT_REACH} place={place} />
         </div>
-        <PreviewCard nickname={status.nickname ?? ""} reach={status.reach ?? DEFAULT_REACH} place={place} />
-      </div>
-      <div className="mt-5">
-        <CompactChecklist items={checklist} onEditProfile={openEditor} />
-      </div>
-    </SettingsCard>
+        <div className="mt-5">
+          <CompactChecklist items={checklist} onEditProfile={openEditor} />
+        </div>
+      </SettingsCard>
+
+      <NetworkDocumentsCard
+        status={status}
+        onStatus={(next) => {
+          setStatus(next);
+          setActionResult(null);
+        }}
+      />
+
+      <Dialog open={confirmLeave} onOpenChange={(open) => !actionPending && setConfirmLeave(open)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="text-base font-semibold">Sair da Rede?</DialogTitle>
+            <DialogDescription className="text-sm">Você pode voltar depois com uma nova adesão.</DialogDescription>
+          </DialogHeader>
+          <DialogBody>
+            <ul className="list-disc space-y-1.5 pl-5 text-sm text-muted-foreground">
+              {LEAVE_EFFECTS.map((e) => (
+                <li key={e}>{e}</li>
+              ))}
+            </ul>
+          </DialogBody>
+          <DialogFooter>
+            <Button type="button" variant="ghost" size="sm" disabled={actionPending} onClick={() => setConfirmLeave(false)}>
+              Continuar participando
+            </Button>
+            <Button type="button" variant="destructive" size="sm" disabled={actionPending} onClick={() => runAction("LEAVE")}>
+              {runningAction === "LEAVE" ? PARTICIPATION_ACTION_LABELS.LEAVE.pending : "Sair da Rede"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 
@@ -401,7 +533,7 @@ function CompactChecklist({ items, onEditProfile }: { items: ChecklistItem[]; on
           {todo.map((item) => (
             <PendingAction key={item.id} item={item} onEditProfile={onEditProfile} />
           ))}
-          {waiting && <p>Os termos da Rede estão em preparação pelo MMKYU. A ativação será liberada aqui quando forem publicados.</p>}
+          {waiting && <p>Os documentos da Rede estão em revisão. A ativação será liberada aqui quando forem publicados.</p>}
         </div>
       )}
     </section>
@@ -427,6 +559,16 @@ function PendingAction({ item, onEditProfile }: { item: ChecklistItem; onEditPro
         <button type="button" onClick={onEditProfile} className="font-medium text-primary underline-offset-4 hover:underline">
           Definir agora
         </button>
+      </p>
+    );
+  }
+  if (item.id === "documents") {
+    return (
+      <p>
+        {item.title}.{" "}
+        <a href="#documentos-da-rede" className="font-medium text-primary underline-offset-4 hover:underline">
+          Ver documentos
+        </a>
       </p>
     );
   }

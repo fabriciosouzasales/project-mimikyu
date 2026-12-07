@@ -1,0 +1,5 @@
+# Cadastro geral / 5413 + 5414 — documentos gerais, perfil etário e restrições no servidor (STD-005 §3, executor v1.4). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-07-platform-legal-age-foundation\PLAT_PRE_readonly.sql|5b3f3853dd6b45d4647c38172aa27403c48cc0032c31db3e10cb64e1e50d94a4|gate
+2|database\proposals\2026-12-07-platform-legal-age-foundation\5413_create_platform_legal_age_foundation.sql|e4816dd490c3526a7a8fa6ba74ebdb23f30e09234f248c04fa60b2fb1b99cd2b|write
+3|database\proposals\2026-12-07-platform-legal-age-foundation\5414_enforce_platform_age_restrictions.sql|107335d63af0d415719abc8e76983e32da330368dcdd7a2ed46cab7cd5de31a1|write
+4|database\proposals\2026-12-07-platform-legal-age-foundation\PLAT_POST_readonly.sql|157f548dbd225c971f3d5d23b41f04689b51c1d6df44bc163f7514a00019b8e5|gate

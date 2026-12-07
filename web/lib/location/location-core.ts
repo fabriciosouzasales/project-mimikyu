@@ -112,6 +112,7 @@ export type LocationErrorCode =
   | "MUNICIPALITY_STATE_MISMATCH"
   | "INVALID_NEIGHBORHOOD"
   | "INVALID_POSTAL_CODE"
+  | "AGE_RESTRICTED"
   | "UNAVAILABLE"
   | "UNKNOWN";
 
@@ -123,6 +124,7 @@ export function classifyLocationError(error: { code?: string | null; message?: s
   // Função/tabela ainda não implantada (PGRST202/PGRST205, 42883/42P01): recurso indisponível neste ambiente.
   if (code === "PGRST202" || code === "PGRST205" || code === "42883" || code === "42P01") return "UNAVAILABLE";
   if (code === "28000") return "NOT_AUTHENTICATED";
+  if (message === "AGE_RESTRICTED") return "AGE_RESTRICTED";
   if (code === "22023") {
     const known: LocationErrorCode[] = [
       "INVALID_STATE",
@@ -143,6 +145,7 @@ export const LOCATION_ERROR_MESSAGES: Record<LocationErrorCode, string> = {
   MUNICIPALITY_STATE_MISMATCH: "O município escolhido não pertence a este estado.",
   INVALID_NEIGHBORHOOD: "Confira o bairro: use de 2 a 80 caracteres, com ao menos uma letra.",
   INVALID_POSTAL_CODE: "Informe um CEP com 8 dígitos.",
+  AGE_RESTRICTED: "A localização com CEP está disponível a partir de 18 anos.",
   UNAVAILABLE: "O cadastro de localização ainda não está disponível. Tente novamente mais tarde.",
   UNKNOWN: "Não foi possível salvar agora. Tente novamente em instantes.",
 };

@@ -10,6 +10,14 @@ import {
   normalizeDisplayName,
   normalizeUsername,
 } from "@/lib/username";
+import {
+  PLATFORM_PURPOSES,
+  SIGNUP_AGE_MESSAGES,
+  acceptableDocuments,
+  parseFormInt,
+  signupAgeRefusal,
+  todayParts,
+} from "@/lib/platform/platform-core";
 
 export type AuthActionState = { error: string | null; success?: boolean };
 
@@ -53,8 +61,33 @@ export async function signup(_prevState: AuthActionState, formData: FormData): P
     return { error: "Informe um nome de exibição de até 60 caracteres." };
   }
 
+  // Cadastro geral (5413): mês e ano de nascimento; cadastro a partir de 12 anos e, enquanto o vínculo
+  // parental não existir, só adultos. O gatilho platform_record_signup() revalida tudo no banco.
+  const birthYear = parseFormInt(formData.get("birth_year"));
+  const birthMonth = parseFormInt(formData.get("birth_month"));
+  const ageRefusal = signupAgeRefusal(birthYear, birthMonth, todayParts());
+  if (ageRefusal) {
+    return { error: SIGNUP_AGE_MESSAGES[ageRefusal] };
+  }
+
   const supabase = await createClient();
   const siteUrl = await getSiteUrl();
+
+  // Documentos gerais: com versões publicadas no banco, o aceite é obrigatório no próprio cadastro.
+  // Publicado no banco mas sem texto aprovado no site = cadastro indisponível (nunca aceitar sem texto).
+  const legal: Record<string, string> = {};
+  const { data: published, error: publishedError } = await supabase.rpc("get_published_platform_documents");
+  const publishedMap = !publishedError && published && typeof published === "object" ? (published as Record<string, string>) : {};
+  if (Object.keys(publishedMap).length > 0) {
+    const docs = acceptableDocuments(publishedMap);
+    if (!docs) {
+      return { error: "O cadastro está temporariamente indisponível. Tente novamente mais tarde." };
+    }
+    if (formData.get("accept_terms") !== "on" || formData.get("acknowledge_privacy") !== "on") {
+      return { error: "Para criar a conta, aceite os Termos Gerais de Uso e confirme que leu a Política de privacidade." };
+    }
+    for (const d of docs) legal[d.purpose === PLATFORM_PURPOSES[0] ? "terms_version" : "privacy_version"] = d.version;
+  }
 
   const { error } = await supabase.auth.signUp({
     email,
@@ -62,8 +95,9 @@ export async function signup(_prevState: AuthActionState, formData: FormData): P
     options: {
       emailRedirectTo: `${siteUrl}/auth/callback`,
       // Nomes exatos esperados por handle_new_user(): raw_user_meta_data
-      // ->>'username' e ->>'display_name' (ver Query 1020).
-      data: { username, display_name: displayName },
+      // ->>'username' e ->>'display_name' (ver Query 1020). birth_year/birth_month e as versões
+      // aceitas: platform_record_signup() (5413).
+      data: { username, display_name: displayName, birth_year: String(birthYear), birth_month: String(birthMonth), ...legal },
     },
   });
 

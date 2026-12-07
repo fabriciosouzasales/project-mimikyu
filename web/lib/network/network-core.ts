@@ -207,6 +207,7 @@ export const NETWORK_ERROR_CODES = [
   "PARTICIPATION_NOT_STARTED",
   "INVALID_TRANSITION",
   "NOT_ELIGIBLE",
+  "AGE_RESTRICTED",
 ] as const;
 export type NetworkErrorCode = (typeof NETWORK_ERROR_CODES)[number] | "UNAVAILABLE" | "UNKNOWN";
 

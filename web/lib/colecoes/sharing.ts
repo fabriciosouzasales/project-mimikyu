@@ -763,6 +763,8 @@ export type SharingFailure =
   | "pending_role_immutable"
   | "member_not_active"
   | "state_changed"
+  /** 5414: tornar pública exige 18 anos ou mais. */
+  | "age_restricted"
   /** Sem resposta (rede, tempo esgotado): a escrita pode ou não ter acontecido. */
   | "uncertain"
   | "unknown";
@@ -786,6 +788,7 @@ export function classifySharingFailure(code: string | undefined, message: string
   if (m === "INVITE_PENDING_ROLE_IMMUTABLE") return "pending_role_immutable";
   if (m === "MEMBER_NOT_ACTIVE") return "member_not_active";
   if (m === "INVITE_STATE_CHANGED") return "state_changed";
+  if (m === "AGE_RESTRICTED") return "age_restricted";
   // Função ausente (proposta ainda não aplicada) ou sem permissão.
   if (code === "PGRST202" || code === "42883" || code === "42501") return "unavailable";
   return "unknown";
@@ -805,6 +808,8 @@ export function sharingFailureMessage(reason: SharingFailure): string {
       return "Essa pessoa já participa desta coleção.";
     case "member_limit":
       return "Esta coleção chegou ao limite de 50 pessoas entre participantes e convites.";
+    case "age_restricted":
+      return "Tornar uma coleção pública está disponível a partir de 18 anos.";
     case "archived":
       return "Coleção arquivada: reative-a para convidar ou torná-la pública.";
     case "not_found":

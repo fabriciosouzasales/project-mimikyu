@@ -52,6 +52,7 @@ const SAVE_ERROR_MESSAGES: Partial<Record<NetworkErrorCode, string>> = {
   INVALID_REACH: "Escolha até onde você quer ser encontrado.",
   NOT_AUTHENTICATED: "Sua sessão expirou. Entre novamente para continuar.",
   UNAVAILABLE: "A Rede está indisponível no momento. Tente novamente mais tarde.",
+  AGE_RESTRICTED: "A Rede de Conexão Inteligente é exclusiva para maiores de 18 anos.",
 };
 
 export function saveErrorMessage(code: NetworkErrorCode): string {
@@ -103,11 +104,11 @@ export function buildChecklist(status: Pick<NetworkStatus, "missing">): Checklis
           id: "documents",
           state: "waiting",
           short: "Termos da Rede",
-          title: "Termos da Rede em preparação",
-          detail: "Termos de uso, política de privacidade e declaração de maioridade (18+) serão publicados antes da abertura.",
+          title: "Documentos da Rede em revisão",
+          detail: "Termos de participação, política de privacidade e declaração de maioridade (18+) serão publicados antes da ativação.",
         }
       : docsMissing
-        ? { id: "documents", state: "todo", short: "Termos da Rede", title: "Leia e aceite os termos da Rede", detail: "Termos de uso, política de privacidade e declaração de maioridade (18+)." }
+        ? { id: "documents", state: "todo", short: "Termos da Rede", title: "Registre os documentos da Rede", detail: "Aceite dos Termos, ciência da Política de privacidade e declaração de maioridade (18+)." }
         : { id: "documents", state: "done", short: "Termos da Rede", title: "Termos aceitos", detail: "Na versão vigente." },
   ];
 }

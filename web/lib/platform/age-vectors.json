@@ -1,0 +1,19 @@
+{
+  "_doc": "Vetores da regra etária (5413 platform_age_years/platform_age_band/platform_birth_issue). Usados pelos testes TS (age-core.test.ts) e pelo POST do pacote 2026-12-07-platform-legal-age-foundation. Aniversário contado no último dia do mês: a faixa só muda no 1º dia do mês seguinte.",
+  "age": [
+    { "year": 2010, "month": 3, "on": "2022-03-31", "age": 11, "band": "UNDER_12", "issue": "UNDER_MINIMUM_AGE" },
+    { "year": 2010, "month": 3, "on": "2022-04-01", "age": 12, "band": "TEEN_12_16", "issue": null },
+    { "year": 2009, "month": 12, "on": "2026-12-31", "age": 16, "band": "TEEN_12_16", "issue": null },
+    { "year": 2009, "month": 12, "on": "2027-01-01", "age": 17, "band": "MINOR_17", "issue": null },
+    { "year": 2008, "month": 12, "on": "2026-12-07", "age": 17, "band": "MINOR_17", "issue": null },
+    { "year": 2008, "month": 11, "on": "2026-12-01", "age": 18, "band": "ADULT", "issue": null },
+    { "year": 2008, "month": 11, "on": "2026-11-30", "age": 17, "band": "MINOR_17", "issue": null },
+    { "year": 1990, "month": 1, "on": "2026-12-07", "age": 36, "band": "ADULT", "issue": null },
+    { "year": 2026, "month": 12, "on": "2026-12-07", "age": -1, "band": "UNDER_12", "issue": "UNDER_MINIMUM_AGE" },
+    { "year": 2027, "month": 1, "on": "2026-12-07", "age": -1, "band": "UNDER_12", "issue": "INVALID_BIRTH_MONTH" },
+    { "year": 1899, "month": 6, "on": "2026-12-07", "age": 127, "band": "ADULT", "issue": "INVALID_BIRTH_MONTH" },
+    { "year": 2000, "month": 13, "on": "2026-12-07", "age": null, "band": "UNKNOWN", "issue": "INVALID_BIRTH_MONTH" },
+    { "year": 2000, "month": 0, "on": "2026-12-07", "age": null, "band": "UNKNOWN", "issue": "INVALID_BIRTH_MONTH" },
+    { "year": null, "month": 5, "on": "2026-12-07", "age": null, "band": "UNKNOWN", "issue": "BIRTH_MONTH_REQUIRED" }
+  ]
+}

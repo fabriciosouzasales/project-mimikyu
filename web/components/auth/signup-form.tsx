@@ -6,6 +6,8 @@ import { signup, type AuthActionState } from "@/app/(auth)/actions";
 import { Alert } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
+import { type AcceptableDocument, MONTH_LABELS, PLATFORM_DOCUMENTS, birthYearOptions, todayParts } from "@/lib/platform/platform-core";
 import { createClient } from "@/lib/supabase/client";
 import {
   DISPLAY_NAME_MAX_LENGTH,
@@ -41,7 +43,12 @@ type UsernameStatus = "idle" | "invalid" | "checking" | "available" | "unavailab
  * mantém a copy original ("Confirme seu e-mail" / "Falta pouco para
  * começar.") já aprovada, só a casca visual mudou.
  */
-export function SignupForm() {
+/**
+ * Cadastro geral (5413): mês e ano de nascimento (só para a faixa etária; sem dia e sem documento) e, quando
+ * os documentos gerais estiverem publicados E aprovados no site, duas caixas separadas — aceite dos Termos
+ * Gerais e ciência da Política. `documents` = null enquanto não houver texto aceitável (nada a exigir).
+ */
+export function SignupForm({ documents = null }: { documents?: AcceptableDocument[] | null }) {
   const [state, formAction, pending] = useActionState(signup, initialState);
 
   const [usernameRaw, setUsernameRaw] = useState("");
@@ -178,6 +185,64 @@ export function SignupForm() {
           />
           <p className="text-xs text-[hsl(var(--auth-form-ink-muted))]">Mínimo de 6 caracteres.</p>
         </div>
+
+        <fieldset className="space-y-1.5">
+          <legend className={authLabelClassName}>Mês e ano de nascimento</legend>
+          <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-2">
+            <Select
+              name="birth_month"
+              aria-label="Mês de nascimento"
+              required
+              defaultValue=""
+              className={authInputClassName}
+              aria-describedby="birth-hint"
+            >
+              <option value="" disabled>
+                Mês
+              </option>
+              {MONTH_LABELS.map((label, i) => (
+                <option key={label} value={i + 1}>
+                  {label}
+                </option>
+              ))}
+            </Select>
+            <Select name="birth_year" aria-label="Ano de nascimento" required defaultValue="" className={authInputClassName} aria-describedby="birth-hint">
+              <option value="" disabled>
+                Ano
+              </option>
+              {birthYearOptions(todayParts()).map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
+            </Select>
+          </div>
+          <p id="birth-hint" className="text-xs text-[hsl(var(--auth-form-ink-muted))]">
+            Usado só para adequar o MMKYU à sua idade. Não pedimos o dia nem documento.
+          </p>
+        </fieldset>
+
+        {documents && (
+          <div className="space-y-2.5">
+            {documents.map((d) => (
+              <label key={d.purpose} className="flex items-start gap-2.5 text-sm text-[hsl(var(--auth-form-ink))]">
+                <input
+                  type="checkbox"
+                  name={d.purpose === "GENERAL_TERMS" ? "accept_terms" : "acknowledge_privacy"}
+                  required
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-[hsl(var(--primary))]"
+                />
+                <span>
+                  {PLATFORM_DOCUMENTS[d.purpose].checkbox}{" "}
+                  <a href={d.href} target="_blank" rel="noopener" className="font-medium underline underline-offset-4">
+                    (versão {d.version})
+                  </a>
+                  .
+                </span>
+              </label>
+            ))}
+          </div>
+        )}
 
         <AuthSubmitButton pending={pending} pendingLabel="Criando conta…" label="Criar conta" />
       </form>

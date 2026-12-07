@@ -33,6 +33,19 @@ export function traduzirErroAuth(message: string): string {
   if (contains("nome de exibição é obrigatório")) {
     return "Informe um nome de exibição.";
   }
+  // Recusas do gatilho platform_record_signup() (5413) — o formulário valida antes; isto cobre divergências.
+  if (contains("minor_signup_closed")) {
+    return "O cadastro de 12 a 16 anos estará disponível em breve, com a participação de um responsável.";
+  }
+  if (contains("under_minimum_age")) {
+    return "O MMKYU Collector está disponível a partir de 12 anos.";
+  }
+  if (contains("birth_month_required") || contains("invalid_birth_month")) {
+    return "Confira o mês e o ano de nascimento.";
+  }
+  if (contains("legal_acceptance_required")) {
+    return "Para criar a conta, aceite os Termos Gerais de Uso e confirme que leu a Política de privacidade.";
+  }
   if (contains("database error saving new user")) {
     return "Não foi possível concluir o cadastro. Verifique se o nome de usuário escolhido é válido e ainda não está em uso.";
   }
