@@ -26,8 +26,14 @@ const APPROVED: ApprovedDocuments = {
 };
 const consent = (version: string, current = true) => ({ version, grantedAt: "2027-01-10T12:00:00Z", current });
 
-test("registro do site vazio: nenhuma versão aprovada nesta etapa", () => {
-  for (const v of Object.values(APPROVED_DOCUMENT_VERSIONS)) assert.deepEqual(v, {});
+test("registro do site (CI-01B-3b): as três versões 2026-12 aprovadas, com o endereço da página pública", () => {
+  assert.deepEqual(APPROVED_DOCUMENT_VERSIONS, {
+    TERMS_OF_USE: { "2026-12": "/legal/rede/termos/2026-12" },
+    PRIVACY_POLICY: { "2026-12": "/legal/privacidade/2026-12" },
+    AGE_DECLARATION: { "2026-12": "/legal/rede/maioridade/2026-12" },
+  });
+  // a outra metade da trava: sem versão publicada no banco, nada é registrável
+  assert.ok(documentRows({ documents: {}, consents: {} }).every((r) => r.state === "in_review"));
 });
 
 test("três atos distintos, na ordem Termos (aceite), Política (ciência), Declaração", () => {

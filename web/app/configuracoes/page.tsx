@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { formatPostalCode } from "@/lib/location/location-core";
 import { loadMyCollectorLocation } from "@/lib/location/load-my-location";
 import { loadMyNetworkStatus } from "@/lib/network/load-my-network";
+import { getCachedPlatformStatus } from "@/lib/platform/load-my-platform";
 import { getCachedUserProfile } from "@/lib/supabase/request-auth-cache";
 import { createClient } from "@/lib/supabase/server";
 import acervoStyles from "@/components/colecoes/acervo/acervo.module.css";
@@ -27,11 +28,14 @@ export default async function ConfiguracoesPage() {
   if (!user) redirect("/login");
 
   // Perfil: mesma leitura em cache por requisição que o cabeçalho global já faz (sem consulta extra).
-  const [location, { profile, avatarUrl }, network] = await Promise.all([
+  const [location, { profile, avatarUrl }, network, platform] = await Promise.all([
     loadMyCollectorLocation(supabase),
     getCachedUserProfile(),
     loadMyNetworkStatus(supabase),
+    getCachedPlatformStatus(),
   ]);
+  // CI-01B-3b: Rede só para adultos (5414 recusa no servidor); para quem não é adulto o cartão não oferece adesão.
+  const networkAllowed = !platform || platform.capabilities.network;
 
   const displayName = profile?.display_name ?? null;
   const initial = (displayName ?? profile?.username ?? "?").trim().charAt(0).toUpperCase();
@@ -132,7 +136,16 @@ export default async function ConfiguracoesPage() {
             </SettingsCard>
 
             {/* ---- Rede de Conexão Inteligente (CI-01B-3a: preparação; sem ativação) ---- */}
-            <NetworkPrepareSection initialStatus={network} username={profile?.username ?? null} place={place} />
+            {networkAllowed ? (
+              <NetworkPrepareSection initialStatus={network} username={profile?.username ?? null} place={place} />
+            ) : (
+              <SettingsCard
+                id="rede-conexao-inteligente"
+                title="Rede de Conexão Inteligente"
+                description="Encontre colecionadores próximos que têm cartas da sua lista de desejos."
+                footer="Disponível a partir de 18 anos."
+              />
+            )}
           </div>
         </div>
       </div>

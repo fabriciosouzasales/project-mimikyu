@@ -13,6 +13,7 @@
 
 import type { NetworkErrorCode, NetworkStatus, PersistedStatus } from "./network-core.ts";
 import { REQUIRED_PURPOSES } from "./network-core.ts";
+import { approvedDocumentVersions } from "../legal/catalog.ts";
 
 export type RequiredPurpose = (typeof REQUIRED_PURPOSES)[number];
 export type DocumentAct = "ACCEPT" | "ACKNOWLEDGE" | "DECLARE";
@@ -26,11 +27,8 @@ export const PRELIMINARY_DOCUMENT_VERSION = "2026-12";
  * publicação, junto com a migration que a marca como PUBLISHED com o mesmo content_sha256.
  */
 export type ApprovedDocuments = Record<RequiredPurpose, Readonly<Record<string, string>>>;
-export const APPROVED_DOCUMENT_VERSIONS: ApprovedDocuments = {
-  TERMS_OF_USE: {},
-  PRIVACY_POLICY: {},
-  AGE_DECLARATION: {},
-};
+/** CI-01B-3b: derivado do catálogo dos textos publicados (web/lib/legal) — vazio até o build_5418 aprovar os textos. */
+export const APPROVED_DOCUMENT_VERSIONS: ApprovedDocuments = approvedDocumentVersions();
 
 export const NETWORK_DOCUMENTS: Record<
   RequiredPurpose,

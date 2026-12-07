@@ -1,0 +1,4 @@
+# CI-01B-3b / 5418 — publicação dos documentos da Rede (STD-005 §3, executor v1.4). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-07-ci-01b-3b-network-documents\REDE_DOCS_PRE_readonly.sql|cf0535aaec581b7116ab83694da14f47c754f3637f3d343e070f9c7539c28c8c|gate
+2|database\proposals\2026-12-07-ci-01b-3b-network-documents\5418_publish_network_documents.sql|de26c303cbad48bf755ad57647b2b77840fd9d5ab993bf296fdfa0ae6e33eaa0|write
+3|database\proposals\2026-12-07-ci-01b-3b-network-documents\REDE_DOCS_POST_readonly.sql|ae20f21895f171d0b5f16683563e7816d9193861689bbb3d6c3ec9cc202d225f|gate
