@@ -1,0 +1,2 @@
+# CI-01B-2 / Gate 5B-C — IDENT da conta TEST, somente leitura (STD-005 §3). Depois do S3, do logout da sessão TEST e antes do bind. passo|arquivo|sha256|modo
+1|database\proposals\2026-12-06-ci-01b-2-georeferencing\homologation\closeout\CLOSEOUT_IDENT_readonly.sql|d782b73e91f2cca9c6d6841dbd6ea943856b82c0f9879afc6d26dff825016b06|gate

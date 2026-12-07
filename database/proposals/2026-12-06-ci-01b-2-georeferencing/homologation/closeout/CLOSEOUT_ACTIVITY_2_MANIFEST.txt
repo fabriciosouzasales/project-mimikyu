@@ -1,0 +1,2 @@
+# CI-01B-2 / Gate 5B-C — ATIVIDADE 2 (somente leitura): só após resultado desconhecido do WRITE, ≥ 5 min depois; nunca repetir o WRITE. passo|arquivo|sha256|modo
+1|database\proposals\2026-12-06-ci-01b-2-georeferencing\homologation\closeout\CLOSEOUT_ACTIVITY_readonly.sql|b1a6dfb77452d8a7e1d0ea932221a7afc29be9e28aa3152a9acd5fa32f852d40|gate

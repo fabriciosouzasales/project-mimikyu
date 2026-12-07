@@ -127,3 +127,198 @@ Reconferência independente das correções da §6: PASS COM RESSALVAS, com um P
 - **Artefato SANITIZADO (versionado, NÃO executado no LIVE):** 5904 `65f4c3da8a73e525e5358cd4040e3e1cdda6623beb7acd074cb9f587c6a81fe9`, manifesto `901949b1cdd78640a0fdac9c508ecc8f57b5bde4dce9725d55160b4703e76068`. Difere do executado **só nos literais de CEP dos casos de teste**; mesma estrutura e mesmas 42 verificações. Não deve ser apresentado como o arquivo executado; uma eventual reexecução exige autorização própria.
 - **Inalterados:** 5410, 5411, PRE/POST da 5410, artefatos da 5411, dados do IBGE e lista de exceções; manifestos `431e52ed…8691` (5410) e `f8d8fe83…a292` (5411).
 - **Verificação:** busca em todos os arquivos do repositório (exceto `.git`, `node_modules` e `.next`) sem ocorrência do CEP; static check 147 + 23, 0 falhas; reconciliação 19/19; testes da distância e da Edge Function 12/12.
+
+## 15. Preparação da homologação (CI-01B-2-GATE5B-HOMOLOGATION-PREP-01) — PLANO, NADA EXECUTADO
+
+- **Retrato somente leitura:** `homologation/CI01B2_HOMOLOG_STATE_readonly.sql` `d94a043332d4f8a573120f715b0cd8eb66e042941acd5296a0477f1692d43ee6`, manifestos `homologation/CI01B2_HOMOLOG_BEFORE_MANIFEST.txt` `6a8ec4560735b231624fe361406d741c7717fd6282bae2384dae9139284c1590` e `homologation/CI01B2_HOMOLOG_AFTER_MANIFEST.txt` `424f00d41cffa86fe39a310924bad7d1daac5b5518b327a1d2158ee4e7e908e3` (um SELECT, modo gate; dois manifestos porque a trava do executor é por manifesto). Devolve só contagens e invariantes (limite de 5 em 24 h, nenhum CEP sem localização, descoberta fechada, 5.570 pontos); nenhum CEP, município, id ou token. Rodar antes e depois de cada passo, cada vez com autorização.
+- **Gate 5B-B (preparado em CI-01B-2-GATE5B-B-CONTROLLED-TEST-01):** inspeção confirmou que salvar valores idênticos percorre o caminho previsto — o servidor consulta o ViaCEP uma vez, `set_my_collector_location` não altera a linha (`where … is distinct from`) nem o status, o trigger de esquecimento não dispara e `after()` chama a função **uma** vez por envio (botão desabilitado durante o salvamento; o formulário não consulta o CEP já salvo). A UI não mostra o status de confirmação: o estado antes/depois vem do retrato agregado. Resultado registrado abaixo só depois da execução.
+- **Grupo A (não invasivo, já coberto):** 5904 (42 verificações), testes `geo-core` e handler (12), static check 147 + 23, chamada sem login → 401, flag ausente na Production.
+- **Grupo B (uma consulta real, 1 tentativa):** titular, app local (`npm run dev`) com `MMKYU_POSTAL_RECHECK=on` só no `.env.local`, salvar a localização **sem alterar valores**; nenhum token copiado. Production segue desligada.
+- **Grupo C (limite, concorrência, troca/exclusão de localização, ViaCEP indisponível):** só com conta de teste dedicada criada pelo proprietário, autorização TEST específica (STD-005 §6) e limpeza verificada.
+- **Gate 5C (religar a reconferência na Production):** B e C com PASS, retrato antes/depois coerente, logs da função sem 5xx inesperado e sem CEP, conta de teste removida, desligamento = remover a variável e publicar de novo.
+
+## 16. Gate 5B-B — primeira reconferência autenticada (PASS, 2026-12-06)
+
+- **Execução:** proprietário, conta própria, app local com `MMKYU_POSTAL_RECHECK=on` só no `web/.env.local`; localização salva uma vez sem alterar valores; variável removida depois (conferido: ausente no `.env.local`). Production não foi alterada; a ausência da variável lá foi confirmada pelo proprietário antes da rodada e **deve ser reconferida antes de qualquer ativação**.
+- **Retratos (somente leitura, executor STD-005):** ANTES `run-20261206T174951Z` (manifesto `6a8ec456…1590`, PASS); DEPOIS `run-20261206T180534Z` (manifesto `424f00d4…08e3`, PASS); SQL `d94a0433…3ee6` nos dois.
+
+| Indicador | ANTES | DEPOIS |
+|---|---|---|
+| localizações / confirmadas | 1 / 0 | 1 / 1 |
+| controles / com tentativa | 0 / 0 | 1 / 1 |
+| tentativas em 24 h / máximo | 0 / 0 | 1 / 1 |
+| resultados | — | CONFIRMED: 1 |
+| limite respeitado · sem CEP órfão · descoberta fechada · 5.570 pontos | true | true |
+| participações | 0 | 0 |
+
+- **Chamada real (logs da Edge Function, só horário, método, status e versão):** uma única invocação desde a implantação, `POST 200` em 2026-12-06 18:04:24 UTC, v1, 1.282 ms; nenhum erro; a URL registrada não contém CEP; a função não grava logs próprios.
+- **Provado no LIVE:** identificação pelo JWT, reserva (UNVERIFIED → tentativa contada), consulta ao ViaCEP, conclusão e confirmação por compare-and-set (UNVERIFIED → CONFIRMED), sem alterar a localização.
+- **Limites da evidência:** o retrato é agregado (vale para o titular porque havia uma única localização); a preservação dos campos da localização é garantida pelo código (`where … is distinct from`), não comparada campo a campo; só o caminho feliz foi exercido. A conta do proprietário, agora CONFIRMED, não serve mais para os casos do 5B-C.
+
+## 17. Gate 5B-C — plano de homologação crítica (PREPARADO, revisado em CI-01B-2-GATE5B-C-PLAN-REVIEW-01; NÃO EXECUTADO)
+
+**Escopo LIVE reduzido:** pela interface, a função só é chamada quando o ViaCEP acabou de confirmar o mesmo município no salvamento. MISMATCH, NOT_FOUND e UNAVAILABLE só ocorreriam se o ViaCEP mudasse entre as duas consultas; provocá-los exigiria chamar a função com token copiado (proibido). Ficam **cobertos por teste, sem prova LIVE**; o mesmo vale para a expiração de PENDING (exige falha entre reserva e conclusão).
+
+**Achado da revisão — exclusão da conta:** o cadastro cria `inventory` automaticamente (gatilho `on_auth_user_created_inventory`, 5002) e `inventory.owner_user_id` usa `on delete restrict` (5000). Excluir a conta TEST pelo painel **falharia**. A limpeza do 5B-C passa a ser a remoção da localização; a conta TEST fica dormente (perfil e inventário vazios, controle só com instantes). Excluí-la exige pacote próprio, fora deste gate. Fora do escopo, registrado como pendência: hoje nenhuma conta com inventário pode ser excluída sem intervenção no banco.
+
+| # | Cenário | Evidência existente | Prova LIVE | Critério de PASS |
+|---|---|---|---|---|
+| 1 | Limite de 5 na janela móvel | 5904 (política, 6ª negada, apagar/recriar mantém o limite); modelo `geo-core` | R1–R6 | S2: tentativas TEST = 5 e `max_tentativas_24h` = 5; R6 chega à função e não reserva |
+| 2 | Concorrência | modelo; trava `FOR UPDATE` (static check) | R2 em duas abas | S1: tentativas TEST = 4 (o par conta 1); sobreposição real só pelos logs — sem sobreposição, "sem duplicidade" PASS e contenção real PENDENTE |
+| 3 | Exclusão apaga o CEP do controle | 5904 só confere privilégio | D1 (controle tem CEP4) | S1: `controles` = base + 1, `controles_com_tentativa` = base, `sem_cep_orfao` |
+| 4 | Exclusão/recriação não zera a cota | 5904 (política) | D1 → R5 → R6 | S2: R5 conta (5ª); R6 negada |
+| 5 | Troca de CEP apaga o CEP do controle | idem 3 | R6 (troca com limite atingido: nada repõe) | S2: `controles_com_tentativa` = base; localização TEST não confirmada |
+| 6 | Limpeza | — | D2 | S3: localizações = base; controle TEST só com instantes; `sem_cep_orfao` |
+| 7 | PENDING, MISMATCH, NOT_FOUND, UNAVAILABLE | handler.test, 5904 | não | coberto por teste, sem prova LIVE |
+
+**Sequência (conta TEST em janela anônima ou perfil separado; app local com `MMKYU_POSTAL_RECHECK=on` só no `.env.local`, servidor reiniciado depois de editar; ≥ 10 s entre passos; anotar o minuto UTC de cada passo):**
+
+1. S0.
+2. Conferir na sessão TEST que Configurações → Localização está vazia (senão STOP: sessão errada).
+3. R1: cadastrar CEP1.
+4. R2: abrir Editar nas duas abas, digitar CEP2 nas duas, esperar a conferência, clicar Salvar na A e na B em até 1 s.
+5. R3: CEP3. R4: CEP4.
+6. D1: Remover localização.
+7. S1. Divergência → STOP.
+8. R5: cadastrar CEP5. R6: trocar para CEP6.
+9. S2. Divergência → STOP.
+10. Remover a flag, parar o servidor. D2: Remover localização.
+11. S3. Leitura dos logs da função (método, status, duração, horário).
+
+**Orçamento:** 6 a 7 chamadas à função (R2 pode gerar 1 ou 2); **5 reservas**; até 5 consultas ao ViaCEP pela função (mais as do próprio salvamento). Nenhuma repetição: passo que falhar não é refeito.
+
+**Valores esperados** (`o` = tentativas do proprietário na janela, lidas no S0; não atravessar 2026-12-07 18:04 UTC entre S0 e S3, quando `o` cai de 1 para 0):
+
+| | localizações | confirmadas | controles | com tentativa | tentativas 24 h | máx. |
+|---|---|---|---|---|---|---|
+| S0 | 1 | 1 | 1 | 1 | o | o |
+| S1 | 1 | 1 | 2 | 1 | o + 4 | 4 |
+| S2 | 2 | 1 | 2 | 1 | o + 5 | 5 |
+| S3 | 1 | 1 | 2 | 1 | o + 5 | 5 |
+
+Em todos: `limite_respeitado`, `sem_cep_orfao`, `descoberta_fechada`, `referencia_municipal` true e `participacoes` = 0.
+
+**Retratos (mesmo SQL `d94a0433…3ee6`, um manifesto por execução):** S0 `4618df0b327766391259d9762cd9942614a04d8eef8542eb50b7ccf218c086e0`; S1 `06f2b9ddc3275045f3b90e1d500d2df1813a9ac7e316640734826a9a4320849b`; S2 `4f6cb9b0a32742299891f3dd197e8d121c60b23e8f74bbea18ebef79c5fa9701`; S3 `271d6c2cabd38a09adce416c6173aea0c0bfd9ad76b9b865d717a1bba2c94ed9`; SX (reserva, só após STOP) `90cc397bf76d371db16d0fab801a87bc79e35b73fc637a23f5a7b5f54b010624`.
+
+**Conta TEST (criada pelo proprietário):** e-mail sob controle do proprietário, fora do repositório; nome de usuário e exibição não pessoais; usada em sessão separada da conta real; 6 CEPs públicos de um mesmo município, conferidos pela busca do formulário; só ações de localização — nenhuma carta, coleção, contêiner, favorito, desejo ou participação na Rede. Não é identidade TEST da barreira da V1-13 (`identidades_teste` permanece 0); a autorização segue o modelo do STD-005 §6 (identidades, janela, roteiro).
+
+**STOP (remover a flag, parar o servidor, não repetir, retrato SX):** gate reprovado; retrato diferente do esperado; qualquer 401 ou 5xx nos logs; localização pré-existente na sessão TEST; mais de 7 chamadas; CEP em qualquer saída; ação feita na conta errada.
+
+## 18. Encerramento da conta TEST (CI-01B-2-GATE5B-C-TEST-ACCOUNT-CLOSEOUT-01) — ANÁLISE, NADA EXECUTADO
+
+**Decisão do proprietário:** nenhuma conta TEST é criada no LIVE sem procedimento de encerramento seguro e verificável; conta dormente não é limpeza.
+
+**Bloqueio (leitura do esquema):** todo cadastro cria `user_profile` (`handle_new_user`, 1020; `on delete cascade`) e `inventory` (`on_auth_user_created_inventory`, 5002). `inventory.owner_user_id` é `on delete restrict` (5000): excluir a conta falha enquanto o inventário existir. O inventário, por sua vez, só é removível sem `physical_card` e `storage_container` (`restrict`); `internal.f1_*` cai em cascata. Também impedem a exclusão (`restrict`): `collection`, `collection_master_set_scope`, `bulk_operation`, `collection_creation_request`, `collection_master_set_finish`, `storage_container_creation_request`. O resto cai em cascata ou vira nulo. Vale para **qualquer** conta, inclusive reais. O único roteiro existente é o da F1-A1 (README §"Eliminação": remover exemplares → remover inventário → cascata), sem pacote executável para a conta.
+
+**Alternativas:** A (encerramento administrativo, transação única) — recomendada; B (identidade existente) — não há identidade de homologação registrada (`identidades_teste` = 0) e contas de terceiros não podem ser usadas; C (fora do LIVE) — vedada pela regra de não usar banco descartável; D (dormente) — só como contingência após falha de A, com prazo de 7 dias, antes de qualquer ativação da captura da F1, responsável o proprietário.
+
+**Procedimento A (pacote próprio, rodada A antes de criar a conta):** conta TEST com nome de usuário fixo e não pessoal (`homolog_ci01b2`), que é o identificador do pacote — sem id ou e-mail no repositório. PRE (gate): exatamente uma conta com esse nome, criada na janela autorizada, sem papel administrativo, fora da barreira da V1-13, sem localização (D2 feito), sem participação, zero linhas nas tabelas `restrict` e em `physical_card`, `storage_container` e `internal.f1_*` do seu inventário; base do proprietário intacta. WRITE (uma transação): repete as guardas com trava, remove o inventário e a conta em `auth.users`, confere uma linha em cada, e varre pelo catálogo **toda** chave estrangeira para `auth.users` e `inventory` sem resíduo daquele titular; qualquer falha desfaz tudo. POST (gate): nome ausente, nenhum inventário ou controle sem titular, contas = PRE − 1, localização e controle do proprietário intactos, descoberta fechada, barreira CLOSED. Falha parcial não existe (transação única); falha total → STOP, conta dormente sob D, novo diagnóstico.
+
+**Impacto no 5B-C:** sequência e contagens inalteradas; manifestos S0–S3/SX continuam válidos (mesmo SQL, nenhum executado). Fluxo final: … D2 → S3 → encerramento (PRE → WRITE → POST). A conta TEST visita só Configurações (evita criar dados fora da localização).
+
+## 19. Pacote de encerramento da conta TEST (A01 + CORRECTION-01 + FINAL-CORRECTION-01) — NADA EXECUTADO
+
+Pasta `homologation/closeout/`. Procedimento **excepcional e limitado ao Gate 5B-C**: não é mecanismo de exclusão de contas. Rastreabilidade: 1ª auditoria independente (A01) FAIL — P1-1, P2-1 a P2-6, P3 → `CI-01B-2-GATE5B-C-CLOSEOUT-CORRECTION-01`; 2ª auditoria (`…-REAUDIT-02`) PASS-WITH-CONDITIONS — N1 (static check não cobria defeitos semânticos do gerador, 14 de 18 mutações novas passavam) e N2 (recuperação podia registrar ROLLBACK prematuro), P2; N3–N6 P3 → `CI-01B-2-GATE5B-C-CLOSEOUT-FINAL-CORRECTION-01` corrige N1, N2 e N3; N4–N6 permanecem P3. Aguarda checagem final independente.
+
+**Exclusão em `auth.users`:** a documentação do Supabase admite excluir usuários diretamente (SQL) ou pelo painel/Admin API; falha se a conta for dona de objetos no Storage; o JWT emitido continua válido até expirar; a exclusão por SQL não gera registro em `auth.audit_log_entries`. Pelo painel falharia (inventário `restrict`) e não seria atômica; por isso SQL numa transação única pelo executor STD-005.
+
+**Identificação inequívoca, sem dado pessoal no repositório:** marcador `homolog_ci01b2` (único e imutável por gatilho) + impressão digital SHA-256 do UUID devolvida pelo IDENT + o UUID que o proprietário copia do painel, informado ao `bind` sem eco e sem gravação (o bind para se a impressão divergir) + janela de criação (máx. 7 dias, conferida contra o instante devolvido pelo IDENT) + fecho de dependências igual ao do IDENT. PRE e WRITE revalidam; o WRITE sob trava (perfil → conta → inventário) e `select … into strict`.
+
+**Fecho de dependências (P1-1, P2-3):** consulta recursiva no catálogo a partir de `auth.users` e `public.inventory`, seguindo só arestas CASCADE (as demais são folhas), com ciclos detectados e chaves compostas; inclui os gatilhos de usuário com evento DELETE nas tabelas que a exclusão remove. O IDENT devolve a lista (nomes de tabela/coluna) e a impressão MD5 (ordem `C`); o bind exige **toda** entrada na `ALLOWLIST` versionada (cada uma justificada; esquema `auth` por lista fechada de tabelas do GoTrue) e recalcula a impressão; o PRE e o WRITE exigem a mesma impressão. Aresta, tabela `auth` ou gatilho novo → STOP e emenda auditada da lista. No WRITE, cada caminho do fecho é contado a partir do titular (junções por todas as colunas da chave); só arestas PROPRIOS podem ter linhas (perfil, inventário, controle do CEP e as tabelas de autenticação do GoTrue). Derivado das migrations: 36 arestas públicas/internas, 3 de 2ª camada (`binder_activity_item`, `collection_membership_epoch`, `network_consent`), 3 gatilhos de exclusão.
+
+**Contrato:**
+
+| Etapa | O que faz | Resultado possível |
+|---|---|---|
+| IDENT (gate) | candidato único, impressão, instantes de criação e último login, fecho, 15 guardas (inclui Storage completo e sessões), 3 invariantes globais, visibilidade total (superusuário ou BYPASSRLS), leitura de todas as tabelas do fecho e das guardas, privilégios | PASS ou STOP (nada muda) |
+| bind (local) | valida a saída do IDENT, a lista, a janela, a saída declarada da sessão TEST; gera `bound/` (fora do git): PRE/WRITE/POST, manifestos CLOSE e VERIFY_1/VERIFY_2, `BIND_RECORD.json` (hashes, janela, impressões; sem UUID) | arquivos ou STOP |
+| PRE (gate) | tudo do IDENT + impressão autorizada + janela + tokens expirados (`now() ≥ saída + validade do JWT + 5 min`) + fecho igual; devolve `outros_md5` e `fecho_md5` | PASS ou STOP (nada muda) |
+| WRITE (transação `REPEATABLE READ`) | confere modelo, isolamento, visibilidade, tokens → trava → revalida identidade, fecho, guardas e invariantes → varre todos os caminhos → captura contas e estado dos demais titulares → remove inventário (id + titular) e conta (id), uma linha cada → resíduo zero nas arestas diretas e direto, invariantes → contas = antes − 1 e estado dos demais **idêntico no mesmo instantâneo** | COMMIT ou ROLLBACK integral |
+| POST (gate) | ausência da conta e de qualquer resíduo (perfil, inventário, controle, localização, sessões, Storage), invariantes globais; o executor compara `outros_md5`/`fecho_md5` com o PRE | evidência; **não desfaz nada** |
+
+**Estados do resultado e recuperação (P2-1, P2-6; N2 da 2ª auditoria; texto final em CI-01B-2-GATE5B-C-CLOSEOUT-PREFLIGHT-01):**
+
+Regra: o resultado do WRITE só é conhecido quando o executor recebeu a resposta do banco. Qualquer outro caso é **COMMIT INDETERMINADO** — a CLI pode cair enquanto o servidor continua (até o `statement_timeout` de 120 s) e confirma. Nunca repetir o WRITE; nunca presumir ROLLBACK por perda de conexão.
+
+| Estado | Como se reconhece | Conduta |
+|---|---|---|
+| ROLLBACK comprovado | `run.json` presente, WRITE com saída diferente de 0 **e** a mensagem `CLOSEOUT STOP: …` recebida do banco (exceção do próprio bloco, anterior ao `commit`), POST não executado | nada foi gravado; diagnóstico; nova tentativa só com novo bind, nova autorização e manifesto novo |
+| COMMIT confirmado | WRITE `exit 0` (`CLOSEOUT OK`) e POST PASS | encerramento concluído |
+| COMMIT confirmado com POST reprovado ou não executado (caso C) | WRITE `exit 0`; POST com `titular_ausente = true` e outra chave falsa, `outros_md5` diferente, erro, ou POST não executado | exclusão confirmada pela resposta do banco; rodar VERIFY_1 (somente leitura) para registrar o estado; diagnóstico; nunca repetir o WRITE |
+| COMMIT INDETERMINADO | executor interrompido; `run.json` ausente; WRITE com erro que **não** seja `CLOSEOUT STOP` (rede, timeout, conexão encerrada, erro no COMMIT) | procedimento de término abaixo; até ele concluir, o estado é INCONCLUSIVO |
+
+**Procedimento de término (só para COMMIT INDETERMINADO), nesta ordem, tudo somente leitura:**
+
+1. Aguardar **≥ 5 min** — precaução, não prova de término.
+2. Prova local: nenhum processo remanescente da execução (`npx`, `node`, `supabase`) no Gerenciador de Tarefas do proprietário.
+3. Prova no banco: **ATIVIDADE_1** (`CLOSEOUT_ACTIVITY_readonly.sql`, manifesto `CLOSEOUT_ACTIVITY_1_MANIFEST.txt`) com PASS — `atividade_visivel` (superusuário ou `pg_read_all_stats`), `sem_consulta_oculta` e `sem_backend_do_write` (nenhum backend com o texto do WRITE em **qualquer** estado, inclusive `idle in transaction`). Os marcadores procurados estão nos primeiros 1024 bytes do WRITE (título do cabeçalho e `do $closeout$`).
+4. Sinal auxiliar, quando acessível: os logs do painel (Postgres) no horário da execução. Não é exigido; se não houver registro, a decisão segue os passos 2–3.
+5. **VERIFY_1** (somente leitura) depois das provas 2–3.
+6. Aguardar mais ≥ 5 min; **ATIVIDADE_2** (PASS) e **VERIFY_2**.
+
+| Leitura | Classificação |
+|---|---|
+| VERIFY com `titular_ausente`, `marcador_livre` e todos os resíduos verdadeiros (em qualquer das duas leituras, desde que a seguinte não contradiga) | **exclusão concluída** (COMMIT), com evidência documental incompleta da execução |
+| Caso A — VERIFY_1 com a conta presente e VERIFY_2 com a conta ausente e sem resíduos | **exclusão concluída** (o WRITE terminou entre as leituras); registrar |
+| Caso B — VERIFY_1 com a conta ausente e VERIFY_2 com a conta presente | **anomalia — STOP**; diagnóstico administrativo; nada é executado |
+| Caso D — VERIFY_1 e VERIFY_2 com conta e inventário presentes, **com** provas 2 e 3 (ATIVIDADE_1 e ATIVIDADE_2 PASS e nenhum processo local) | **ROLLBACK comprovado** (a transação original terminou sem confirmar) |
+| Caso D sem prova de término — conta e inventário presentes, mas falta a prova 2 ou alguma ATIVIDADE não deu PASS (`atividade_visivel` falso, consulta oculta, backend do WRITE encontrado, ou erro) | **INCONCLUSIVO**; diagnóstico administrativo; nada é executado |
+| qualquer outra combinação (conta ausente com resíduo, inventário ausente com conta presente, erro no VERIFY) | **INCONCLUSIVO / anomalia**: parar; diagnóstico administrativo |
+
+Limitação: os logs da API de gerenciamento do Supabase (por onde a CLI executa) não estão acessíveis ao projeto; a prova de término no banco é a ATIVIDADE. Sem ela, nunca ROLLBACK. Se o WRITE for disparado de novo por engano: a trava do manifesto CLOSE impede a reexecução; com manifesto novo, o PRE reprova (marcador ausente ou impressão divergente) e o próprio WRITE para em `conta TEST ausente ou ambigua`.
+
+**Sondagem prévia do LIVE (antes de criar a conta TEST).** v1 (`CLOSEOUT_PROBE_readonly.sql` `5b5251ba…db51`, manifesto `e7267ac0…5019`) **executada** em `run-20261207T012121Z`: **STOP**, mantida intacta como evidência histórica. Achados (defeitos do pacote, não do LIVE): (1) exigia a barreira 5389 CLOSED, mas OPEN é o estado canônico da V1-13 desde 2026-11-27 (G5) — o executor força CLOSED/0 nas chaves `barreira`/`identidades_teste`, então os gates passaram a usar `barreira_5389_modo`/`identidades_5389` informativas (precedente F1-A1, G-V02); a conta TEST continua obrigatoriamente fora da barreira (`fora_da_barreira` e aresta ZERO) e a descoberta da Rede, obrigatoriamente fechada; (2) `collection_master_set_scope` foi aposentada pela 5197 e saiu da lista, da guarda `sem_colecoes` e das colunas exigidas (`collection_master_set_finish` segue guardada); (3) 13 dependências do catálogo LIVE não inventariadas (o inventário lia só `database/schema/`; estavam em `database/migrations/`, em `proposals/` ou no GoTrue) entraram na lista, **todas ZERO**: `auth.mfa_recovery_code_sets` (2), `auth.mfa_recovery_codes`, `auth.oauth_authorizations`, `auth.oauth_consents`, `auth.scim_users` (SET NULL), `auth.webauthn_challenges`, `auth.webauthn_credentials`, `public.pokedex_species_favorite`, `public.pricing_admin_action_log`/`pricing_manual_price`/`pricing_refresh_policy` (SET NULL), `public.v1_13_barrier_identity`. Lista PROPRIOS inalterada (10 entradas, congelada no static check). Positivos já observados: `papel_bypassrls = sim`, `visibilidade_total`, `pode_excluir_conta`, `catalogo_visivel`, `fecho_legivel`, `raiz_simples`, `marcador_disponivel`, `marcador_nao_reservado`, `f1_sem_captura_ativa` verdadeiros; 58 arestas no fecho.
+
+**Sondagem v2 (`CLOSEOUT_PROBE_2_readonly.sql`, `build_probe.py`; não executada):** mesmo conteúdo da v1 com as três correções. Um SELECT somente leitura, sem parâmetro, sem depender da conta; só booleanos, contagens e nomes técnicos. Confere papel (`papel_superusuario`/`papel_bypassrls` como texto; `visibilidade_total`), `pode_excluir_conta`, catálogo visível, fecho legível e com raiz simples, **fecho real × lista** (`fecho_autorizado`, `fecho_minimo`, `fecho_fora_da_lista`, `lista_nao_presente`, `fecho_md5`), tabelas `auth.oauth*`/`webauthn*`, colunas usadas pelos modelos, leitura das tabelas, marcador livre e não reservado, mais de uma conta, captura F1 inativa, barreira 5389 (informativa), descoberta fechada.
+
+| Resultado | Critério | Leitura |
+|---|---|---|
+| **PASS** | gate aprovado (todos os booleanos verdadeiros; `executor = postgres`) | nenhuma incompatibilidade conhecida |
+| **STOP** | falso em `visibilidade_total`, `pode_excluir_conta`, `fecho_autorizado` (ver `fecho_fora_da_lista`), `fecho_minimo`, `colunas_presentes` (ver `colunas_ausentes`), `marcador_disponivel`, `marcador_nao_reservado`, `mais_de_uma_conta`, `f1_sem_captura_ativa` ou `descoberta_fechada` | impedimento concreto: não criar a conta |
+| **INCONCLUSIVE** | falso em `catalogo_visivel`, `fecho_legivel`, `tabelas_legiveis` (ver `tabelas_sem_leitura`), `raiz_simples`; ou erro de execução | requisito não verificável: não criar a conta |
+
+Informativos: `barreira_5389_modo`, `identidades_5389`, `papel_*`, `fecho_arestas`, `fecho_md5`, `lista_nao_presente`, `auth_tabelas_oauth_webauthn`.
+
+PASS **não** comprova: compilação dos modelos de encerramento, DELETE real em `auth.users`, atomicidade e rollback efetivos, ausência de corrida, viabilidade futura se o catálogo mudar, nem o encerramento depois de ativada a captura F1. Verificação estática: `static_check_probe.py` — 54 verificações e 13 mutações, 0 falhas (somente leitura pela regra do executor, booleanos nunca nulos, barreira informativa e descoberta obrigatória, sem a tabela aposentada, lista autorizada idêntica à do pacote, nenhum dado de titular, sondagem v1 e pacote de encerramento intactos por hash). Hashes: sondagem v2 `52652d4b38cba0a3eacfd3b8bf23947e0c463ba2e9b55d86558d604fb55fae4a`, manifesto v2 `6bc46883532e51a519f42b2c0809ad08c54183fc70ebf6e0ac6924a70ace9f30`; atividade `b1a6dfb77452d8a7e1d0ea932221a7afc29be9e28aa3152a9acd5fa32f852d40`, manifestos 1 `78e88bf87de0e36f5f6d00e431deb1c1ea0b36e77ee6bc038977f191976029cc` e 2 `69bfdddef01edab690ea0158855a36272205c425cfa834cf5655957662e34eda`; `build_probe.py` `06dd2854774ba0155b001f16c0a8838ee9c6aefd2005821a25529b13d9f7be18`, `static_check_probe.py` `3bd683c911c53c76e70c2591d782c6419370250e4cf3863fe6d85fca1f3fc4c1`.
+
+**Storage e concorrência (P2-5):** objetos, buckets e uploads multipartes não têm chave estrangeira para a conta; uma trava de linha não impede a criação concorrente, e repetir a consulta não fecha a janela. Mitigação: a conta TEST não usa Storage; a sessão TEST sai (logout) antes do IDENT; o IDENT, o PRE e o WRITE exigem zero sessões; o PRE e o WRITE exigem `now() ≥ saída declarada + validade do JWT (padrão 60 min, conferir no painel) + 5 min`, quando nenhum token da conta é mais aceito; o POST e o VERIFY conferem Storage residual. **Risco residual:** a saída é declarada pelo proprietário (o banco só confirma sessões zero e o último login anterior a ela); se a validade do JWT for maior que a informada, a janela reabre. Condição operacional da autorização: informar a validade real do JWT.
+
+**Verificação offline:** `static_check_closeout.py` — 215 verificações e 71 mutações, 0 falhas (inclui barreira 5389 informativa, descoberta obrigatória, tabela aposentada ausente, lista PROPRIOS congelada e as 13 novas arestas como ZERO). Contra defeitos no próprio gerador (N1): **instantâneo auditado** (sha256) do DECLARE e de cada seção 0–8 do WRITE e de cada gate, escrito no static check e independente do gerador; linhas críticas escritas à mão (constantes iguais aos marcadores, laço interno da varredura, as duas raízes, varredura posterior, resíduo direto); proibição de `exception when`, `continue`, `exit`, `return`, `goto`, `commit`/`rollback` dentro do bloco; atribuições só em `v_sql`, `v_prev`, `v_caminhos` e uma vez em `v_contas`/`v_outros` (seção 5). As 14 mutações da 2ª auditoria, as 7 da 1ª e as anteriores são detectadas. Mudança legítima do WRITE ou dos gates exige atualizar o instantâneo na mesma rodada, com auditoria. N3: a chave do gatilho inclui `tgtype` e a função (esquema.nome); o corpo da função continua fora (P3). `test_build_closeout.py` — 12 testes, OK (inclui barreira 5389 OPEN aceita, gatilho recriado com outro tipo ou outra função → STOP no bind). Testes são textuais/estruturais e do gerador em Python; **não há demonstração comportamental em PostgreSQL**. **Não realizado:** validação de sintaxe e compilação PostgreSQL (sem parser nem banco local). **Só por inspeção:** estrutura transacional, `REPEATABLE READ`, travas, proteção das dependências e restrições de exclusão, procedimento de recuperação. **Não comprovado por execução:** compilação PostgreSQL; atomicidade e rollback reais; privilégio efetivo do papel no LIVE (a sondagem só lê os atributos); exclusão em `auth.users`; comportamento real da CLI quando interrompida; o fecho real no catálogo LIVE (até a sondagem). A primeira execução do IDENT pode exigir emenda da lista (especialmente `auth.oauth_*`/`webauthn_*`), por desenho.
+
+**Lugar no Gate 5B-C:** S0 → R1 → R2 → R3 → R4 → D1 → S1 → R5 → R6 → S2 → D2 → S3 → logout da sessão TEST → IDENT → bind → (aguardar o "não antes de") → CLOSE (PRE → WRITE → POST). Manifestos S0–S3/SX inalterados.
+
+**Hashes (sha256):** IDENT `d782b73e91f2cca9c6d6841dbd6ea943856b82c0f9879afc6d26dff825016b06`, manifesto IDENT `49ce851c6c85a4193ea0354b03fe4837f414c28b7cc8fd137820de3e63c4dcf0`, PRE `349ced1be2fb001f00f57ec7c82b1843b858a0701cb8cdc77a3fe5afb0c12d59`, WRITE `bbef9aa815c15fb35ba819677c79e963b35e0345aff5e2c1307c1ed140ca2797` (só a seção 3 mudou: guarda `sem_colecoes` sem a tabela aposentada), POST `ebcbebefe9f82dfd50dfb639cb9c4f23240e8f927c89e4801b4c3ea3824117bc`, gerador `a4ae0b8284c7d7df6ab83e3ec224d71984a5e4a247f5f4ef1800db85af36e884`, static check `cd8736267ce3b1fd0f6b2ff1a121a0ade5d96a9d594aefefa095399fb03239f1`, testes `04660fefa0f15462b9edb6fb6a5ae508aab9ffe264dabbafa0a4b297658594f9`.
+
+**Pendências independentes (registradas, não implementadas):**
+- **P1 — Encerramento de conta do colecionador:** requisito para o lançamento público; remoção segura (exemplares, contêineres, coleções, solicitações, histórico F1 com motivo `ACCOUNT_DELETION`, inventário, conta), preservação de terceiros, retenções legalmente justificadas documentadas, registro de auditoria da exclusão, revogação de tokens, evidência de resíduo zero, idempotência.
+- **Privacidade — dado pessoal em migration versionada:** o cabeçalho de `database/schema/5002_create_inventory_provisioning_and_backfill.sql` contém e-mail e identificadores de uma pessoa usada em teste de 2026-08-31 (não reproduzidos aqui). Procedimento futuro, com autorização própria: inventariar ocorrências na árvore e no histórico (`git log -S`), verificar visibilidade do repositório remoto e cópias, decidir a forma de saneamento (a migration é registro histórico do executado) e só então avaliar reescrita de histórico.
+
+## 20. Encerramento do CI-01B-2 e ativação controlada (CI-01B-2-CLOSEOUT-AND-ACTIVATION-PREP-01, decisão do proprietário)
+
+**Decisões:** Gate 5B-B PASS é a homologação funcional suficiente; o **Gate 5B-C não será executado no LIVE** (dispensado por proporcionalidade). Os artefatos das §15–§19 (retratos S0–S3/SX, pacote de encerramento da conta TEST, sondagens v1/v2, ATIVIDADE) ficam como **histórico técnico**: nunca executados (exceto a sondagem v1, STOP) e **não** constituem funcionalidade homologada. A exclusão de contas vira o item **P1 — Encerramento de conta do colecionador**, anterior ao lançamento público, que reaproveitará esse material. Descoberta e participação na Rede seguem desativadas (`network_discovery_open()` = false; sem interface de adesão).
+
+**Riscos aceitos (conhecidos, de baixo impacto, monitorados pela ativação):**
+
+| # | Risco | Evidência que existe | Impacto se ocorrer |
+|---|---|---|---|
+| 1 | concorrência real (duas chamadas simultâneas) não exercida no LIVE | trava `FOR UPDATE`, modelo da reserva, 5904 | no máximo uma consulta extra ao ViaCEP; nunca confirmação indevida (compare-and-set) |
+| 2 | limite de 5 e janela móvel não exercidos em linha real | 5904 (vetores da política), modelo `geo-core` | consultas a mais ou a menos para um titular; retrato mostra `limite_respeitado` |
+| 3 | esquecimento do CEP na troca/exclusão não exercido em linha real | definição do gatilho, privilégios na 5904 | CEP antigo retido no controle; retrato mostra `sem_cep_orfao` |
+| 4 | MISMATCH, NOT_FOUND, UNAVAILABLE e expiração de PENDING só em testes | handler.test, 5904 | resultado não confirmado; nada é gravado na localização |
+| 5 | instantes das tentativas retidos após excluir a localização | decisão P2-2 (opção 1) | só horários, sem CEP; removidos na próxima reserva ou com a conta |
+| 6 | contas não podem ser excluídas sem intervenção no banco | `inventory` com `on delete restrict` | P1 independente, antes do lançamento público |
+| 7 | dependência do ViaCEP (disponibilidade e limites de uso) | timeout de 8 s, falha não bloqueia o salvamento | CEP fica não confirmado; nova tentativa depois de 6 h |
+| 8 | dívida documental: migrations fora de `database/schema/`, 5389 só em `proposals/`, CLAUDE.md ainda diz barreira "CLOSED por padrão", dado pessoal no cabeçalho da 5002 | registrado nas §18–§19 | nenhum efeito funcional; saneamento em rodada própria |
+
+**Procedimento de ativação controlada de `MMKYU_POSTAL_RECHECK` (Production):** reutiliza o SQL de retrato somente leitura `CI01B2_HOMOLOG_STATE_readonly.sql` (`d94a0433…3ee6`) com os manifestos já preparados e nunca executados (trava por manifesto; mesmo SQL): **T0** `CI01B2_HOMOLOG_C_S0_MANIFEST.txt` `4618df0b327766391259d9762cd9942614a04d8eef8542eb50b7ccf218c086e0`, **T+24 h** `CI01B2_HOMOLOG_C_S1_MANIFEST.txt` `06f2b9ddc3275045f3b90e1d500d2df1813a9ac7e316640734826a9a4320849b`, **T+7 d** `CI01B2_HOMOLOG_C_S2_MANIFEST.txt` `4f6cb9b0a32742299891f3dd197e8d121c60b23e8f74bbea18ebef79c5fa9701`, **reserva** `CI01B2_HOMOLOG_C_SX_MANIFEST.txt` `90cc397bf76d371db16d0fab801a87bc79e35b73fc637a23f5a7b5f54b010624` (os cabeçalhos citam o 5B-C por histórico; o conteúdo é o retrato agregado).
+
+1. **T0, antes de ligar:** retrato T0 com PASS (todos os booleanos verdadeiros; registrar `localizacoes`, `localizacoes_confirmadas`, `controles`, `tentativas_24h`).
+2. **Ligar:** Vercel → Project → Settings → Environment Variables → `MMKYU_POSTAL_RECHECK` = `on`, **somente Production** → Redeploy da última produção (sem mudança de código) → deploy Ready.
+3. **Verificação inicial (D0):** logs da Edge Function `confirm-collector-postal-code` (método, status, horário; sem corpo): nenhum 5xx; chamadas só a partir de salvamentos reais. Nenhuma chamada forçada, nenhuma conta de teste.
+4. **T+24 h:** retrato T+24 h com PASS e logs do período.
+5. **T+7 d:** retrato T+7 d com PASS e logs do período → ativação considerada estável; registrar no log.
+
+O monitoramento de 24 h e 7 d pode correr **em paralelo ao CI-01B-3**. Ausência de chamadas no período (nenhum colecionador salvou localização elegível) **não** é homologação operacional completa: registra-se como "sem tráfego", e a observação continua até haver chamadas reais.
+
+**Desligar imediatamente** (remover a variável em Production e Redeploy, minutos; sem SQL, sem rollback de dados — confirmações já gravadas foram conferidas contra o ViaCEP e continuam válidas) se ocorrer: qualquer booleano falso no retrato (`limite_respeitado`, `sem_cep_orfao`, `descoberta_fechada`, `referencia_municipal`); `max_tentativas_24h` > 5; qualquer 500, ou 503 repetido (mais de 3 em 24 h); `participacoes` > 0 sem adesão publicada; relato de colecionador sobre salvamento da localização. Depois de desligar: retrato de reserva e diagnóstico.
+

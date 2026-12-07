@@ -1,0 +1,2 @@
+# CI-01B-2 / retrato de homologação somente leitura — ANTES da única consulta autenticada (Gate 5B-B). STD-005 §3. Mesmo SQL nos dois manifestos; a trava é por manifesto. passo|arquivo|sha256|modo
+1|database\proposals\2026-12-06-ci-01b-2-georeferencing\homologation\CI01B2_HOMOLOG_STATE_readonly.sql|d94a043332d4f8a573120f715b0cd8eb66e042941acd5296a0477f1692d43ee6|gate

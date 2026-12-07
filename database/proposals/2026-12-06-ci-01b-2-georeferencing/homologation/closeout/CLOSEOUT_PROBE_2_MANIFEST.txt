@@ -1,0 +1,2 @@
+# CI-01B-2 / Gate 5B-C — SONDAGEM v2 prévia do LIVE, somente leitura (STD-005 §3). Antes de criar a conta TEST; execução única por autorização. passo|arquivo|sha256|modo
+1|database\proposals\2026-12-06-ci-01b-2-georeferencing\homologation\closeout\CLOSEOUT_PROBE_2_readonly.sql|52652d4b38cba0a3eacfd3b8bf23947e0c463ba2e9b55d86558d604fb55fae4a|gate
