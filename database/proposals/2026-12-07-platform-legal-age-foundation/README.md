@@ -1,6 +1,6 @@
 # Cadastro geral — documentos gerais, perfil etário e restrições no servidor — 5413 + 5414
 
-**Estado: RODADA A — PROPOSTA, NÃO EXECUTADA (2026-12-07; correção proporcional: sem bloqueio global, cadastro aberto a 17 anos).** Nada executado no LIVE. Contrato: CI-01 §18 (política etária aprovada; documentos gerais separados da Rede). Compatibilidade da publicação verificada (web nova com banco anterior e com banco atualizado); 5414 incluída no mesmo manifesto para que nenhuma conta classificada como menor tenha acesso, por ação direta, a recursos restritos.
+**Estado: IMPLANTADA NO LIVE — 5413 + 5414 (2026-12-07).** Execução `run-20261207T164922Z` (executor STD-005 v1.4, papel `postgres`), manifesto `PLAT_MANIFEST.txt` `d605d9055eadf0fe3214d63e300d11e0a12e4bc186e8ef9e0f8a26c77d781b15`: PRE PASS → 5413 exit 0 → 5414 exit 0 → POST PASS. Cópias canônicas em `database/schema/` com bytes idênticos aos executados: `5413_create_platform_legal_age_foundation.sql` (`e4816dd4…2cd2b`) e `5414_enforce_platform_age_restrictions.sql` (`107335d6…ea78f`). Web publicada antes (`1762521`, deploy Ready, quatro verificações PASS). Validação funcional do proprietário em produção: login, regularização etária ("Antes de continuar"), Coleções, Pokédex, Meu perfil e Configurações — PASS. Contrato: CI-01 §18.
 
 ## 5413 — fundação
 
