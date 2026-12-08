@@ -1,6 +1,7 @@
 import {
   Activity,
   BookOpen,
+  ArrowLeftRight,
   Bookmark,
   Boxes,
   CircleDollarSign,
@@ -299,6 +300,9 @@ export const NAV_SECTIONS: NavSection[] = [
       // V1-11 W1 (2026-11-01): Lista de desejos — intenção pessoal e privada por variante
       // (C-91–C-102, C-210–C-219). Bookmark, distinto do coração de Favoritos (D7).
       { href: "/colecoes/lista-de-desejos", label: "Lista de desejos", section: "Gerenciar", icon: Bookmark },
+      // CI-02B-4a (2026-12-08): exemplares físicos que o colecionador disponibilizou para troca (5419/5421).
+      // Privada — a descoberta da Rede continua fechada. "Cartas protegidas" entra só com a sua página (CI-02B-4b).
+      { href: "/colecoes/disponiveis-para-troca", label: "Disponíveis para troca", section: "Gerenciar", icon: ArrowLeftRight },
       { href: "/colecoes/locais", label: "Meus locais", section: "Organizar", icon: MapPin },
     ],
   },

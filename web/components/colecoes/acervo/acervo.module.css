@@ -21,6 +21,8 @@
      encosta no menu lateral. Some no celular (ver media query). */
   --acervo-gutter: clamp(0.75rem, 2vw, 2.5rem);
   position: relative;
+  /* A luz de palco (::before, z-index -1) fica atrás do conteúdo, dentro desta página. */
+  isolation: isolate;
   margin: 0 auto;
   padding-inline: var(--acervo-gutter);
   /* MY-INVENTORY-LAYOUT-REFINEMENT-01: a página ocupa a área útil real (antes,
@@ -50,6 +52,31 @@
   container: acervo-hero / inline-size;
 }
 
+/* Luz de palco (mesma solução do Dashboard, DASH-V1-03): a luz cobre o <main> do shell até a borda
+   do seu padding (p-6 = 1,5rem) — encosta na barra superior e no menu lateral, que são bordas reais —
+   em vez de ficar presa ao cabeçalho, que corta com overflow: hidden e deixava uma "quebra" de
+   iluminação no recuo do <main> (topo e laterais). Na base, a luz já termina dentro da própria
+   caixa (gradientes radiais até 70%); a máscara só garante a dissolução. */
+.root:has(.stageGlow)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -1.5rem -1.5rem auto;
+  height: 34rem;
+  pointer-events: none;
+  background:
+    radial-gradient(38rem 18rem at 78% 5rem, hsl(var(--primary) / 0.07), transparent 70%),
+    radial-gradient(30rem 16rem at 12% 0%, hsl(var(--foreground) / 0.035), transparent 70%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+
+/* O elemento do cabeçalho continua marcando que a página tem palco; a luz é a do .root acima. Um
+   cabeçalho fora de um .root mantém o comportamento antigo. */
+.root .stageGlow {
+  display: none;
+}
+
 .stageGlow {
   position: absolute;
   z-index: -3;
@@ -73,6 +100,9 @@
   color: transparent;
   -webkit-text-stroke: 1.5px hsl(var(--foreground) / 0.12);
   user-select: none;
+  /* O numeral sangra pela borda direita do palco: o traço se dissolve antes do corte (sem aresta reta). */
+  -webkit-mask-image: linear-gradient(to left, transparent 1rem, #000 4.5rem);
+  mask-image: linear-gradient(to left, transparent 1rem, #000 4.5rem);
 }
 
 :global(.dark) .numeral {
