@@ -4,6 +4,7 @@
 
 import type { NetworkErrorCode, NetworkStatus, NicknameIssue, Reach } from "./network-core.ts";
 import { REQUIRED_PURPOSES } from "./network-core.ts";
+import { type ApprovedDocuments, APPROVED_DOCUMENT_VERSIONS, activationBlock, documentRows } from "./network-documents.ts";
 
 // ---- alcance (D-03) ----
 
@@ -129,11 +130,97 @@ export function networkPhase(status: NetworkStatus | null): NetworkPhase {
   }
 }
 
-export const STATUS_BADGES: Record<NetworkStatus["status"], string> = {
-  NOT_PARTICIPANT: "Desligada",
-  LEFT: "Desligada",
-  PREPARING: "Rascunho privado",
-  ACTIVE: "Participando",
-  PAUSED: "Pausada",
-  REQUIRES_ATTENTION: "Requer atenção",
+// ---- jornada de participação (CI-01-UX-01) ----
+// Só apresentação: as três etapas traduzem o estado devolvido pelo banco (5409) e as regras de
+// network-documents.ts. Nenhuma regra nova; ativar/retomar continuam presos a activationBlock().
+
+export type JourneyStepId = "profile" | "documents" | "activation";
+/** done = concluída; current = a próxima ação é aqui; waiting = depende do MMKYU; upcoming = depois. */
+export type JourneyStepState = "done" | "current" | "waiting" | "upcoming";
+/** Estados que o colecionador precisa entender (§ CI-01-UX-01). */
+export type JourneyStage = "off" | "preparing" | "ready" | "active" | "paused" | "attention";
+
+export type Journey = {
+  stage: JourneyStage;
+  steps: Array<{ id: JourneyStepId; state: JourneyStepState }>;
+  /** Etapa onde está a próxima ação do colecionador (null quando não há nada a fazer). */
+  current: JourneyStepId | null;
 };
+
+export const JOURNEY_STEPS: Record<JourneyStepId, { title: string; upcoming: string }> = {
+  profile: { title: "Prepare seu perfil", upcoming: "Apelido, localização e alcance." },
+  documents: { title: "Confirme sua participação", upcoming: "Leia e confirme os Termos, a Política de privacidade e a declaração de maioridade." },
+  activation: { title: "Ative sua participação", upcoming: "Disponível depois das etapas anteriores. Você decide quando ativar." },
+};
+
+export function networkJourney(
+  status: NetworkStatus,
+  approved: ApprovedDocuments = APPROVED_DOCUMENT_VERSIONS,
+): Journey {
+  const intro = networkPhase(status) === "intro";
+  const profileDone = !intro && buildChecklist(status).slice(0, 3).every((i) => i.state === "done");
+  const rows = documentRows(status, approved);
+  const docsDone = rows.every((r) => r.state === "done");
+  const docsWaiting = rows.some((r) => r.state === "in_review");
+  const participating = status.persistedStatus === "ACTIVE" || status.persistedStatus === "PAUSED";
+
+  const profile: JourneyStepState = profileDone ? "done" : "current";
+  const documents: JourneyStepState = !profileDone ? "upcoming" : docsDone ? "done" : docsWaiting ? "waiting" : "current";
+  const activation: JourneyStepState = participating ? "done" : profileDone && docsDone ? "current" : "upcoming";
+  const steps = [
+    { id: "profile" as const, state: profile },
+    { id: "documents" as const, state: documents },
+    { id: "activation" as const, state: activation },
+  ];
+  const current = steps.find((s) => s.state === "current" || s.state === "waiting")?.id ?? null;
+
+  const stage: JourneyStage = intro
+    ? "off"
+    : status.status === "REQUIRES_ATTENTION"
+      ? "attention"
+      : status.status === "ACTIVE"
+        ? "active"
+        : status.status === "PAUSED"
+          ? "paused"
+          : current === "activation" && activationBlock(status, approved) === null
+            ? "ready"
+            : "preparing";
+  return { stage, steps, current };
+}
+
+export const JOURNEY_STAGES: Record<JourneyStage, { badge: string; tone: "outline" | "primary" | "success" | "warning"; headline: string }> = {
+  off: { badge: "Desligada", tone: "outline", headline: "Você não participa da Rede" },
+  preparing: { badge: "Em preparação", tone: "outline", headline: "Perfil em preparação" },
+  ready: { badge: "Pronto para ativar", tone: "primary", headline: "Pronto para ativar" },
+  active: { badge: "Participando", tone: "success", headline: "Você está participando" },
+  paused: { badge: "Pausada", tone: "outline", headline: "Participação pausada" },
+  attention: { badge: "Requer atenção", tone: "warning", headline: "Sua participação requer atenção" },
+};
+
+/** Uma frase que diz onde o colecionador está e o que falta. */
+export function journeyLede(journey: Journey, status: Pick<NetworkStatus, "status">): string {
+  switch (journey.stage) {
+    case "off":
+      return status.status === "LEFT"
+        ? "Você saiu da Rede. Para voltar, revise seu perfil e confirme os documentos novamente."
+        : "A participação é opcional e começa desligada. São três etapas: perfil, confirmação e ativação.";
+    case "ready":
+      return "Perfil e documentos concluídos. Ativar é uma decisão sua e pode ser desfeita quando quiser.";
+    case "active":
+      return "A descoberta ainda está fechada: ninguém vê seu perfil por enquanto. Avisaremos quando ela abrir.";
+    case "paused":
+      return "Você não aparece para ninguém enquanto estiver pausado. Suas escolhas continuam guardadas.";
+    case "attention":
+      return journey.current === "documents"
+        ? "Um documento da Rede foi atualizado. Confirme a nova versão para continuar participando."
+        : "Falta um requisito para continuar participando. Enquanto isso, você não aparece na Rede.";
+    case "preparing":
+      return journey.current === "profile"
+        ? "Etapa 1 de 3: conclua seu perfil para seguir."
+        : journey.steps[1]!.state === "waiting"
+          ? "Etapa 2 de 3: os documentos da Rede estão em revisão. A ativação será liberada quando forem publicados."
+          : journey.current === "documents"
+            ? "Etapa 2 de 3: falta confirmar os documentos da Rede."
+            : "Conclua as pendências indicadas para ativar.";
+  }
+}

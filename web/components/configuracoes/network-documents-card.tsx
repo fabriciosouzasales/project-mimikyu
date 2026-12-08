@@ -2,14 +2,15 @@
 
 // CI-01B-3b — Documentos da Rede: três registros distintos (aceite dos Termos, ciência da Política,
 // declaração de maioridade), cada um com a sua versão visível e o seu próprio botão. Enquanto os textos
-// estiverem em revisão (APPROVED_DOCUMENT_VERSIONS vazio) ou não publicados no banco, nenhum botão fica
-// disponível e nada é registrado. A regra está em lib/network/network-documents.ts; o servidor repete a
-// checagem antes de chamar grant_my_network_consent (5409).
+// estiverem em revisão ou não publicados no banco, nenhum botão fica disponível e nada é registrado.
+// A regra está em lib/network/network-documents.ts; o servidor repete a checagem antes de chamar
+// grant_my_network_consent (5409).
+// CI-01-UX-01: deixou de ser um cartão próprio — a lista é a etapa 2 da jornada de participação
+// (network-prepare-section.tsx). Só o próximo registro pendente recebe o botão principal.
 
 import { useId, useState, useTransition } from "react";
 import type { LucideIcon } from "lucide-react";
-import { Check, Clock, FileText, Lock, ShieldCheck, UserCheck } from "lucide-react";
-import { SettingsCard } from "@/components/configuracoes/settings-card";
+import { Check, Clock, FileText, ShieldCheck, UserCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { InlineFeedback } from "@/components/ui/feedback";
@@ -19,9 +20,9 @@ import { grantNetworkDocumentAction } from "@/app/configuracoes/network-actions"
 
 const ACT_ICONS: Record<DocumentAct, LucideIcon> = { ACCEPT: FileText, ACKNOWLEDGE: ShieldCheck, DECLARE: UserCheck };
 
-const DATE = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
+export const DOCUMENT_DATE = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
 
-export function NetworkDocumentsCard({
+export function NetworkDocumentList({
   status,
   onStatus,
 }: {
@@ -29,41 +30,25 @@ export function NetworkDocumentsCard({
   onStatus: (next: NetworkStatus) => void;
 }) {
   const rows = documentRows(status);
-  const inReview = rows.some((r) => r.state === "in_review");
-  const doneCount = rows.filter((r) => r.state === "done").length;
-  const badge = inReview ? (
-    <Badge variant="outline">Em revisão</Badge>
-  ) : doneCount === rows.length ? (
-    <Badge variant="success">Concluído</Badge>
-  ) : (
-    <Badge variant="primary">{`${doneCount} de ${rows.length}`}</Badge>
-  );
-
+  const next = rows.find((r) => r.state === "ready" || r.state === "update")?.purpose ?? null;
   return (
-    <SettingsCard
-      id="documentos-da-rede"
-      title="Documentos da Rede"
-      description="Para participar, você aceita os Termos, confirma que leu a Política de privacidade e declara ter 18 anos ou mais. São três registros separados, cada um com a versão do texto."
-      badge={badge}
-      footer={
-        <span className="flex items-center gap-1.5">
-          <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          {inReview
-            ? "Os textos estão em revisão. Nada é registrado até a publicação."
-            : "Cada registro guarda a versão do texto e a data."}
-        </span>
-      }
-    >
-      <ul className="divide-y divide-border/60">
-        {rows.map((row) => (
-          <DocumentItem key={row.purpose} row={row} onStatus={onStatus} />
-        ))}
-      </ul>
-    </SettingsCard>
+    <ul className="divide-y divide-border/60 rounded-xl border border-border/70 bg-surface-muted/30 px-4">
+      {rows.map((row) => (
+        <DocumentItem key={row.purpose} row={row} primary={row.purpose === next} onStatus={onStatus} />
+      ))}
+    </ul>
   );
 }
 
-function DocumentItem({ row, onStatus }: { row: DocumentRow; onStatus: (next: NetworkStatus) => void }) {
+function DocumentItem({
+  row,
+  primary,
+  onStatus,
+}: {
+  row: DocumentRow;
+  primary: boolean;
+  onStatus: (next: NetworkStatus) => void;
+}) {
   const ids = useId();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -80,13 +65,13 @@ function DocumentItem({ row, onStatus }: { row: DocumentRow; onStatus: (next: Ne
   }
 
   return (
-    <li className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+    <li className="flex flex-col gap-3 py-3.5 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
       <div className="flex min-w-0 gap-3">
         <span
-          className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"
+          className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"
           aria-hidden="true"
         >
-          <Icon className="h-4 w-4" />
+          <Icon className="h-3.5 w-3.5" />
         </span>
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2">
@@ -97,13 +82,13 @@ function DocumentItem({ row, onStatus }: { row: DocumentRow; onStatus: (next: Ne
           </p>
           <p className="mt-1 text-sm text-muted-foreground">{row.about}</p>
           {row.statement && actionable && (
-            <p className="mt-2 rounded-md border border-border/70 bg-surface-muted/40 px-3 py-2 text-sm font-medium text-foreground">
+            <p className="mt-2 rounded-md border border-border/70 bg-surface px-3 py-2 text-sm font-medium text-foreground">
               “{row.statement}”
             </p>
           )}
           <p className="mt-1.5 text-xs tabular-nums text-muted-foreground">
             {row.versionLabel}
-            {row.grantedAt && ` · registrado em ${DATE.format(new Date(row.grantedAt))}`}
+            {row.grantedAt && ` · registrado em ${DOCUMENT_DATE.format(new Date(row.grantedAt))}`}
             {row.href && (
               <>
                 {" · "}
@@ -126,14 +111,21 @@ function DocumentItem({ row, onStatus }: { row: DocumentRow; onStatus: (next: Ne
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2 pl-11 sm:pl-0">
+      <div className="flex shrink-0 items-center gap-2 pl-10 sm:pl-0">
         {row.state === "done" ? (
           <span className="flex items-center gap-1.5 text-sm font-medium text-success">
             <Check className="h-4 w-4" strokeWidth={3} aria-hidden="true" />
             {row.doneLabel}
           </span>
         ) : actionable ? (
-          <Button type="button" size="sm" disabled={pending} onClick={register} aria-describedby={`${ids}-title`}>
+          <Button
+            type="button"
+            size="sm"
+            variant={primary ? "default" : "outline"}
+            disabled={pending}
+            onClick={register}
+            aria-describedby={`${ids}-title`}
+          >
             {pending ? "Registrando…" : row.actionLabel}
           </Button>
         ) : (

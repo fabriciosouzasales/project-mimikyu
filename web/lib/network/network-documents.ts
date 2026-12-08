@@ -142,7 +142,7 @@ export function activationBlock(
 
 export const ACTIVATION_BLOCK_MESSAGES: Record<Exclude<ActivationBlock, null>, string> = {
   DOCUMENTS_IN_REVIEW: "A ativação será liberada quando os documentos da Rede forem publicados.",
-  DOCUMENTS_PENDING: "Registre os três documentos acima para ativar.",
+  DOCUMENTS_PENDING: "Confirme os três documentos da etapa 2 para ativar.",
   REQUIREMENTS: "Conclua as pendências indicadas para ativar.",
 };
 
@@ -178,7 +178,7 @@ const ACTION_ERROR_MESSAGES: Partial<Record<NetworkErrorCode, string>> = {
   NOT_AUTHENTICATED: "Sua sessão expirou. Entre novamente para continuar.",
   DOCUMENT_UNAVAILABLE: "Este documento ainda não está disponível para registro.",
   DOCUMENT_VERSION_MISMATCH: "O documento foi atualizado. Recarregue a página para ver a versão vigente.",
-  NOT_ELIGIBLE: "Ainda há pendências para ativar. Confira a lista acima.",
+  NOT_ELIGIBLE: "Ainda há pendências para ativar. Confira as etapas acima.",
   INVALID_TRANSITION: "Essa ação não está disponível no estado atual da sua participação.",
   PARTICIPATION_NOT_STARTED: "Crie seu perfil na Rede antes de continuar.",
   NICKNAME_TAKEN: "Seu apelido passou a ser usado por outro participante. Escolha outro para continuar.",

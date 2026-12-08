@@ -8,6 +8,8 @@ import {
   NICKNAME_ISSUE_MESSAGES,
   PREPARE_REACHES,
   buildChecklist,
+  journeyLede,
+  networkJourney,
   networkPhase,
   reachExample,
   saveErrorField,
@@ -83,4 +85,69 @@ test("alcance explicado com o lugar do colecionador (só município e UF)", () =
   assert.match(reachExample("STATE", place), /AL/);
   assert.equal(reachExample("REGION", null), "Inclui municípios vizinhos da sua região (IBGE).");
   assert.equal(buildChecklist({ missing: [] }).map((i) => i.short).join(" · "), "E-mail · Localização · Apelido e alcance · Termos da Rede");
+});
+
+// ---- CI-01-UX-01: jornada em três etapas ----
+const APPROVED = {
+  TERMS_OF_USE: { "2026-12": "/legal/rede/termos/2026-12" },
+  PRIVACY_POLICY: { "2026-12": "/legal/privacidade/2026-12" },
+  AGE_DECLARATION: { "2026-12": "/legal/rede/maioridade/2026-12" },
+};
+const PUB = { TERMS_OF_USE: "2026-12", PRIVACY_POLICY: "2026-12", AGE_DECLARATION: "2026-12" };
+const c = (current = true) => ({ version: "2026-12", grantedAt: "2026-12-07T12:00:00Z", current });
+const ALL = { TERMS_OF_USE: c(), PRIVACY_POLICY: c(), AGE_DECLARATION: c() };
+const states = (s: NetworkStatus) => networkJourney(s, APPROVED).steps.map((x) => x.state);
+
+test("jornada: sem participação ou depois de sair → desligada, etapa 1 é a atual", () => {
+  const j = networkJourney({ ...base, missing: ["NICKNAME_MISSING", "REACH_MISSING"], documents: PUB }, APPROVED);
+  assert.equal(j.stage, "off");
+  assert.equal(j.current, "profile");
+  assert.deepEqual(j.steps.map((x) => x.state), ["current", "upcoming", "upcoming"]);
+  const left = { ...base, status: "LEFT" as const, persistedStatus: "LEFT" as const, nickname: "Ash", reach: "CITY" as const, documents: PUB };
+  assert.deepEqual(states(left), ["current", "upcoming", "upcoming"]);
+  assert.match(journeyLede(networkJourney(left, APPROVED), left), /saiu da Rede/);
+});
+
+test("jornada: rascunho com e-mail ou localização pendente fica na etapa 1", () => {
+  const s = { ...base, status: "PREPARING" as const, persistedStatus: "PREPARING" as const, missing: ["LOCATION_MISSING" as const], documents: PUB };
+  const j = networkJourney(s, APPROVED);
+  assert.equal(j.stage, "preparing");
+  assert.equal(j.current, "profile");
+  assert.match(journeyLede(j, s), /Etapa 1 de 3/);
+});
+
+test("jornada: perfil pronto → etapa 2 atual; documentos em revisão → aguardando o MMKYU", () => {
+  const draft = { ...base, status: "PREPARING" as const, persistedStatus: "PREPARING" as const, documents: PUB };
+  assert.deepEqual(states(draft), ["done", "current", "upcoming"]);
+  const partial = { ...draft, consents: { TERMS_OF_USE: c() } };
+  assert.deepEqual(states(partial), ["done", "current", "upcoming"]);
+  const review = networkJourney({ ...draft, documents: {} }, APPROVED);
+  assert.deepEqual(review.steps.map((x) => x.state), ["done", "waiting", "upcoming"]);
+  assert.equal(review.current, "documents");
+  assert.match(journeyLede(review, draft), /em revisão/);
+});
+
+test("jornada: perfil e documentos concluídos → pronto para ativar (só com o banco elegível)", () => {
+  const ready = { ...base, status: "PREPARING" as const, persistedStatus: "PREPARING" as const, documents: PUB, consents: ALL, eligible: true };
+  const j = networkJourney(ready, APPROVED);
+  assert.equal(j.stage, "ready");
+  assert.equal(j.current, "activation");
+  assert.deepEqual(j.steps.map((x) => x.state), ["done", "done", "current"]);
+  assert.equal(networkJourney({ ...ready, eligible: false }, APPROVED).stage, "preparing");
+});
+
+test("jornada: participando, pausada e requer atenção", () => {
+  const active = { ...base, status: "ACTIVE" as const, persistedStatus: "ACTIVE" as const, documents: PUB, consents: ALL, eligible: true };
+  const a = networkJourney(active, APPROVED);
+  assert.equal(a.stage, "active");
+  assert.equal(a.current, null);
+  assert.deepEqual(a.steps.map((x) => x.state), ["done", "done", "done"]);
+  assert.match(journeyLede(a, active), /descoberta ainda está fechada/);
+  assert.equal(networkJourney({ ...active, status: "PAUSED", persistedStatus: "PAUSED" }, APPROVED).stage, "paused");
+  const att = { ...active, status: "REQUIRES_ATTENTION" as const, consents: { ...ALL, PRIVACY_POLICY: { ...c(false), version: "2026-11" } } };
+  const j = networkJourney(att, APPROVED);
+  assert.equal(j.stage, "attention");
+  assert.equal(j.current, "documents");
+  assert.deepEqual(j.steps.map((x) => x.state), ["done", "current", "done"]);
+  assert.match(journeyLede(j, att), /nova versão/);
 });

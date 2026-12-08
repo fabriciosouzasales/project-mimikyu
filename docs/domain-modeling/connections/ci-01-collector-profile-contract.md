@@ -4,7 +4,7 @@
 |---|---|
 | **Documento** | Contrato funcional da fundação da Conexão Inteligente (Etapa 4) e diretrizes de UX |
 | **Arquivo** | `docs/domain-modeling/connections/ci-01-collector-profile-contract.md` |
-| **Versão** | 0.38 |
+| **Versão** | 0.40 |
 | **Status** | **CI-01A — HOMOLOGADO E CONCLUÍDO (2026-12-05, `CI-01A-CLOSEOUT-01`).** Direção funcional, CI-01-R01 (P0), D-01, D-02, D-04 (bairro obrigatório) e D-05 (CEP completo obrigatório) APROVADOS. Estrutura implantada no LIVE (5407/5408), aplicação homologada funcional e visualmente pelo proprietário e código publicado no repositório (§12, §12.1). Sem deploy público da nova interface nesta rodada. **Próximo: CI-01B.** Demais decisões conforme a matriz §10. |
 | **Rodadas** | `CI-01-PROFILE-DISCOVERY` (v0.1) · `CI-01-CONTRACT-UX-CONSOLIDATION-01` (v0.2) · `CI-01A-IMPLEMENTATION-01` (v0.3) · `CI-01A-VALIDATION-01` (v0.4) · `CI-01A-FUNCTIONAL-ACCEPTANCE-01` (v0.5) · `CI-01A-PROFILE-UX-REFINEMENT-01` · `CI-01A-CLOSEOUT-01` (v0.6) · `CI-01B-SETTINGS-UX-01` (v0.7) · `CI-01B-FOUNDATION-01` (v0.8, proposta) · `CI-01B-1-FOUNDATION-IMPLEMENTATION-01` (v0.9) · `CI-01B-1-PREDEPLOY-CORRECTION-01` (v0.10) · `CI-01B-1-CLOSEOUT-AND-PUBLISH-01` (v0.11), 2026-12-05 · `CI-01B-2-GEOREFERENCING-01` (v0.12) · `CI-01B-2-IBGE-COVERAGE-CORRECTION-01` (v0.13) · `CI-01B-2-PREDEPLOY-CORRECTION-01` (v0.14) · `CI-01B-2-ROLLING-WINDOW-CORRECTION-01` (v0.15) · `CI-01B-2-GATE1-PREPARATION-01` (v0.16) · `CI-01B-2-GATE5A-INACTIVE-WEB-RELEASE-01` (v0.17), 2026-12-06 |
 | **Autoridade preservada** | C-53/C-54 (Availability), C-158/C-174/C-217 (privacidade da Lista de desejos), C-218 (fronteira CI-N1/CI-N2), C-101 (sem marketplace/pagamentos), V1-16 (condição física), ADR-020 (`user_profile` separado de `auth.users`), V1-12 (compartilhamento por convite de username) |
@@ -683,6 +683,17 @@ Cartão "Rede de Conexão Inteligente" de Configurações passa a mostrar o esta
 
 **Para liberar a ativação:** textos aprovados juridicamente; página pública de cada texto aprovado; migration de publicação (`network_consent_document` PUBLISHED com `content_sha256` do texto); inclusão da versão em `APPROVED_DOCUMENT_VERSIONS`; procedimento operacional de exclusão de conta (P1); conferência de "Confirm email" no Supabase Auth; homologação real.
 
+## 19. CI-01-UX-01 — Jornada orientada de participação (CONCLUÍDO, 2026-12-07)
+
+Refinamento só de apresentação, sem reabrir o CI-01B: mesmas funções da 5409, mesmos documentos e registros, mesmas regras etárias, de CEP, localização e privacidade; descoberta fechada. Nenhum SQL.
+
+- **Um cartão, três etapas** (Configurações → Rede): 1. *Prepare seu perfil* (apelido, localização e alcance; e-mail confirmado entra aqui como pendência); 2. *Confirme sua participação* (os três registros separados — aceite dos Termos, ciência da Política, declaração 18+ —, cada um com versão, data e link para o texto); 3. *Ative sua participação* (ativar; depois pausar, retomar ou sair).
+- **Estado derivado** por `networkJourney()` (`web/lib/network/network-ui.ts`): cada etapa fica concluída, atual, aguardando publicação ou futura; a etapa atual é a primeira não concluída e recebe `aria-current="step"`. Estados explicados ao colecionador: desligada, em preparação, pronto para ativar, participando, pausada e requer atenção.
+- **Uma ação principal por estado**, dentro da etapa atual: criar o perfil → resolver a pendência → registrar o próximo documento (só ele em destaque) → ativar → (pausada) retomar. Pausar e sair ficam secundários.
+- O checklist "Para ativar" e o cartão separado "Documentos da Rede" deixam de existir; com a etapa 2 concluída, os registros ficam recolhidos em "Ver registros". O formulário de apelido e alcance não mudou.
+- **Ações da participação no rodapé do cartão** (participando e pausada): Pausar (contorno dourado, ícone de pausa), Retomar (dourado, ícone de play) e Sair da Rede (ícone de saída; no claro, contorno e leve fundo no tom de erro; no escuro, preenchido nesse tom com texto claro, por contraste), à direita da mensagem de privacidade; a etapa 3 mostra só desde quando está ativa ou pausada. Ativar continua dentro da etapa 3.
+- **Homologação visual:** desktop em modo escuro **PASS** (proprietário, 2026-12-07). Mobile e modo claro **sem evidência de homologação**. Verificação automática: typecheck e testes de `lib/network` e `lib/legal` (40/40).
+
 ## Revision History
 
 | Versão | Descrição |
@@ -725,3 +736,5 @@ Cartão "Rede de Conexão Inteligente" de Configurações passa a mostrar o esta
 | 0.36 | **Closeout 5416 + 5417 (2026-12-07).** §18: regularização aberta no LIVE; P1 instalada sem exclusão real homologada; vínculos das três contas pendentes. |
 | 0.37 | **CI-01B-3b — documentos da Rede (2026-12-07).** §18: textos finais, páginas públicas e 5418 preparados. |
 | 0.38 | **CI-01B-3b CLOSED e CI-01B encerrado (2026-12-07).** §18: 5418 no LIVE (`run-20261207T233534Z`), homologação funcional PASS; descoberta fechada; próxima prioridade CI-02. |
+| 0.39 | **CI-01-UX-01 — jornada em três etapas (2026-12-07).** §19: apresentação da participação na Rede reorganizada em perfil → confirmação → ativação; sem mudança funcional. Em homologação visual. |
+| 0.40 | **CI-01-UX-01 concluído (2026-12-07).** §19: ações da participação no rodapé com ícones e contraste; aprovação visual desktop/escuro PASS; mobile e modo claro sem evidência de homologação. |

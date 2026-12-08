@@ -8,11 +8,14 @@
 // versão) e as ações da participação (ativar, pausar, retomar, sair) pelas funções da 5409. Ativar e
 // retomar ficam bloqueados até os documentos estarem aprovados, publicados e registrados
 // (network-documents.ts; o servidor repete a checagem). A descoberta segue fechada.
+// CI-01-UX-01: fora do formulário, um único cartão com a jornada em três etapas (prepare o perfil →
+// confirme a participação → ative), derivada de networkJourney(); a ação fica na etapa atual. Só
+// apresentação: as mesmas ações e funções da 5409, sem regra nova.
 
 import { useId, useState, useTransition } from "react";
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
-import { Building2, Check, CheckCircle2, Clock, Flag, Globe, Handshake, Layers, Lock, Map as MapIcon, MapPin, Pencil, Users } from "lucide-react";
+import { AlertCircle, Building2, Check, CheckCircle2, ChevronDown, CircleDashed, CircleDot, Clock, Flag, Globe, Handshake, Layers, Lock, LogOut, Map as MapIcon, MapPin, Pause, PauseCircle, Pencil, Play, Users } from "lucide-react";
 import { SettingsCard } from "@/components/configuracoes/settings-card";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -32,11 +35,16 @@ import {
 } from "@/lib/network/network-core";
 import {
   type ChecklistItem,
+  type JourneyStepId,
+  type JourneyStepState,
+  JOURNEY_STAGES,
+  JOURNEY_STEPS,
   NICKNAME_ISSUE_MESSAGES,
   PREPARE_REACHES,
   REACH_LABELS,
   buildChecklist,
-  STATUS_BADGES,
+  journeyLede,
+  networkJourney,
   networkPhase,
   reachExample,
   saveErrorField,
@@ -51,7 +59,7 @@ import {
   activationBlock,
   participationActions,
 } from "@/lib/network/network-documents";
-import { NetworkDocumentsCard } from "@/components/configuracoes/network-documents-card";
+import { DOCUMENT_DATE, NetworkDocumentList } from "@/components/configuracoes/network-documents-card";
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   changeNetworkParticipationAction,
@@ -73,6 +81,8 @@ const BENEFITS: Array<{ icon: LucideIcon; text: string }> = [
   { icon: Handshake, text: "Contato só depois que os dois lados aceitarem" },
 ];
 
+const ACTION_ICONS: Partial<Record<ParticipationAction, LucideIcon>> = { PAUSE: Pause, RESUME: Play, LEAVE: LogOut };
+
 const REACH_ICONS: Record<Reach, LucideIcon> = { NEIGHBORHOOD: MapPin, CITY: Building2, REGION: MapIcon, STATE: Flag, COUNTRY: Globe };
 
 export function NetworkPrepareSection({
@@ -87,7 +97,6 @@ export function NetworkPrepareSection({
   const ids = useId();
   const [status, setStatus] = useState(initialStatus);
   const [editing, setEditing] = useState(false);
-  const [justSaved, setJustSaved] = useState(false);
   const [nickname, setNickname] = useState(initialStatus?.nickname ?? "");
   const [reach, setReach] = useState<Reach>(initialStatus?.reach ?? DEFAULT_REACH);
   const [touched, setTouched] = useState(false);
@@ -116,7 +125,6 @@ export function NetworkPrepareSection({
         : null;
   const generalError = serverError && saveErrorField(serverError) !== "nickname" ? saveErrorMessage(serverError) : null;
   const sameAsUsername = !issue && !!username && nicknameMatchesUsername(nickname, username);
-  const badge = <Badge variant="outline">{STATUS_BADGES[status.status]}</Badge>;
   const reachOptions: Reach[] = (PREPARE_REACHES as readonly Reach[]).includes(reach) ? [...PREPARE_REACHES] : [...PREPARE_REACHES, reach];
 
   function openEditor() {
@@ -124,9 +132,13 @@ export function NetworkPrepareSection({
     setReach(status?.reach ?? DEFAULT_REACH);
     setTouched(false);
     setServerError(null);
-    setJustSaved(false);
     setActionResult(null);
     setEditing(true);
+  }
+
+  function updateStatus(next: NetworkStatus) {
+    setStatus(next);
+    setActionResult(null);
   }
 
   function runAction(action: ParticipationAction) {
@@ -138,7 +150,6 @@ export function NetworkPrepareSection({
       setConfirmLeave(false);
       if (result.ok) {
         setStatus(result.status);
-        setJustSaved(false);
         setActionResult({ tone: "success", text: PARTICIPATION_ACTION_LABELS[action].done });
       } else {
         setActionResult({ tone: "error", text: actionErrorMessage(result.error) });
@@ -156,7 +167,7 @@ export function NetworkPrepareSection({
       if (result.ok) {
         setStatus(result.status);
         setEditing(false);
-        setJustSaved(true);
+        setActionResult({ tone: "success", text: "Perfil salvo." });
       } else {
         setServerError(result.error);
       }
@@ -169,7 +180,6 @@ export function NetworkPrepareSection({
       <form onSubmit={submit} noValidate aria-labelledby={`${ids}-form-title`}>
         <SettingsCard
           {...CARD}
-          badge={badge}
           footer="Nada fica visível enquanto a Rede não abrir."
           action={
             <>
@@ -284,26 +294,175 @@ export function NetworkPrepareSection({
     );
   }
 
-  // ---- 1. apresentação ----
-  if (phase === "intro") {
+  // ---- jornada em três etapas (CI-01-UX-01) ----
+  const journey = networkJourney(status);
+  const stage = JOURNEY_STAGES[journey.stage];
+  const block = activationBlock(status);
+  const actions = participationActions(status.persistedStatus);
+  const blockId = `${ids}-block`;
+  const intro = phase === "intro";
+  const StageIcon = journey.stage === "attention" ? AlertCircle : journey.stage === "active" ? CheckCircle2 : journey.stage === "paused" ? PauseCircle : journey.stage === "ready" ? CircleDot : CircleDashed;
+  const pendingItems = buildChecklist(status).filter((i) => i.state === "todo");
+
+  const participating = status.persistedStatus === "ACTIVE" || status.persistedStatus === "PAUSED";
+  const blockNote =
+    block && actions.some((a) => a === "ACTIVATE" || a === "RESUME") ? (
+      <p id={blockId} className="text-xs text-muted-foreground">
+        {ACTIVATION_BLOCK_MESSAGES[block]}
+      </p>
+    ) : null;
+  const actionButtons = actions.map((a) => {
+    const gated = a === "ACTIVATE" || a === "RESUME";
+    const disabled = actionPending || (gated && block !== null);
+    const label = runningAction === a ? PARTICIPATION_ACTION_LABELS[a].pending : PARTICIPATION_ACTION_LABELS[a].label;
+    const Icon = ACTION_ICONS[a];
     return (
+      <Button
+        key={a}
+        type="button"
+        // Hierarquia: ativar/retomar = principal (dourado); pausar = intermediária (contorno dourado);
+        // sair = saída. Claro: contorno e leve preenchimento no --destructive (texto ≈ 4,5:1).
+        // Escuro: o --destructive é escuro demais para texto/borda (6 64% 20%), então o botão vira
+        // preenchido nesse tom com texto --destructive-foreground (≈ 11:1) e borda clara discreta.
+        variant={gated ? "default" : a === "PAUSE" ? "outline-primary" : "outline"}
+        size={participating ? "default" : "sm"}
+        className={cn(
+          a === "LEAVE" &&
+            "border-destructive/60 bg-destructive/[0.08] text-destructive hover:border-destructive hover:bg-destructive/15 dark:border-destructive-foreground/30 dark:bg-destructive dark:text-destructive-foreground dark:hover:border-destructive-foreground/50 dark:hover:bg-destructive/80",
+        )}
+        disabled={disabled}
+        aria-describedby={gated && block ? blockId : undefined}
+        onClick={() => (a === "LEAVE" ? setConfirmLeave(true) : runAction(a))}
+      >
+        {Icon && <Icon className="h-4 w-4" aria-hidden="true" />}
+        {label}
+      </Button>
+    );
+  });
+
+  const stepBody: Record<JourneyStepId, React.ReactNode> = {
+    profile:
+      journey.steps[0]!.state === "done" ? (
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <p className="min-w-0 text-sm text-muted-foreground">
+            <span className="font-medium text-foreground">{status.nickname}</span>
+            {" · "}
+            {REACH_LABELS[status.reach ?? DEFAULT_REACH].title}
+            {place && ` · ${place.municipality} (${place.stateAcronym})`}
+          </p>
+          <Button type="button" variant="ghost" size="sm" onClick={openEditor} disabled={actionPending}>
+            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+            Editar perfil
+          </Button>
+        </div>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] sm:items-start">
+          <div className="min-w-0 space-y-3">
+            {intro ? (
+              <>
+                <p className="text-sm text-muted-foreground">Escolha o apelido que outros colecionadores verão e até onde você quer encontrá-los.</p>
+                <Button type="button" size="sm" onClick={openEditor}>
+                  {status.status === "LEFT" ? "Preparar meu perfil novamente" : "Criar meu perfil na Rede"}
+                </Button>
+              </>
+            ) : (
+              <div className="space-y-1.5 text-sm text-muted-foreground">
+                {pendingItems.map((item) => (
+                  <PendingAction key={item.id} item={item} onEditProfile={openEditor} />
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="hidden min-w-0 sm:block" aria-hidden="true">
+            <PreviewCard nickname={status.nickname ?? ""} reach={status.reach ?? DEFAULT_REACH} place={place} />
+          </div>
+        </div>
+      ),
+    documents:
+      journey.steps[1]!.state === "upcoming" ? (
+        <p className="text-sm text-muted-foreground">{JOURNEY_STEPS.documents.upcoming}</p>
+      ) : journey.steps[1]!.state === "done" ? (
+        <details className="group">
+          <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm text-muted-foreground [&::-webkit-details-marker]:hidden">
+            <span>Termos aceitos, Política lida e maioridade declarada.</span>
+            <span className="flex items-center gap-1 font-medium text-primary-ink">
+              <span className="group-open:hidden">Ver registros</span>
+              <span className="hidden group-open:inline">Ocultar registros</span>
+              <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
+            </span>
+          </summary>
+          <div className="mt-3">
+            <NetworkDocumentList status={status} onStatus={updateStatus} />
+          </div>
+        </details>
+      ) : (
+        <div className="space-y-2.5">
+          <p className="text-sm text-muted-foreground">
+            Leia cada texto e confirme. São três registros separados, cada um com a versão e a data.
+          </p>
+          <NetworkDocumentList status={status} onStatus={updateStatus} />
+        </div>
+      ),
+    activation:
+      journey.steps[2]!.state === "upcoming" ? (
+        <p className="text-sm text-muted-foreground">{JOURNEY_STEPS.activation.upcoming}</p>
+      ) : participating ? (
+        // Participando ou pausada: só o estado aqui; as ações vão para a base do cartão.
+        <div className="space-y-1.5">
+          <p className="text-sm text-muted-foreground">
+            {status.persistedStatus === "ACTIVE"
+              ? `Ativa${status.activatedAt ? ` desde ${DOCUMENT_DATE.format(new Date(status.activatedAt))}` : ""}.`
+              : `Pausada${status.pausedAt ? ` desde ${DOCUMENT_DATE.format(new Date(status.pausedAt))}` : ""}.`}
+          </p>
+          {blockNote}
+        </div>
+      ) : (
+        <div className="space-y-3">
+          <p className="text-sm text-muted-foreground">
+            Ativar é voluntário. A descoberta ainda está fechada: mesmo ativa, ninguém vê seu perfil até ela abrir. Você pode pausar ou sair quando quiser.
+          </p>
+          <div className="flex flex-wrap items-center gap-2">{actionButtons}</div>
+          {blockNote}
+        </div>
+      ),
+  };
+
+  return (
+    <>
       <SettingsCard
         {...CARD}
-        badge={badge}
+        badge={<Badge variant={stage.tone}>{stage.badge}</Badge>}
         footer={
           <span className="flex items-center gap-1.5">
             <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            Opcional e começa desligado. Endereço e CEP nunca aparecem.
+            {intro
+              ? "Opcional e começa desligada. Endereço e CEP nunca aparecem."
+              : "Descoberta fechada: ninguém vê seu perfil por enquanto. Endereço e CEP nunca aparecem."}
           </span>
         }
-        action={
-          <Button type="button" size="sm" onClick={openEditor}>
-            {status.status === "LEFT" ? "Preparar meu perfil novamente" : "Criar meu perfil na Rede"}
-          </Button>
-        }
+        action={participating && actions.length > 0 ? <>{actionButtons}</> : undefined}
       >
-        <div className="grid gap-5 sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] sm:items-center">
-          <ul className="space-y-2.5">
+        <div aria-live="polite">
+          <p className="flex items-center gap-2 text-base font-semibold text-foreground">
+            <StageIcon
+              className={cn(
+                "h-5 w-5 shrink-0",
+                journey.stage === "attention" ? "text-warning" : journey.stage === "active" ? "text-success" : journey.stage === "ready" ? "text-primary" : "text-muted-foreground",
+              )}
+              aria-hidden="true"
+            />
+            {stage.headline}
+          </p>
+          <p className="mt-1.5 text-sm text-muted-foreground">{journeyLede(journey, status)}</p>
+          {actionResult && (
+            <div className="mt-3">
+              <InlineFeedback tone={actionResult.tone}>{actionResult.text}</InlineFeedback>
+            </div>
+          )}
+        </div>
+
+        {intro && (
+          <ul className="mt-4 grid gap-2.5 sm:grid-cols-3">
             {BENEFITS.map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-start gap-2.5 text-sm text-foreground">
                 <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary" aria-hidden="true">
@@ -313,121 +472,24 @@ export function NetworkPrepareSection({
               </li>
             ))}
           </ul>
-          <div className="hidden min-w-0 sm:block" aria-hidden="true">
-            <PreviewCard nickname="" reach={DEFAULT_REACH} place={place} />
-          </div>
-        </div>
-        {actionResult ? (
-          <div className="mt-4" aria-live="polite">
-            <InlineFeedback tone={actionResult.tone}>{actionResult.text}</InlineFeedback>
-          </div>
-        ) : (
-          <p className="mt-4 text-xs text-muted-foreground">A Rede abre em breve. Deixe seu perfil pronto agora.</p>
         )}
+
+        <ol className="mt-5 border-t border-border/60 pt-5" aria-label="Etapas para participar da Rede">
+          {journey.steps.map((step, index) => (
+            <JourneyStep
+              key={step.id}
+              id={step.id === "documents" ? "documentos-da-rede" : undefined}
+              number={index + 1}
+              title={JOURNEY_STEPS[step.id].title}
+              state={step.state}
+              isCurrent={journey.current === step.id}
+              last={index === journey.steps.length - 1}
+            >
+              {stepBody[step.id]}
+            </JourneyStep>
+          ))}
+        </ol>
       </SettingsCard>
-    );
-  }
-
-  // ---- 3. rascunho salvo ou participação + documentos (CI-01B-3b) ----
-  const checklist = buildChecklist(status);
-  const block = activationBlock(status);
-  const actions = participationActions(status.persistedStatus);
-  const blockId = `${ids}-block`;
-  const participating = phase === "participant";
-  const headline = justSaved
-    ? "Perfil salvo"
-    : status.status === "ACTIVE"
-      ? "Você participa da Rede"
-      : status.status === "PAUSED"
-        ? "Participação pausada"
-        : status.status === "REQUIRES_ATTENTION"
-          ? "Sua participação requer atenção"
-          : "Seu perfil na Rede está pronto";
-  const lede =
-    status.status === "ACTIVE"
-      ? "A descoberta ainda está fechada: ninguém vê seu perfil por enquanto. Você será avisado quando ela abrir."
-      : status.status === "PAUSED"
-        ? "Você não aparece para ninguém enquanto estiver pausado. Suas escolhas continuam guardadas."
-        : status.status === "REQUIRES_ATTENTION"
-          ? "Um documento foi atualizado ou falta um requisito. Enquanto isso, você não aparece na Rede."
-          : block === "DOCUMENTS_IN_REVIEW"
-            ? "Você poderá ativá-lo quando os documentos da Rede forem publicados."
-            : "Registre os documentos abaixo e ative quando quiser.";
-  const footerText =
-    block && actions.some((a) => a === "ACTIVATE" || a === "RESUME")
-      ? ACTIVATION_BLOCK_MESSAGES[block]
-      : participating
-        ? "Descoberta fechada: ninguém vê seu perfil por enquanto."
-        : "Privado e ainda não ativo: ninguém pode ver seu perfil.";
-
-  return (
-    <>
-      <SettingsCard
-        {...CARD}
-        badge={badge}
-        footer={
-          <span id={blockId} className="flex items-center gap-1.5">
-            <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            {footerText}
-          </span>
-        }
-        action={
-          <>
-            <Button type="button" variant="ghost" size="sm" onClick={openEditor} disabled={actionPending}>
-              <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-              Editar
-            </Button>
-            {actions.map((a) => {
-              const gated = a === "ACTIVATE" || a === "RESUME";
-              const disabled = actionPending || (gated && block !== null);
-              const label = runningAction === a ? PARTICIPATION_ACTION_LABELS[a].pending : PARTICIPATION_ACTION_LABELS[a].label;
-              return (
-                <Button
-                  key={a}
-                  type="button"
-                  size="sm"
-                  variant={gated ? "default" : a === "LEAVE" ? "ghost" : "outline"}
-                  disabled={disabled}
-                  aria-describedby={gated && block ? blockId : undefined}
-                  onClick={() => (a === "LEAVE" ? setConfirmLeave(true) : runAction(a))}
-                >
-                  {label}
-                </Button>
-              );
-            })}
-          </>
-        }
-      >
-        <div className="grid gap-5 sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] sm:items-center">
-          <div className="min-w-0" aria-live="polite">
-            <p className="flex items-center gap-2 text-base font-semibold text-foreground">
-              <CheckCircle2
-                className={cn("h-5 w-5 shrink-0", status.status === "REQUIRES_ATTENTION" ? "text-warning" : "text-success")}
-                aria-hidden="true"
-              />
-              {headline}
-            </p>
-            <p className="mt-1.5 text-sm text-muted-foreground">{lede}</p>
-            {actionResult && (
-              <div className="mt-3">
-                <InlineFeedback tone={actionResult.tone}>{actionResult.text}</InlineFeedback>
-              </div>
-            )}
-          </div>
-          <PreviewCard nickname={status.nickname ?? ""} reach={status.reach ?? DEFAULT_REACH} place={place} />
-        </div>
-        <div className="mt-5">
-          <CompactChecklist items={checklist} onEditProfile={openEditor} />
-        </div>
-      </SettingsCard>
-
-      <NetworkDocumentsCard
-        status={status}
-        onStatus={(next) => {
-          setStatus(next);
-          setActionResult(null);
-        }}
-      />
 
       <Dialog open={confirmLeave} onOpenChange={(open) => !actionPending && setConfirmLeave(open)}>
         <DialogContent>
@@ -455,6 +517,76 @@ export function NetworkPrepareSection({
     </>
   );
 }
+
+const STEP_STATUS_LABEL: Record<JourneyStepState, string | null> = {
+  done: "Concluída",
+  current: "Próxima ação",
+  waiting: "Aguardando publicação",
+  upcoming: null,
+};
+
+/** Uma etapa da jornada: marcador numerado ligado ao próximo, título com estado e o conteúdo da etapa. */
+function JourneyStep({
+  id,
+  number,
+  title,
+  state,
+  isCurrent,
+  last,
+  children,
+}: {
+  id?: string;
+  number: number;
+  title: string;
+  state: JourneyStepState;
+  isCurrent: boolean;
+  last: boolean;
+  children: React.ReactNode;
+}) {
+  const label = STEP_STATUS_LABEL[state];
+  return (
+    <li id={id} className="relative scroll-mt-24 flex gap-3.5 pb-6 last:pb-0 sm:gap-4" aria-current={isCurrent ? "step" : undefined}>
+      {!last && (
+        <span
+          className={cn("absolute left-[13px] top-8 bottom-1 w-px", state === "done" ? "bg-success/40" : "bg-border")}
+          aria-hidden="true"
+        />
+      )}
+      <span
+        className={cn(
+          "relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold tabular-nums",
+          state === "done" && "border-success/40 bg-success/10 text-success",
+          state === "current" && "border-primary bg-primary text-primary-foreground shadow-[0_0_0_4px] shadow-primary/15",
+          state === "waiting" && "border-border bg-surface-muted text-muted-foreground",
+          state === "upcoming" && "border-border bg-surface text-muted-foreground",
+        )}
+        aria-hidden="true"
+      >
+        {state === "done" ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : state === "waiting" ? <Clock className="h-3.5 w-3.5" /> : number}
+      </span>
+      <div className="min-w-0 flex-1 pt-0.5">
+        <h3 className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+          <span className={cn("text-sm font-semibold", state === "upcoming" ? "text-muted-foreground" : "text-foreground")}>
+            <span className="sr-only">{`Etapa ${number}: `}</span>
+            {title}
+          </span>
+          {label && (
+            <span
+              className={cn(
+                "text-xs font-medium",
+                state === "done" ? "text-success" : state === "current" ? "text-primary-ink" : "text-muted-foreground",
+              )}
+            >
+              {label}
+            </span>
+          )}
+        </h3>
+        <div className="mt-2">{children}</div>
+      </div>
+    </li>
+  );
+}
+
 
 /** Como outros participantes verão o titular: só apelido, município/UF e alcance (§5.2). */
 function PreviewCard({
@@ -497,46 +629,6 @@ function PreviewCard({
         <span className="font-medium text-foreground">{REACH_LABELS[reach].title}</span>
       </div>
     </div>
-  );
-}
-
-function CompactChecklist({ items, onEditProfile }: { items: ChecklistItem[]; onEditProfile: () => void }) {
-  const ids = useId();
-  const todo = items.filter((i) => i.state === "todo");
-  const waiting = items.some((i) => i.state === "waiting");
-  return (
-    <section aria-labelledby={`${ids}-title`} className="border-t border-border/60 pt-4">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h3 id={`${ids}-title`} className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          Para ativar
-        </h3>
-        <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-          {items.map((item) => (
-            <li key={item.id} className="flex items-center gap-1.5 text-sm" title={item.detail}>
-              {item.state === "done" ? (
-                <Check className="h-3.5 w-3.5 text-success" strokeWidth={3} aria-hidden="true" />
-              ) : item.state === "waiting" ? (
-                <Clock className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
-              ) : (
-                <span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true" />
-              )}
-              <span className={item.state === "done" ? "text-muted-foreground" : "text-foreground"}>{item.short}</span>
-              <span className="sr-only">
-                {item.state === "done" ? ": concluído" : item.state === "waiting" ? ": em preparação pelo MMKYU" : ": pendente"}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
-      {(todo.length > 0 || waiting) && (
-        <div className="mt-2 space-y-1.5 text-xs text-muted-foreground">
-          {todo.map((item) => (
-            <PendingAction key={item.id} item={item} onEditProfile={onEditProfile} />
-          ))}
-          {waiting && <p>Os documentos da Rede estão em revisão. A ativação será liberada aqui quando forem publicados.</p>}
-        </div>
-      )}
-    </section>
   );
 }
 
