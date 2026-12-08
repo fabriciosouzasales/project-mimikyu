@@ -180,6 +180,34 @@
   text-wrap: balance;
 }
 
+/* Cabeçalho compacto: "Relatórios" sai do fluxo e flutua no canto superior direito (o grafismo já ocupa
+   esse canto), e o respiro de topo cai para o do palco comum — o título começa logo abaixo da barra
+   superior, sem a faixa vazia que a linha de "Relatórios" + o padding de 2 rem criavam. No celular a
+   cápsula volta ao fluxo (não pode cobrir o título). */
+header.hero {
+  padding-top: 1rem;
+}
+
+.heroBarFloat {
+  position: absolute;
+  top: 1rem;
+  right: 0.5rem;
+  margin: 0;
+}
+
+@media (max-width: 767px) {
+  header.hero {
+    padding-top: 0.75rem;
+  }
+
+  .heroBarFloat {
+    position: relative;
+    top: auto;
+    right: auto;
+    margin-bottom: 0.5rem;
+  }
+}
+
 /* Celular estreito: "Armazenamento" é uma palavra só — o mínimo do módulo
    (2,375 rem) a faria vazar abaixo de ~400 px. Só aí a escala acompanha a
    largura; do tablet para cima, a escala do módulo é a mesma. */

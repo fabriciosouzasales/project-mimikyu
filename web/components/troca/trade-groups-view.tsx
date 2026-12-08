@@ -1,6 +1,11 @@
 "use client";
 
-// CI-02B-4a — "Disponíveis para troca": gestão permanente dos exemplares físicos que o colecionador disponibilizou.
+// CI-02B-4a/4b — páginas de gestão de troca: "Disponíveis para troca" e "Cartas protegidas", a mesma tela com
+// regras próprias por estado (a primeira página feita, CI-02B-4a, é a referência; a 4b só troca textos e ações).
+//
+// Cartas protegidas: sem seleção nem ação em lote; cada exemplar oferece só "Remover proteção" (5419 UNPROTECT,
+// com confirmação). Depois, se a 5419 disser que ele pode ser disponibilizado, a página OFERECE — com confirmação
+// própria — "Disponibilizar para troca"; nunca automaticamente, nunca restaura a proteção.
 //
 // Mesmo palco da Lista de desejos (cabeçalho, indicadores, barra, grade, modo "Selecionar" com barra inferior,
 // estados). Cada cartão é uma carta + variante + idioma; ao abrir, os exemplares físicos aparecem um a um.
@@ -11,11 +16,11 @@
 // Nada é automático e nada fica visível a terceiros (a descoberta da Rede continua fechada).
 
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { AlertCircle, ArrowLeftRight, Check, CheckSquare, Layers, Loader2, LogOut, SearchX, ShieldCheck, X } from "lucide-react";
+import { AlertCircle, ArrowLeftRight, Check, CheckSquare, Layers, Loader2, LogOut, SearchX, ShieldCheck, ShieldOff, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { applyTradeBatch } from "@/app/colecoes/acervo/trade-actions";
+import { applyTradeBatch, readTradeOverview, readTradeStates } from "@/app/colecoes/acervo/trade-actions";
 import { CARD_GRID_SIZES as GRID_SIZES, CardArt } from "@/components/colecoes/acervo/card-art";
 import acervoStyles from "@/components/colecoes/acervo/acervo.module.css";
 import selectionStyles from "@/components/colecoes/acervo/acervo-selection.module.css";
@@ -36,7 +41,9 @@ import {
   type TradeGroupFilters,
   type TradeGroupTotals,
   AVAILABLE_PATH,
-  availableKpis,
+  PROTECTED_PATH,
+  makeAvailableOffer,
+  stateKpis,
   conditionSummary,
   copyLabel,
   effectiveSelection,
@@ -50,7 +57,7 @@ import {
   tradeResultSummary,
   withdrawQuestion,
 } from "@/lib/troca/groups";
-import { type BatchState, type TradeAction, type TradeErrorCode, TRADE_ERROR_MESSAGES, chunk, resultSentence, summarizeRun, tradeLanguageLabel } from "@/lib/troca/trade";
+import { type BatchState, type TradeAction, type TradeErrorCode, type TradeState, TRADE_ERROR_MESSAGES, chunk, resultSentence, summarizeRun, tradeLanguageLabel } from "@/lib/troca/trade";
 import { cn } from "@/lib/utils";
 import { runBatches } from "./trade-controls";
 import { TradeFilterChips, TradeToolbar } from "./trade-toolbar";
@@ -63,7 +70,69 @@ type Bulk = { phase: "confirm" } | { phase: "running"; states: BatchState[]; bat
 
 const NOTICE_MS = 8000;
 
-export function AvailableTradeView({
+type Kind = TradeState;
+const CFG: Record<Kind, {
+  path: string;
+  title: string;
+  lede: string;
+  gridLabel: string;
+  pagesLabel: string;
+  noun: string;
+  copyOne: string;
+  copyMany: string;
+  sheetTitle: string;
+  emptyTitle: string;
+  emptyText: string;
+  since: string;
+}> = {
+  AVAILABLE: {
+    path: AVAILABLE_PATH,
+    title: "Disponíveis para troca",
+    lede: "Os exemplares que você separou para trocar. Só você vê: a Rede ainda não está aberta.",
+    gridLabel: "Suas cartas disponíveis para troca",
+    pagesLabel: "Páginas das cartas disponíveis para troca",
+    noun: "disponível",
+    copyOne: "exemplar disponível",
+    copyMany: "exemplares disponíveis",
+    sheetTitle: "Exemplares para troca",
+    emptyTitle: "Nenhuma carta disponível para troca",
+    emptyText: "No Meu acervo, toque em “Troca” e escolha os exemplares que quer oferecer. Eles aparecem aqui, só para você.",
+    since: "disponível desde",
+  },
+  NOT_NEGOTIABLE: {
+    path: PROTECTED_PATH,
+    title: "Cartas protegidas",
+    lede: "Os exemplares que você marcou para não negociar. Ficam fora da troca até você remover a proteção.",
+    gridLabel: "Suas cartas protegidas",
+    pagesLabel: "Páginas das cartas protegidas",
+    noun: "protegida",
+    copyOne: "exemplar protegido",
+    copyMany: "exemplares protegidos",
+    sheetTitle: "Exemplares protegidos",
+    emptyTitle: "Nenhuma carta protegida",
+    emptyText: "No Meu acervo, em “Troca”, use “Não negociar” num exemplar que você quer manter fora de qualquer troca. Ele aparece aqui.",
+    since: "protegido desde",
+  },
+};
+
+/** Depois de remover a proteção: oferta opcional de disponibilizar, confirmada à parte. */
+type FollowUp = {
+  id: string;
+  who: string;
+  phase: "checking" | "offer" | "confirm" | "running" | "blocked" | "done" | "failed";
+  message?: string;
+};
+
+export function AvailableTradeView(props: Omit<Parameters<typeof TradeGroupsView>[0], "kind">) {
+  return <TradeGroupsView kind="AVAILABLE" {...props} />;
+}
+
+export function ProtectedCardsView(props: Omit<Parameters<typeof TradeGroupsView>[0], "kind">) {
+  return <TradeGroupsView kind="NOT_NEGOTIABLE" {...props} />;
+}
+
+function TradeGroupsView({
+  kind,
   groups,
   totals,
   facets,
@@ -71,6 +140,7 @@ export function AvailableTradeView({
   page,
   totalPages,
 }: {
+  kind: Kind;
   /** `null` = leitura indisponível. */
   groups: TradeGroupView[] | null;
   totals: TradeGroupTotals | null;
@@ -82,12 +152,16 @@ export function AvailableTradeView({
 }) {
   const router = useRouter();
   const [, startRefresh] = useTransition();
-  const scope = tradeGroupsHref(AVAILABLE_PATH, filters, page);
+  const cfg = CFG[kind];
+  /** Seleção e ação em lote só existem em "Disponíveis para troca" (proteção é estritamente individual). */
+  const bulkEnabled = kind === "AVAILABLE";
+  const scope = tradeGroupsHref(cfg.path, filters, page);
   const [selecting, setSelecting] = useState(false);
   const [selection, setSelection] = useState<{ scope: string; ids: CopySelection }>(() => ({ scope, ids: emptyCopySelection() }));
   const [bulk, setBulk] = useState<Bulk | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [openKey, setOpenKey] = useState<string | null>(null);
+  const [followUp, setFollowUp] = useState<FollowUp | null>(null);
   const barRef = useRef<HTMLDivElement>(null);
 
   // Página, busca ou filtro diferentes → seleção recomeça VAZIA (nunca carrega exemplares de outra consulta).
@@ -159,23 +233,53 @@ export function AvailableTradeView({
     }
   }
 
+  // ---- Cartas protegidas: depois de remover a proteção, pergunta à 5419 se ele pode ser disponibilizado.
+  async function afterUnprotect(id: string, who: string) {
+    setFollowUp({ id, who, phase: "checking" });
+    const [states, overview] = await Promise.all([
+      readTradeStates([id]).catch(() => null),
+      readTradeOverview().catch(() => null),
+    ]);
+    const copy = states && states.ok ? (states.states.find((x) => x.id === id) ?? null) : null;
+    const offer = makeAvailableOffer(copy, overview && overview.ok ? overview.overview.canOffer : null);
+    setFollowUp((f) => (f?.id === id ? (offer.offer ? { ...f, phase: "offer" } : { ...f, phase: "blocked", message: offer.reason }) : f));
+  }
+
+  async function makeAvailable(f: FollowUp) {
+    setFollowUp({ ...f, phase: "running" });
+    let r: Awaited<ReturnType<typeof applyTradeBatch>>;
+    try {
+      r = await applyTradeBatch([f.id], "MAKE_AVAILABLE");
+    } catch {
+      r = { ok: false, code: "UNAVAILABLE" };
+    }
+    if (r.ok && r.counts.changed === 1) {
+      setFollowUp({ ...f, phase: "done", message: `${f.who}: disponível para troca.` });
+      refresh();
+    } else {
+      // Segunda operação falhou: ele continua SEM marcação (a proteção nunca é restaurada sozinha).
+      const why = r.ok ? resultSentence("MAKE_AVAILABLE", r.counts) : TRADE_ERROR_MESSAGES[r.code];
+      setFollowUp({ ...f, phase: "failed", message: `${f.who} continua sem marcação (nem protegido, nem disponível). ${why}` });
+    }
+  }
+
   return (
     <div className={acervoStyles.root}>
       <header className={`${acervoStyles.hero} ${colecoesStyles.libraryHero}`}>
         <div className={acervoStyles.stageGlow} aria-hidden="true" />
-        <HeroTrade />
+        {kind === "AVAILABLE" ? <HeroTrade /> : <HeroShield />}
         {hasAny && totalAvailable !== null ? (
           <span className={acervoStyles.numeral} aria-hidden="true">
             {formatCount(totalAvailable)}
           </span>
         ) : null}
         <div className={acervoStyles.heroContent}>
-          <h1 className={acervoStyles.title}>Disponíveis para troca</h1>
-          <p className={acervoStyles.lede}>Os exemplares que você separou para trocar. Só você vê: a Rede ainda não está aberta.</p>
+          <h1 className={acervoStyles.title}>{cfg.title}</h1>
+          <p className={acervoStyles.lede}>{cfg.lede}</p>
         </div>
         {hasAny ? (
           <div className={acervoStyles.heroRow}>
-            <TradeLedger facets={facets} />
+            <TradeLedger facets={facets} kind={kind} />
           </div>
         ) : null}
       </header>
@@ -183,8 +287,8 @@ export function AvailableTradeView({
       <div className={showToolbar ? `${regionStyles.region} ${acervoStyles.workspace}` : regionStyles.region}>
         {showToolbar && facets ? (
           <>
-            <TradeToolbar path={AVAILABLE_PATH} filters={filters} facets={facets} />
-            <TradeFilterChips path={AVAILABLE_PATH} filters={filters} facets={facets} />
+            <TradeToolbar path={cfg.path} filters={filters} facets={facets} />
+            <TradeFilterChips path={cfg.path} filters={filters} facets={facets} />
             {filtered && totals ? (
               // Do conjunto filtrado inteiro (totais da 5421), nunca só da página.
               <p className={acervoStyles.resultCount} aria-live="polite">
@@ -200,7 +304,7 @@ export function AvailableTradeView({
               <AlertCircle className="h-6 w-6" />
             </div>
             <h2 id="troca-erro" className={acervoStyles.stateTitle}>
-              {filtered ? "Não foi possível aplicar os filtros agora" : "Não foi possível carregar suas cartas para troca"}
+              {filtered ? "Não foi possível aplicar os filtros agora" : `Não foi possível carregar suas ${kind === "AVAILABLE" ? "cartas para troca" : "cartas protegidas"}`}
             </h2>
             <p className={acervoStyles.stateText}>Nada mudou nas suas cartas. Recarregue a página para tentar de novo.</p>
             <div className={acervoStyles.stateActions}>
@@ -218,11 +322,11 @@ export function AvailableTradeView({
               Nenhum exemplar encontrado
             </h2>
             <p className={acervoStyles.stateText}>
-              {filters.query ? `Nenhuma carta disponível corresponde a “${filters.query}” com esses filtros.` : "Nenhuma carta disponível corresponde a esses filtros."}
+              {filters.query ? `Nenhuma carta ${cfg.noun} corresponde a “${filters.query}” com esses filtros.` : `Nenhuma carta ${cfg.noun} corresponde a esses filtros.`}
             </p>
             <div className={acervoStyles.stateActions}>
               <Button asChild variant="outline" className={acervoStyles.stateAction}>
-                <Link href={AVAILABLE_PATH} scroll={false}>
+                <Link href={cfg.path} scroll={false}>
                   Limpar filtros
                 </Link>
               </Button>
@@ -231,14 +335,12 @@ export function AvailableTradeView({
         ) : list.length === 0 && page === 1 ? (
           <section className={acervoStyles.state} aria-labelledby="troca-vazio">
             <div className={acervoStyles.stateIcon} aria-hidden="true">
-              <ArrowLeftRight className="h-6 w-6" />
+              {kind === "AVAILABLE" ? <ArrowLeftRight className="h-6 w-6" /> : <ShieldCheck className="h-6 w-6" />}
             </div>
             <h2 id="troca-vazio" className={acervoStyles.stateTitle}>
-              Nenhuma carta disponível para troca
+              {cfg.emptyTitle}
             </h2>
-            <p className={acervoStyles.stateText}>
-              No Meu acervo, toque em “Troca” e escolha os exemplares que quer oferecer. Eles aparecem aqui, só para você.
-            </p>
+            <p className={acervoStyles.stateText}>{cfg.emptyText}</p>
             <div className={acervoStyles.stateActions}>
               <Button asChild className={acervoStyles.stateAction}>
                 <Link href="/colecoes/acervo">
@@ -253,16 +355,16 @@ export function AvailableTradeView({
             <h2 id="troca-pagina-vazia" className={acervoStyles.stateTitle}>
               Esta página não tem cartas
             </h2>
-            <p className={acervoStyles.stateText}>Suas cartas para troca mudaram desde a última visita.</p>
+            <p className={acervoStyles.stateText}>Suas cartas mudaram desde a última visita.</p>
             <div className={acervoStyles.stateActions}>
               <Button asChild variant="outline" className={acervoStyles.stateAction}>
-                <Link href={tradeGroupsHref(AVAILABLE_PATH, filters)}>Voltar ao início</Link>
+                <Link href={tradeGroupsHref(cfg.path, filters)}>Voltar ao início</Link>
               </Button>
             </div>
           </section>
         ) : (
           <>
-            {!selecting ? (
+            {bulkEnabled && !selecting ? (
               <div className={wishStyles.selectRow}>
                 <Button variant="outline" size="sm" className={selectionStyles.toggle} onClick={startSelecting}>
                   <CheckSquare className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
@@ -270,12 +372,13 @@ export function AvailableTradeView({
                 </Button>
               </div>
             ) : null}
-            <ul className={acervoStyles.grid} aria-label="Suas cartas disponíveis para troca" data-selecting={selecting || undefined}>
+            <ul className={cn(acervoStyles.grid, !bulkEnabled && "mt-4")} aria-label={cfg.gridLabel} data-selecting={selecting || undefined}>
               {list.map((g) => (
                 <GroupTile
                   key={g.key}
                   group={g}
-                  selecting={selecting}
+                  words={[cfg.copyOne, cfg.copyMany]}
+                  selecting={bulkEnabled && selecting}
                   state={groupSelectionState(selection.ids, g)}
                   onToggle={() => setIds(toggleGroupSelection(selection.ids, g))}
                   onOpen={() => setOpenKey(g.key)}
@@ -283,7 +386,7 @@ export function AvailableTradeView({
               ))}
             </ul>
 
-            {selecting ? (
+            {bulkEnabled && selecting ? (
               <div ref={barRef} tabIndex={-1} role="region" aria-label="Seleção de exemplares" className={selectionStyles.bar}>
                 <div className={selectionStyles.barMain}>
                   <p className={selectionStyles.count} aria-live="polite" aria-atomic="true">
@@ -321,10 +424,10 @@ export function AvailableTradeView({
             ) : null}
 
             {totalPages > 1 ? (
-              <nav className={acervoStyles.pagination} aria-label="Páginas das cartas disponíveis para troca">
+              <nav className={acervoStyles.pagination} aria-label={cfg.pagesLabel}>
                 {page > 1 ? (
                   <Button asChild variant="outline" className="h-11 min-w-11 md:h-9 md:min-w-9">
-                    <Link href={tradeGroupsHref(AVAILABLE_PATH, filters, page - 1)}>Anterior</Link>
+                    <Link href={tradeGroupsHref(cfg.path, filters, page - 1)}>Anterior</Link>
                   </Button>
                 ) : null}
                 <span>
@@ -332,7 +435,7 @@ export function AvailableTradeView({
                 </span>
                 {page < totalPages ? (
                   <Button asChild variant="outline" className="h-11 min-w-11 md:h-9 md:min-w-9">
-                    <Link href={tradeGroupsHref(AVAILABLE_PATH, filters, page + 1)}>Próxima</Link>
+                    <Link href={tradeGroupsHref(cfg.path, filters, page + 1)}>Próxima</Link>
                   </Button>
                 ) : null}
               </nav>
@@ -341,7 +444,7 @@ export function AvailableTradeView({
         )}
       </div>
 
-      <Dialog open={bulk !== null} onOpenChange={(open) => !open && bulk?.phase === "confirm" && setBulk(null)}>
+      <Dialog open={bulkEnabled && bulk !== null} onOpenChange={(open) => !open && bulk?.phase === "confirm" && setBulk(null)}>
         <DialogContent
           hideClose={bulk?.phase === "running"}
           onEscapeKeyDown={(e) => bulk?.phase === "running" && e.preventDefault()}
@@ -375,14 +478,22 @@ export function AvailableTradeView({
 
       {openGroup ? (
         <GroupSheet
+          kind={kind}
           group={openGroup}
           onClose={() => setOpenKey(null)}
-          onDone={(text) => {
-            setNotice({ tone: "success", text });
+          onDone={(text, unprotected) => {
             refresh();
+            if (unprotected) {
+              // Fecha o detalhe para a oferta (opcional) aparecer na página; os irmãos não mudam.
+              setOpenKey(null);
+              setNotice(null);
+              void afterUnprotect(unprotected.id, unprotected.who);
+            } else setNotice({ tone: "success", text });
           }}
         />
       ) : null}
+
+      {followUp ? <FollowUpCard f={followUp} onClose={() => setFollowUp(null)} onAsk={() => setFollowUp({ ...followUp, phase: "confirm" })} onConfirm={() => void makeAvailable(followUp)} onCancel={() => setFollowUp({ ...followUp, phase: "offer" })} /> : null}
 
       {notice ? (
         <div className="pointer-events-none sticky bottom-4 z-20 mt-6 flex justify-center">
@@ -413,12 +524,14 @@ export function AvailableTradeView({
 
 function GroupTile({
   group: g,
+  words,
   selecting,
   state,
   onToggle,
   onOpen,
 }: {
   group: TradeGroupView;
+  words: [string, string];
   selecting: boolean;
   state: "all" | "some" | "none";
   onToggle: () => void;
@@ -428,7 +541,7 @@ function GroupTile({
   const tags = [g.variantLabel, g.rarityName, language].filter(Boolean) as string[];
   const count = g.copyCount;
   const partial = g.copyCount < g.stateCopyCount;
-  const accessible = `${g.cardName} · ${g.caption} · ${tags.join(" · ")} · ${count === 1 ? "1 exemplar" : `${count} exemplares`} (${conditionSummary(g.copies)})`;
+  const accessible = `${g.cardName} · ${g.caption} · ${tags.join(" · ")} · ${count === 1 ? `1 ${words[0]}` : `${count} ${words[1]}`} (${conditionSummary(g.copies)})`;
   const checkboxId = `troca-sel-${g.key}`;
   return (
     <li className={`${acervoStyles.tileSlot} ${wishStyles.wishHost}`} data-selected={(selecting && state !== "none") || undefined}>
@@ -486,9 +599,38 @@ function GroupTile({
 
 // ---------------------------------------------------------------- exemplares de uma carta
 
-type Pending = { id: string; action: Extract<TradeAction, "WITHDRAW" | "PROTECT"> } | null;
+type RowAction = Extract<TradeAction, "WITHDRAW" | "PROTECT" | "UNPROTECT">;
+type Pending = { id: string; action: RowAction } | null;
 
-function GroupSheet({ group: g, onClose, onDone }: { group: TradeGroupView; onClose: () => void; onDone: (text: string) => void }) {
+const ACTION_TEXT: Record<RowAction, { button: string; question: string; note: string; done: string }> = {
+  WITHDRAW: { button: "Retirar", question: "Retirar este exemplar da troca?", note: "Ele continua no seu acervo, sem marcação.", done: "retirado da troca" },
+  PROTECT: {
+    button: "Não negociar",
+    question: "Não negociar este exemplar?",
+    note: "Ele sai da troca e fica protegido como não negociável até você remover a proteção.",
+    done: "protegido (não negociar)",
+  },
+  UNPROTECT: {
+    button: "Remover proteção",
+    question: "Remover a proteção deste exemplar?",
+    note: "Ele fica sem marcação no seu acervo. Remover a proteção NÃO o disponibiliza para troca; isso é outra decisão sua.",
+    done: "sem proteção",
+  },
+};
+
+function GroupSheet({
+  kind,
+  group: g,
+  onClose,
+  onDone,
+}: {
+  kind: Kind;
+  group: TradeGroupView;
+  onClose: () => void;
+  /** `unprotected` só quando a 5419 confirmou a remoção da proteção deste exemplar (abre a oferta opcional). */
+  onDone: (text: string, unprotected?: { id: string; who: string }) => void;
+}) {
+  const cfg = CFG[kind];
   const [pending, setPending] = useState<Pending>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<TradeErrorCode | null>(null);
@@ -508,7 +650,11 @@ function GroupSheet({ group: g, onClose, onDone }: { group: TradeGroupView; onCl
     const who = c ? `${g.cardName} · ${copyLabel(g, c)}` : g.cardName;
     if (r.ok) {
       setPending(null);
-      onDone(r.counts.changed === 1 ? `${who}: ${pending.action === "PROTECT" ? "protegido (não negociar)" : "retirado da troca"}.` : `${who}: ${resultSentence(pending.action, r.counts)}.`);
+      const changed = r.counts.changed === 1;
+      onDone(
+        changed ? `${who}: ${ACTION_TEXT[pending.action].done}.` : `${who}: ${resultSentence(pending.action, r.counts)}.`,
+        changed && pending.action === "UNPROTECT" ? { id: pending.id, who } : undefined,
+      );
     } else setError(r.code);
   }
 
@@ -523,7 +669,7 @@ function GroupSheet({ group: g, onClose, onDone }: { group: TradeGroupView; onCl
           onPointerDownOutside={(e) => busy && e.preventDefault()}
         >
           <div className={acervoStyles.drawerHeader}>
-            <DialogPrimitive.Title className="text-sm font-medium text-foreground">Exemplares para troca</DialogPrimitive.Title>
+            <DialogPrimitive.Title className="text-sm font-medium text-foreground">{cfg.sheetTitle}</DialogPrimitive.Title>
             <DialogPrimitive.Close
               className="flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:h-9 md:w-9"
               aria-label="Fechar"
@@ -545,7 +691,7 @@ function GroupSheet({ group: g, onClose, onDone }: { group: TradeGroupView; onCl
                   {[g.variantLabel, g.rarityName, tradeLanguageLabel(g.language)].filter(Boolean).join(" · ")}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {g.copyCount === 1 ? "1 exemplar disponível" : `${g.copyCount} exemplares disponíveis`}
+                  {g.copyCount === 1 ? `1 ${cfg.copyOne}` : `${g.copyCount} ${cfg.copyMany}`}
                   {g.copyCount < g.stateCopyCount ? ` neste filtro (${g.stateCopyCount} no total)` : ""}
                 </p>
               </div>
@@ -557,6 +703,8 @@ function GroupSheet({ group: g, onClose, onDone }: { group: TradeGroupView; onCl
               {g.copies.map((c) => (
                 <CopyRow
                   key={c.id}
+                  actions={kind === "AVAILABLE" ? ["WITHDRAW", "PROTECT"] : ["UNPROTECT"]}
+                  since={cfg.since}
                   group={g}
                   copy={c}
                   pending={pending?.id === c.id ? pending.action : null}
@@ -582,6 +730,8 @@ function GroupSheet({ group: g, onClose, onDone }: { group: TradeGroupView; onCl
 }
 
 function CopyRow({
+  actions,
+  since: sinceLabel,
   group: g,
   copy: c,
   pending,
@@ -590,11 +740,13 @@ function CopyRow({
   onCancel,
   onConfirm,
 }: {
+  actions: RowAction[];
+  since: string;
   group: TradeGroupView;
   copy: TradeGroupCopy;
-  pending: "WITHDRAW" | "PROTECT" | null;
+  pending: RowAction | null;
   busy: boolean;
-  onAsk: (action: "WITHDRAW" | "PROTECT") => void;
+  onAsk: (action: RowAction) => void;
   onCancel: () => void;
   onConfirm: () => void;
 }) {
@@ -608,32 +760,29 @@ function CopyRow({
           <p className="text-sm font-medium text-foreground">{label}</p>
           <p className="text-xs text-muted-foreground">
             {condition?.name ?? c.condition}
-            {since ? ` · disponível desde ${since}` : ""}
+            {since ? ` · ${sinceLabel} ${since}` : ""}
           </p>
         </div>
         {pending === null ? (
           <div className="flex gap-1">
-            <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => onAsk("WITHDRAW")} aria-label={`Retirar da troca: ${g.cardName} · ${label}`}>
-              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">Retirar</span>
-            </Button>
-            <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => onAsk("PROTECT")} aria-label={`Não negociar: ${g.cardName} · ${label}`}>
-              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">Não negociar</span>
-            </Button>
+            {actions.map((a) => {
+              const Icon = a === "WITHDRAW" ? LogOut : a === "PROTECT" ? ShieldCheck : ShieldOff;
+              return (
+                <Button key={a} type="button" size="sm" variant="ghost" disabled={busy} onClick={() => onAsk(a)} aria-label={`${ACTION_TEXT[a].button}: ${g.cardName} · ${label}`}>
+                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className={a === "UNPROTECT" ? undefined : "hidden sm:inline"}>{ACTION_TEXT[a].button}</span>
+                </Button>
+              );
+            })}
           </div>
         ) : null}
       </div>
       {pending !== null ? (
         <div className="mt-2 rounded-lg border border-border bg-surface-muted/40 p-3" role="group" aria-label="Confirmar">
-          <p className="text-sm font-medium text-foreground">
-            {pending === "WITHDRAW" ? "Retirar este exemplar da troca?" : "Não negociar este exemplar?"}
-          </p>
+          <p className="text-sm font-medium text-foreground">{ACTION_TEXT[pending].question}</p>
           <p className="mt-1 text-xs text-muted-foreground">
             {g.cardName} · {g.caption} · {tradeLanguageLabel(g.language)} · {label}.{" "}
-            {pending === "WITHDRAW"
-              ? "Ele continua no seu acervo, sem marcação."
-              : "Ele sai da troca e fica protegido como não negociável até você remover a proteção."}
+            {ACTION_TEXT[pending].note}
           </p>
           <div className="mt-2 flex justify-end gap-2">
             <Button type="button" size="sm" variant="outline" disabled={busy} onClick={onCancel}>
@@ -641,7 +790,7 @@ function CopyRow({
             </Button>
             <Button type="button" size="sm" disabled={busy} aria-busy={busy || undefined} onClick={onConfirm}>
               {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : null}
-              {pending === "WITHDRAW" ? "Retirar" : "Não negociar"}
+              {ACTION_TEXT[pending].button}
             </Button>
           </div>
         </div>
@@ -657,10 +806,10 @@ function formatDate(iso: string): string | null {
 
 // ---------------------------------------------------------------- cabeçalho
 
-function TradeLedger({ facets }: { facets: TradeFacets | null }) {
+function TradeLedger({ facets, kind }: { facets: TradeFacets | null; kind: Kind }) {
   return (
-    <dl className={acervoStyles.ledger} aria-label="Resumo das cartas disponíveis para troca">
-      {availableKpis(facets).map((kpi) => (
+    <dl className={acervoStyles.ledger} aria-label={`Resumo: ${CFG[kind].title}`}>
+      {stateKpis(facets, kind).map((kpi) => (
         <div
           key={kpi.key}
           className={[acervoStyles.ledgerItem, kpi.lead ? acervoStyles.ledgerLead : "", kpi.value === null ? favStyles.ledgerPending : ""].filter(Boolean).join(" ")}
@@ -696,6 +845,93 @@ function HeroTrade() {
         <path d="M346 14l12 12-16 6" />
         <path d="M300 282c-40 18-86 18-124-4" />
         <path d="M186 290l-12-12 16-6" />
+      </g>
+    </svg>
+  );
+}
+
+/** Cartas protegidas: depois de remover a proteção, a oferta (opcional, confirmada à parte) de disponibilizar. */
+function FollowUpCard({
+  f,
+  onClose,
+  onAsk,
+  onConfirm,
+  onCancel,
+}: {
+  f: FollowUp;
+  onClose: () => void;
+  onAsk: () => void;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const tone = f.phase === "failed" ? "error" : "success";
+  return (
+    <div className="pointer-events-none sticky bottom-4 z-20 mt-6 flex justify-center">
+      <div className="pointer-events-auto max-w-md bg-surface shadow-lg" role={f.phase === "failed" ? "alert" : "status"} aria-live="polite">
+        <InlineFeedback tone={tone}>
+          <span className={wishStyles.notice}>
+            <span className="flex flex-col gap-2">
+              {f.phase === "done" || f.phase === "failed" ? (
+                <span>{f.message}</span>
+              ) : (
+                <span>
+                  {f.who}: proteção removida. Ele está sem marcação no seu acervo — não foi disponibilizado.
+                </span>
+              )}
+              {f.phase === "checking" ? (
+                <span className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                  Conferindo se ele pode ser disponibilizado…
+                </span>
+              ) : null}
+              {f.phase === "blocked" ? <span className="text-xs text-muted-foreground">{f.message}</span> : null}
+              {f.phase === "offer" ? (
+                <span>
+                  <Button type="button" size="sm" variant="outline" onClick={onAsk}>
+                    <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    Disponibilizar para troca…
+                  </Button>
+                </span>
+              ) : null}
+              {f.phase === "confirm" || f.phase === "running" ? (
+                <span className="rounded-lg border border-border bg-surface-muted/40 p-3" role="group" aria-label="Confirmar disponibilização">
+                  <span className="block text-sm font-medium text-foreground">Disponibilizar este exemplar para troca?</span>
+                  <span className="mt-1 block text-xs text-muted-foreground">
+                    Ele passa a aparecer em Disponíveis para troca, só para você — a Rede ainda não está aberta. Você pode retirar
+                    quando quiser.
+                  </span>
+                  <span className="mt-2 flex justify-end gap-2">
+                    <Button type="button" size="sm" variant="outline" disabled={f.phase === "running"} onClick={onCancel}>
+                      Agora não
+                    </Button>
+                    <Button type="button" size="sm" disabled={f.phase === "running"} aria-busy={f.phase === "running" || undefined} onClick={onConfirm}>
+                      {f.phase === "running" ? <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" /> : null}
+                      Disponibilizar
+                    </Button>
+                  </span>
+                </span>
+              ) : null}
+            </span>
+            {f.phase !== "running" && f.phase !== "checking" ? (
+              <Button type="button" variant="ghost" size="icon-sm" aria-label="Fechar aviso" title="Fechar" onClick={onClose}>
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </Button>
+            ) : null}
+          </span>
+        </InlineFeedback>
+      </div>
+    </div>
+  );
+}
+
+/** Elemento cenográfico de Cartas protegidas: uma carta com um escudo, em traço fino (mesma família das demais). */
+function HeroShield() {
+  return (
+    <svg className={colecoesStyles.heroShelf} viewBox="0 0 520 300" fill="none" aria-hidden="true" focusable="false">
+      <g stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round">
+        <rect x="196" y="40" width="150" height="208" rx="12" transform="rotate(-6 271 144)" />
+        <path d="M352 96l46 16v38c0 34-22 58-46 68-24-10-46-34-46-68v-38z" />
+        <path d="M334 152l14 14 26-30" />
       </g>
     </svg>
   );

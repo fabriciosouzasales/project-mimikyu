@@ -4,6 +4,7 @@ import { cardFrontUrl } from "@/lib/colecoes/acervo";
 import { readRarityCatalog } from "@/lib/reports/distribution-queries";
 import { readInventoryItems } from "@/lib/reports/acervo-set-inventory-queries";
 import { createClient } from "@/lib/supabase/server";
+import { type CopyTradeState, parseTradeStates } from "@/lib/troca/groups";
 import {
   type BatchCounts,
   type CandidateRow,
@@ -118,6 +119,17 @@ export async function applyTradeBatch(ids: string[], action: TradeAction): Promi
   if (!counts) return fail("TRADE_COUNT_MISMATCH");
   console.info(JSON.stringify({ scope: "troca.write", action, ms: Date.now() - startedAt, requested: counts.requested, changed: counts.changed, ineligible: counts.ineligible }));
   return { ok: true, counts };
+}
+
+/** Estado de exemplares segundo a 5419 (`get_my_trade_states`): estado e motivo de bloqueio; alheios não voltam. */
+export async function readTradeStates(ids: string[]): Promise<{ ok: true; states: CopyTradeState[] } | Fail> {
+  const valid = validIds(ids, TRADE_BATCH_MAX);
+  if (!valid) return fail("INVALID_BATCH");
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("get_my_trade_states", { p_physical_card_ids: valid });
+  if (error) return fail(error.message);
+  const states = parseTradeStates(data);
+  return states ? { ok: true, states } : fail(null);
 }
 
 export async function dismissTradeRevocations(ids: string[] | null): Promise<{ ok: true; dismissed: number } | Fail> {

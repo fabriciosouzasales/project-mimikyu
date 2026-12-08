@@ -8,8 +8,7 @@
 // novo só os lotes pendentes. A descoberta da Rede continua fechada (o painel diz isso, não muda isso).
 
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import Link from "next/link";
-import { AlertTriangle, ArrowLeftRight, ArrowUpRight, Check, ChevronDown, Loader2, Lock, ShieldCheck, X } from "lucide-react";
+import { AlertTriangle, ArrowLeftRight, Check, ChevronDown, Loader2, Lock, ShieldCheck, X } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   applyTradeBatch,
@@ -66,7 +65,6 @@ import {
   tradeLanguageLabel,
   uniqueById,
 } from "@/lib/troca/trade";
-import { AVAILABLE_PATH } from "@/lib/troca/groups";
 import { ConditionChips, FilterPicker, runBatches } from "@/components/troca/trade-controls";
 import { CardArt } from "./card-art";
 import styles from "./acervo.module.css";
@@ -152,8 +150,9 @@ function TradePanel({ onClose }: { onClose: () => void }) {
 
   const tabs: Array<{ id: Tab; label: string; count: number | null }> = [
     { id: "prepare", label: "Preparar", count: null },
-    { id: "AVAILABLE", label: "Disponíveis", count: overview?.available ?? null },
-    { id: "NOT_NEGOTIABLE", label: "Protegidos", count: overview?.notNegotiable ?? null },
+    // Sem contagem nas abas Disponíveis e Protegidos (pedido do proprietário): os números ficam no conteúdo de cada aba.
+    { id: "AVAILABLE", label: "Disponíveis", count: null },
+    { id: "NOT_NEGOTIABLE", label: "Protegidos", count: null },
     { id: "notices", label: "Avisos", count: overview?.revocations ?? null },
   ];
 
@@ -179,55 +178,63 @@ function TradePanel({ onClose }: { onClose: () => void }) {
             </DialogPrimitive.Close>
           </div>
 
-          <div role="tablist" aria-label="Seções da troca" className="flex gap-1 overflow-x-auto border-b border-border px-3 pt-2">
-            {tabs.map((t) =>
-              t.id === "AVAILABLE" ? (
-                // CI-02B-4a (D2): "Disponíveis" virou a página do menu Coleções; o acesso fica aqui, com a contagem.
-                <Link
-                  key={t.id}
-                  href={AVAILABLE_PATH}
-                  aria-disabled={locked || undefined}
-                  onClick={(e) => locked && e.preventDefault()}
-                  className={cn(
-                    "-mb-px flex min-h-11 items-center gap-1.5 whitespace-nowrap border-b-2 border-transparent px-3 text-sm text-muted-foreground transition-colors hover:text-foreground md:min-h-9 aria-disabled:pointer-events-none aria-disabled:opacity-40",
-                  )}
-                >
-                  {t.label}
-                  {t.count !== null && t.count > 0 ? <span className="rounded-full bg-surface-muted px-1.5 text-xs tabular-nums">{formatCount(t.count)}</span> : null}
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span className="sr-only">(abre a página Disponíveis para troca)</span>
-                </Link>
-              ) : (
+          {/* Quatro abas internas (CI-02B-2), em grade de 4 colunas: cabem na largura do painel, sem rolagem na barra.
+              Só Avisos tem contagem (selo a partir de sm; ponto no celular); Disponíveis e Protegidos mostram os números
+              no próprio conteúdo. Teclado: setas, Home e End (padrão de abas do WAI-ARIA). */}
+          <div
+            role="tablist"
+            aria-label="Seções da troca"
+            className="grid grid-cols-4 border-b border-border px-2 pt-1 sm:px-3"
+            onKeyDown={(e) => {
+              const i = tabs.findIndex((t) => t.id === tab);
+              const next =
+                e.key === "ArrowRight" ? (i + 1) % tabs.length : e.key === "ArrowLeft" ? (i - 1 + tabs.length) % tabs.length : e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : -1;
+              if (next < 0 || locked) return;
+              e.preventDefault();
+              setTab(tabs[next]!.id);
+              document.getElementById(`troca-aba-${tabs[next]!.id}`)?.focus();
+            }}
+          >
+            {tabs.map((t) => (
               <button
                 key={t.id}
+                id={`troca-aba-${t.id}`}
                 type="button"
                 role="tab"
                 aria-selected={tab === t.id}
+                aria-controls="troca-aba-conteudo"
+                tabIndex={tab === t.id ? 0 : -1}
                 disabled={locked && tab !== t.id}
                 onClick={() => setTab(t.id)}
+                aria-label={t.count !== null && t.count > 0 ? `${t.label} (${formatCount(t.count)})` : undefined}
                 className={cn(
-                  "-mb-px flex min-h-11 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-sm transition-colors md:min-h-9 disabled:opacity-40",
+                  "-mb-px flex min-h-11 min-w-0 items-center justify-center gap-1.5 border-b-2 px-1 text-[0.8125rem] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:opacity-40 sm:text-sm md:min-h-10",
                   tab === t.id ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
                 )}
               >
-                {t.label}
+                <span className="truncate">{t.label}</span>
                 {t.count !== null && t.count > 0 ? (
-                  <span className={cn("rounded-full px-1.5 text-xs tabular-nums", t.id === "notices" ? "bg-primary/15 text-primary-ink" : "bg-surface-muted")}>
-                    {formatCount(t.count)}
-                  </span>
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className={cn("hidden shrink-0 rounded-full px-1.5 text-xs tabular-nums sm:inline", t.id === "notices" ? "bg-primary/15 text-primary-ink" : "bg-surface-muted")}
+                    >
+                      {formatCount(t.count)}
+                    </span>
+                    {t.id === "notices" ? <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary sm:hidden" /> : null}
+                  </>
                 ) : null}
               </button>
-              ),
-            )}
+            ))}
           </div>
 
-          <div className={cn(styles.drawerBody, "flex flex-col gap-4")}>
+          <div id="troca-aba-conteudo" role="tabpanel" aria-labelledby={`troca-aba-${tab}`} className={cn(styles.drawerBody, "flex flex-col gap-4")}>
             {overviewError && !overview ? (
               <ErrorBox code={overviewError} onRetry={() => void refreshOverview()} />
             ) : !overview ? (
               <LoadingLine text="Carregando seu acervo…" />
             ) : tab === "prepare" ? (
-              <PrepareFlow overview={overview} onChanged={refreshOverview} setLocked={setLocked} rarities={rarities} />
+              <PrepareFlow overview={overview} onChanged={refreshOverview} setLocked={setLocked} onSeeAvailable={() => setTab("AVAILABLE")} rarities={rarities} />
             ) : tab === "notices" ? (
               <NoticesTab key="notices" onChanged={refreshOverview} />
             ) : (
@@ -254,11 +261,13 @@ function PrepareFlow({
   overview,
   onChanged,
   setLocked,
+  onSeeAvailable,
   rarities,
 }: {
   overview: TradeOverview;
   onChanged: () => Promise<void>;
   setLocked: (v: boolean) => void;
+  onSeeAvailable: () => void;
   rarities: RarityState;
 }) {
   const [strategy, setStrategy] = useState<TradeStrategy>("KEEP_ONE");
@@ -431,8 +440,8 @@ function PrepareFlow({
         onRetry={() => void run(step.summary.remainingIds, step.summary)}
         onRefresh={() => void startPreview()}
         primary={
-          <Button asChild>
-            <Link href={AVAILABLE_PATH}>Ver disponíveis</Link>
+          <Button type="button" onClick={onSeeAvailable}>
+            Ver disponíveis
           </Button>
         }
         onDone={() => {

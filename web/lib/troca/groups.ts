@@ -11,6 +11,7 @@ import { CARD_CONDITION_CODES, cardConditionLabel } from "../colecoes/card-condi
 import type { TradeState } from "./trade.ts";
 
 export const AVAILABLE_PATH = "/colecoes/disponiveis-para-troca";
+export const PROTECTED_PATH = "/colecoes/cartas-protegidas";
 export const TRADE_GROUPS_PAGE_SIZE = 60;
 export const TRADE_SEARCH_MAX = 100;
 /** Maior página que a 5421 aceita (p_offset ≤ 100000). */
@@ -253,14 +254,20 @@ export function copyLabel(g: TradeGroup, c: TradeGroupCopy): string {
 export type TradeKpi = { key: string; value: number | null; name: string; hint: string; lead?: boolean };
 
 /** Indicadores do estado inteiro (facetas da 5421), não da página nem do filtro. */
-export function availableKpis(f: TradeFacets | null): TradeKpi[] {
+export function stateKpis(f: TradeFacets | null, state: TradeState): TradeKpi[] {
   const plural = (n: number | null, one: string, many: string) => (n === 1 ? one : many);
+  const lead =
+    state === "AVAILABLE"
+      ? { one: "Exemplar disponível", many: "Exemplares disponíveis", hint: "físicos, para troca" }
+      : { one: "Exemplar protegido", many: "Exemplares protegidos", hint: "físicos, não negociáveis" };
   return [
-    { key: "copies", value: f?.copies ?? null, name: plural(f?.copies ?? null, "Exemplar disponível", "Exemplares disponíveis"), hint: f ? "físicos, para troca" : "indisponível agora", lead: true },
+    { key: "copies", value: f?.copies ?? null, name: plural(f?.copies ?? null, lead.one, lead.many), hint: f ? lead.hint : "indisponível agora", lead: true },
     { key: "cards", value: f?.cards ?? null, name: plural(f?.cards ?? null, "Carta", "Cartas"), hint: f ? `${f.groups} ${f.groups === 1 ? "variante e idioma" : "variantes e idiomas"}` : "indisponível agora" },
     { key: "sets", value: f?.sets ?? null, name: plural(f?.sets ?? null, "Set", "Sets"), hint: f ? "diferentes" : "indisponível agora" },
   ];
 }
+
+export const availableKpis = (f: TradeFacets | null): TradeKpi[] => stateKpis(f, "AVAILABLE");
 
 export function tradeResultSummary(totals: TradeGroupTotals, format: (n: number) => string = String): string {
   if (totals.groups === 0) return "Nenhum exemplar encontrado";
@@ -309,4 +316,40 @@ export function effectiveSelection(sel: CopySelection, groups: readonly TradeGro
 
 export function withdrawQuestion(n: number): string {
   return n === 1 ? "Retirar 1 exemplar da troca?" : `Retirar ${n} exemplares da troca?`;
+}
+
+// ---------------------------------------------------------------- depois de remover a proteção (Cartas protegidas)
+
+/** Estado de um exemplar segundo a 5419 (`get_my_trade_states`): a única fonte de elegibilidade. */
+export type CopyTradeState = { id: string; state: "NONE" | "AVAILABLE" | "NOT_NEGOTIABLE"; blockedBy: "NOT_NEGOTIABLE" | "COLLECTION" | "BINDER" | null };
+
+export function parseTradeStates(rows: unknown): CopyTradeState[] | null {
+  if (!Array.isArray(rows)) return null;
+  const out: CopyTradeState[] = [];
+  for (const r of rows as Record<string, unknown>[]) {
+    const id = str(r?.physical_card_id);
+    const state = r?.state;
+    const blocked = r?.blocked_by ?? null;
+    if (!id || !UUID.test(id) || (state !== "NONE" && state !== "AVAILABLE" && state !== "NOT_NEGOTIABLE")) return null;
+    if (blocked !== null && blocked !== "NOT_NEGOTIABLE" && blocked !== "COLLECTION" && blocked !== "BINDER") return null;
+    out.push({ id: id.toLowerCase(), state, blockedBy: blocked });
+  }
+  return out;
+}
+
+/**
+ * Oferta opcional "Disponibilizar para troca" depois de remover a proteção. Não cria regra própria: só repete o que a
+ * 5419 já informou (estado do exemplar, motivo de bloqueio e `can_offer` da visão geral). Na dúvida (leitura
+ * ausente), NÃO oferece. A gravação continua passando pela 5419, que revalida tudo.
+ */
+export type MakeAvailableOffer = { offer: true } | { offer: false; reason: string };
+
+export function makeAvailableOffer(copy: CopyTradeState | null | undefined, canOffer: boolean | null): MakeAvailableOffer {
+  if (!copy || canOffer === null) return { offer: false, reason: "Não conseguimos confirmar agora se ele pode ser disponibilizado. Você pode fazer isso depois pelo Meu acervo." };
+  if (copy.state === "AVAILABLE") return { offer: false, reason: "Ele já está disponível para troca." };
+  if (copy.state === "NOT_NEGOTIABLE") return { offer: false, reason: "Ele continua protegido." };
+  if (copy.blockedBy === "COLLECTION") return { offer: false, reason: "Ele está numa coleção; exemplares organizados não entram na troca." };
+  if (copy.blockedBy === "BINDER") return { offer: false, reason: "Ele está num fichário; exemplares organizados não entram na troca." };
+  if (!canOffer) return { offer: false, reason: "Disponibilizar cartas para troca é exclusivo para maiores de 18 anos." };
+  return { offer: true };
 }

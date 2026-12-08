@@ -3,6 +3,10 @@ import { test } from "node:test";
 import {
   AVAILABLE_PATH,
   NO_TRADE_GROUP_FILTERS,
+  PROTECTED_PATH,
+  makeAvailableOffer,
+  parseTradeStates,
+  stateKpis,
   TRADE_GROUPS_MAX_PAGE,
   availableKpis,
   conditionSummary,
@@ -189,4 +193,50 @@ test("nada automático: consulta e filtros não geram seleção nem ação; cada
   assert.equal(new Set([a, b, c, AVAILABLE_PATH]).size, 4); // mudar filtro ou página muda o escopo → seleção recomeça vazia
   const p = parseTradeGroups([row(1, "pt-BR", [[1, "NM"]])])!;
   assert.equal(effectiveSelection(emptyCopySelection(), p.groups).length, 0);
+});
+
+// ---------------------------------------------------------------- CI-02B-4b: Cartas protegidas
+
+test("protegidos: mesma consulta da 5421 com o outro estado; página e filtros na URL da página nova", () => {
+  const f = { ...NO_TRADE_GROUP_FILTERS, query: "swsh095", conditions: ["NM", "DMG"] };
+  assert.equal(tradeGroupsHref(PROTECTED_PATH, f, 2), `${PROTECTED_PATH}?q=swsh095&condicao=NM%2CDMG&pagina=2`);
+  const args = tradeGroupArgs("NOT_NEGOTIABLE", f, 2);
+  assert.equal(args.p_state, "NOT_NEGOTIABLE");
+  assert.equal(args.p_offset, 60);
+  const p = parseTradeGroups([row(1, "pt-BR", [[1, "NM"], [2, "DMG"]], { state_copy_count: 3 })])!;
+  assert.equal(p.groups[0]!.copies.length, 2); // vários exemplares físicos do mesmo grupo, cada um com a sua ação
+  assert.equal(conditionSummary(p.groups[0]!.copies), "1 NM · 1 DM");
+});
+
+test("indicadores dos protegidos", () => {
+  const f = parseTradeFacets({ copies: 1, groups: 1, cards: 1, sets: 1, card_sets: [], languages: [], rarities: [], conditions: [] })!;
+  assert.deepEqual(stateKpis(f, "NOT_NEGOTIABLE").map((k) => [k.name, k.value]), [["Exemplar protegido", 1], ["Carta", 1], ["Set", 1]]);
+  assert.equal(stateKpis(null, "NOT_NEGOTIABLE")[0]!.name, "Exemplares protegidos");
+});
+
+test("estados da 5419: leitura estrita (formato inesperado não vira oferta)", () => {
+  assert.deepEqual(parseTradeStates([{ physical_card_id: uuid(1).toUpperCase(), state: "NONE", blocked_by: null }]), [{ id: uuid(1), state: "NONE", blockedBy: null }]);
+  assert.equal(parseTradeStates([{ physical_card_id: uuid(1), state: "LIVRE", blocked_by: null }]), null);
+  assert.equal(parseTradeStates([{ physical_card_id: uuid(1), state: "NONE", blocked_by: "OUTRO" }]), null);
+  assert.equal(parseTradeStates(null), null);
+});
+
+test("depois de remover a proteção: oferta só quando a 5419 confirma (livre, sem marcação, titular adulto)", () => {
+  const free = { id: uuid(1), state: "NONE" as const, blockedBy: null };
+  assert.deepEqual(makeAvailableOffer(free, true), { offer: true });
+  // nunca oferece na dúvida, nem em estado/bloqueio que a 5419 recusaria
+  for (const [copy, adult] of [
+    [null, true],
+    [free, null],
+    [free, false],
+    [{ ...free, blockedBy: "COLLECTION" as const }, true],
+    [{ ...free, blockedBy: "BINDER" as const }, true],
+    [{ ...free, state: "NOT_NEGOTIABLE" as const, blockedBy: "NOT_NEGOTIABLE" as const }, true],
+    [{ ...free, state: "AVAILABLE" as const }, true],
+  ] as const) {
+    const o = makeAvailableOffer(copy, adult);
+    assert.equal(o.offer, false);
+    if (!o.offer) assert.ok(o.reason.length > 0);
+  }
+  assert.match((makeAvailableOffer(free, false) as { reason: string }).reason, /maiores de 18/);
 });

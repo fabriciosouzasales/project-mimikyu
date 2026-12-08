@@ -212,7 +212,8 @@ test("menu: afastado da barra de rolagem e das bordas, alinhado ao botão, em qu
 
 test("integração: Relatórios no topo do Acervo, sobreposição comum e cada inventário com leitura e folha próprias", () => {
   const view = read("../../components/colecoes/acervo/acervo-view.tsx");
-  assert.match(view, /<div className=\{styles\.heroBar\}>\s*<AcervoReportsAction totalCopies=\{summary\.totalCopies\} \/>\s*<\/div>[\s\S]*<h1 className=\{styles\.title\}>Meu acervo<\/h1>/);
+  // CI-02B-2: "Troca" entra antes de "Relatórios" na mesma cápsula (leading); o resto da integração não muda.
+  assert.match(view, /<div className=\{styles\.heroBar\}>\s*(?:\{\/\*[^*]*\*\/\}\s*)?<AcervoReportsAction totalCopies=\{summary\.totalCopies\}(?: leading=\{<AcervoTradeTrigger \/>\})? \/>\s*<\/div>[\s\S]*<h1 className=\{styles\.title\}>Meu acervo<\/h1>/);
   const action = read("../../components/reports/acervo-reports-action.tsx");
   assert.match(action, /<ActionCapsule label="Ações do acervo">/);
   assert.match(action, /contextLabel="Do acervo"/);

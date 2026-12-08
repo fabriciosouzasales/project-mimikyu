@@ -25,6 +25,7 @@ import {
   PencilLine,
   RefreshCw,
   ScrollText,
+  ShieldCheck,
   Sparkles,
   Tag,
   Users,
@@ -301,9 +302,11 @@ export const NAV_SECTIONS: NavSection[] = [
       // (C-91–C-102, C-210–C-219). Bookmark, distinto do coração de Favoritos (D7).
       { href: "/colecoes/lista-de-desejos", label: "Lista de desejos", section: "Gerenciar", icon: Bookmark },
       // CI-02B-4a (2026-12-08): exemplares físicos que o colecionador disponibilizou para troca (5419/5421).
-      // Privada — a descoberta da Rede continua fechada. "Cartas protegidas" entra só com a sua página (CI-02B-4b).
+      // Privada — a descoberta da Rede continua fechada.
       { href: "/colecoes/disponiveis-para-troca", label: "Disponíveis para troca", section: "Gerenciar", icon: ArrowLeftRight },
-      { href: "/colecoes/locais", label: "Meus locais", section: "Organizar", icon: MapPin },
+      // CI-02B-4b (2026-12-08): exemplares marcados como não negociáveis; remoção de proteção só individual (5419/5421).
+      { href: "/colecoes/cartas-protegidas", label: "Cartas protegidas", section: "Gerenciar", icon: ShieldCheck },
+      { href: "/colecoes/locais", label: "Armazenamento", section: "Organizar", icon: MapPin },
     ],
   },
 ];

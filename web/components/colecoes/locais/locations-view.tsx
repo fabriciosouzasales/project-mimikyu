@@ -91,7 +91,7 @@ function Header({ action = null, reports = false }: { action?: React.ReactNode; 
       <HeroStorage />
       {/* V1-14 bloco Locais: "Relatórios" no canto superior direito, como em Meu acervo e Minhas coleções. */}
       {reports ? (
-        <div className={acervoStyles.heroBar}>
+        <div className={`${acervoStyles.heroBar} ${styles.heroBarFloat}`}>
           <LocationsReportsAction />
         </div>
       ) : null}
