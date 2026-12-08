@@ -1,0 +1,4 @@
+# CI-02B-4a / 5421 — leitura paginada dos exemplares classificados (STD-005 §3, executor v1.4). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-08-ci-02b4a-trade-groups\CI02B4A_PRE_readonly.sql|b2da48b6774e9dc01823a16395c4e72f8465e8ecf5934f6f832cece41c1bf7dd|gate
+2|database\proposals\2026-12-08-ci-02b4a-trade-groups\5421_create_trade_group_reads.sql|f4a980e6d88faa333614c062e88e9bf16a000ec8a40266cf77356227088b81d2|write
+3|database\proposals\2026-12-08-ci-02b4a-trade-groups\CI02B4A_POST_readonly.sql|ce84ebeb4b4ada2bc2a553e71eb353fd0bb1d814fe449ae2de8489f88507f03c|gate

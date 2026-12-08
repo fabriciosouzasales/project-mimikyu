@@ -1,0 +1,3 @@
+# CI-02B-4a / harness 5907 — validação funcional. Passo 2 termina SEMPRE em erro (sentinela): PASS = SQLSTATE C4AOK. passo|arquivo|sha256|modo
+1|database\proposals\2026-12-08-ci-02b4a-trade-groups\CI02B4A_POST_readonly.sql|ce84ebeb4b4ada2bc2a553e71eb353fd0bb1d814fe449ae2de8489f88507f03c|gate
+2|database\proposals\2026-12-08-ci-02b4a-trade-groups\5907_RUN_ci02b4a_harness_rollback_MGMTAPI.sql|27dacb7bb36cdb3f3c7da34aaebd3fe5b50869d1f4923bd4ee3468e4cfabe069|write
