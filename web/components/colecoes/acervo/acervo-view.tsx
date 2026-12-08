@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AlertTriangle, Box, Globe, Layers, MapPinOff, PackageOpen, SearchX, X } from "lucide-react";
 import { AcervoReportsAction } from "@/components/reports/acervo-reports-action";
+import { AcervoTradeTrigger } from "./trade-panel";
 import { Button } from "@/components/ui/button";
 import {
   type AcervoState,
@@ -176,7 +177,8 @@ export function AcervoView({
             coleção (barra do topo do hero); cápsula de vidro da R1-A, relatório em sobreposição. */}
         {summary && !isEmptyAcervo ? (
           <div className={styles.heroBar}>
-            <AcervoReportsAction totalCopies={summary.totalCopies} />
+            {/* CI-02B-2: "Troca" ao lado de "Relatórios" (painel "Preparar cartas para troca"). */}
+            <AcervoReportsAction totalCopies={summary.totalCopies} leading={<AcervoTradeTrigger />} />
           </div>
         ) : null}
         <div className={styles.heroContent}>
