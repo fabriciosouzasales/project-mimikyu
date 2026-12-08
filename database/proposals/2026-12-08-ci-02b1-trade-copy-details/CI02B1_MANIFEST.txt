@@ -1,0 +1,4 @@
+# CI-02B-1 / 5420 — leitura enriquecida dos exemplares (STD-005 §3, executor v1.4). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-08-ci-02b1-trade-copy-details\CI02B1_PRE_readonly.sql|283ff3836cbacd8a39bffb0510bb60036544db47010c7eb243815fc3e0f1dc65|gate
+2|database\proposals\2026-12-08-ci-02b1-trade-copy-details\5420_create_get_my_trade_copy_details.sql|e05338cbb25185352ea3b46f24d84a0087177999356070470ce26319ca05e1a4|write
+3|database\proposals\2026-12-08-ci-02b1-trade-copy-details\CI02B1_POST_readonly.sql|9b145cdfb473d279061398006c9a94d20409974865a0d5951040d3c06d714a34|gate

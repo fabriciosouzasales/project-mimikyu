@@ -1,0 +1,3 @@
+# CI-02B-1 / harness 5906 — conferência posterior, somente leitura: POST (5420 intacta) → ausência de resíduo do ensaio (trade_5419_md5 comparado entre os dois). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-08-ci-02b1-trade-copy-details\CI02B1_POST_readonly.sql|9b145cdfb473d279061398006c9a94d20409974865a0d5951040d3c06d714a34|gate
+2|database\proposals\2026-12-08-ci-02b1-trade-copy-details\CI02B1_HARNESS_AFTER_readonly.sql|8e8cca5984ab67d148fa4e09a886c24375722d5d2e89ffaa75d3ac8df6562584|gate
