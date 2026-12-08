@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { normalizeCardSearchQuery } from "@/lib/pesquisa/query";
 
 export const dynamic = "force-dynamic";
 
@@ -54,7 +55,9 @@ export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
 
   const qRaw = searchParams.get("q");
-  const q = qRaw && qRaw.trim().length > 0 ? qRaw.trim().slice(0, 200) : null;
+  // BUG-CATALOG-SEARCH-01: "#SWSH095", "#SWSH095/307" e "swsh095" viram "SWSH095" (lib/pesquisa/query.ts).
+  const qNorm = qRaw ? normalizeCardSearchQuery(qRaw).slice(0, 200) : "";
+  const q = qNorm.length > 0 ? qNorm : null;
 
   const cardIdRaw = searchParams.get("card");
   const cardId = cardIdRaw && UUID_RE.test(cardIdRaw) ? cardIdRaw : null;

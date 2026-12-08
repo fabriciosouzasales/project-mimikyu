@@ -704,9 +704,19 @@ function CardSearch({
   const [state, setState] = useState<{ status: "idle" | "loading" | "error" } | { status: "ready"; cards: SearchCard[]; total: number }>({
     status: "idle",
   });
+  // BUG-CATALOG-SEARCH-01: além de refinar, dá para trazer as próximas páginas do mesmo termo.
+  const [more, setMore] = useState<"idle" | "loading" | "error">("idle");
+  const latestTerm = useRef("");
+  const searchUrl = useCallback(
+    (term: string, offset: number) =>
+      `/api/cards/search?q=${encodeURIComponent(term)}&limit=${SEARCH_LIMIT}&offset=${offset}` +
+      (cardSet ? `&set=${encodeURIComponent(cardSet.code)}` : ""),
+    [cardSet],
+  );
 
   useEffect(() => {
     const term = query.trim();
+    latestTerm.current = term;
     if (term.length < 2) {
       setState({ status: "idle" });
       return;
@@ -714,9 +724,9 @@ function CardSearch({
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       setState({ status: "loading" });
+      setMore("idle");
       try {
-        const scope = cardSet ? `&set=${encodeURIComponent(cardSet.code)}` : "";
-        const response = await fetch(`/api/cards/search?q=${encodeURIComponent(term)}&limit=${SEARCH_LIMIT}${scope}`, {
+        const response = await fetch(searchUrl(term, 0), {
           signal: controller.signal,
         });
         if (!response.ok) throw new Error(String(response.status));
@@ -730,7 +740,25 @@ function CardSearch({
       controller.abort();
       clearTimeout(timer);
     };
-  }, [query, cardSet]);
+  }, [query, searchUrl]);
+
+  async function loadMore() {
+    if (state.status !== "ready" || more === "loading") return;
+    const term = query.trim();
+    const current = state.cards;
+    setMore("loading");
+    try {
+      const response = await fetch(searchUrl(term, current.length));
+      if (!response.ok) throw new Error(String(response.status));
+      const body = (await response.json()) as { cards: SearchCard[]; totalCount: number };
+      if (latestTerm.current !== term) return; // o termo mudou enquanto carregava: descarta
+      const seen = new Set(current.map((c) => c.id));
+      setState({ status: "ready", cards: [...current, ...body.cards.filter((c) => !seen.has(c.id))], total: body.totalCount });
+      setMore("idle");
+    } catch {
+      setMore("error");
+    }
+  }
 
   return (
     <section aria-labelledby={`${inputId}-label`}>
@@ -755,8 +783,9 @@ function CardSearch({
         {state.status === "error" ? "Não conseguimos buscar agora. Tente de novo em instantes." : null}
         {state.status === "ready" && state.cards.length === 0 ? "Nenhuma carta encontrada." : null}
         {state.status === "ready" && state.total > state.cards.length
-          ? `Mostrando ${state.cards.length} de ${formatCount(state.total)} — refine a busca para encontrar mais rápido.`
+          ? `Mostrando ${state.cards.length} de ${formatCount(state.total)} — refine pelo número (ex.: SWSH095) ou mostre mais.`
           : null}
+        {more === "error" ? " Não conseguimos carregar mais agora." : null}
       </div>
       {state.status === "ready" && state.cards.length > 0 ? (
         <ul className={styles.results} aria-label="Resultados da busca">
@@ -798,6 +827,14 @@ function CardSearch({
             );
           })}
         </ul>
+      ) : null}
+      {state.status === "ready" && state.total > state.cards.length ? (
+        <Button type="button" variant="ghost" size="sm" className="mt-2 w-full" onClick={loadMore} disabled={more === "loading"}>
+          {more === "loading" ? <Loader2 className={`h-4 w-4 ${styles.spin}`} aria-hidden="true" /> : null}
+          {more === "loading"
+            ? "Carregando…"
+            : `Mostrar mais ${formatCount(Math.min(SEARCH_LIMIT, state.total - state.cards.length))}`}
+        </Button>
       ) : null}
     </section>
   );
