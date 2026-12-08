@@ -1,0 +1,2 @@
+# CI-02A / 5419 — SOMENTE o gate PRE (rodada LIVE Gate PRE, 2026-12-07; refeito após 42725 em run-20261208T014522Z). Não contém a migration nem o POST. passo|arquivo|sha256|modo
+1|database\proposals\2026-12-07-ci-02a-trade-availability\CI02A_PRE_readonly.sql|7162a73f40cbdac43e61e185d1b3dcc5090e787ffd292e0288b0e7dd5200bfc0|gate

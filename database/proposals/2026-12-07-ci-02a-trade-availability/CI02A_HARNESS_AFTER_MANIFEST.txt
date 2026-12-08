@@ -1,0 +1,2 @@
+# CI-02A / harness 5905 — conferência posterior de ausência de resíduo (POST de novo, somente leitura). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-07-ci-02a-trade-availability\CI02A_POST_readonly.sql|47b6e6784852edc4e3e87431b9ef9feac30dbf46b658f74ac4505c01e4548763|gate

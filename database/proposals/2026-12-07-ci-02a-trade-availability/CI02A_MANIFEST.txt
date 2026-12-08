@@ -1,0 +1,4 @@
+# CI-02A / 5419 — fundação da disponibilidade de exemplares (STD-005 §3, executor v1.4). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-07-ci-02a-trade-availability\CI02A_PRE_readonly.sql|7162a73f40cbdac43e61e185d1b3dcc5090e787ffd292e0288b0e7dd5200bfc0|gate
+2|database\proposals\2026-12-07-ci-02a-trade-availability\5419_create_trade_availability_foundation.sql|dd3086b94a95370b63af9e1990a937f430ba5af41379f8ef3e4277fb37a8ddb7|write
+3|database\proposals\2026-12-07-ci-02a-trade-availability\CI02A_POST_readonly.sql|47b6e6784852edc4e3e87431b9ef9feac30dbf46b658f74ac4505c01e4548763|gate
