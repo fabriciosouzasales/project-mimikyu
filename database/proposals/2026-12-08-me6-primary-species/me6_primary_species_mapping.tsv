@@ -1,0 +1,142 @@
+collector_number	source_name_en	supertype	national_dex	source_card_id	classification	note
+001	Heracross	Pokémon	214	me6-1	INEQUÍVOCA	
+002	Surskit	Pokémon	283	me6-2	INEQUÍVOCA	
+003	Masquerain	Pokémon	284	me6-3	INEQUÍVOCA	
+004	Cacnea	Pokémon	331	me6-4	INEQUÍVOCA	
+005	Cacturne	Pokémon	332	me6-5	INEQUÍVOCA	
+006	Combee	Pokémon	415	me6-6	INEQUÍVOCA	
+007	Vespiquen	Pokémon	416	me6-7	INEQUÍVOCA	
+008	Shaymin	Pokémon	492	me6-8	INEQUÍVOCA	
+009	Virizion	Pokémon	640	me6-9	INEQUÍVOCA	
+010	Wimpod	Pokémon	767	me6-10	INEQUÍVOCA	
+011	Mega Golisopod ex	Pokémon	768	me6-11	INEQUÍVOCA	Mega Evolução: espécie principal = espécie base (precedente me01-086 Mega Absol ex → Absol, 6130)
+012	Sprigatito	Pokémon	906	me6-12	INEQUÍVOCA	
+013	Floragato	Pokémon	907	me6-13	INEQUÍVOCA	
+014	Meowscarada ex	Pokémon	908	me6-14	INEQUÍVOCA	regra ex: espécie do Pokémon
+015	Smoliv	Pokémon	928	me6-15	INEQUÍVOCA	
+016	Dolliv	Pokémon	929	me6-16	INEQUÍVOCA	
+017	Arboliva	Pokémon	930	me6-17	INEQUÍVOCA	
+018	Growlithe	Pokémon	58	me6-18	INEQUÍVOCA	
+019	Arcanine	Pokémon	59	me6-19	INEQUÍVOCA	
+020	Magmar	Pokémon	126	me6-20	INEQUÍVOCA	
+021	Magmortar	Pokémon	467	me6-21	INEQUÍVOCA	
+022	Torkoal	Pokémon	324	me6-22	INEQUÍVOCA	
+023	Heat Rotom ex	Pokémon	479	me6-23	INEQUÍVOCA	forma Calor de Rotom; espécie nacional 479 (forma não é espécie própria)
+024	Heatmor	Pokémon	631	me6-24	INEQUÍVOCA	
+025	Mantine	Pokémon	226	me6-25	INEQUÍVOCA	
+026	Kyogre	Pokémon	382	me6-26	INEQUÍVOCA	
+027	Frillish	Pokémon	592	me6-27	INEQUÍVOCA	
+028	Jellicent	Pokémon	593	me6-28	INEQUÍVOCA	
+029	Wishiwashi ex	Pokémon	746	me6-29	INEQUÍVOCA	regra ex: espécie do Pokémon
+030	Electabuzz	Pokémon	125	me6-30	INEQUÍVOCA	
+031	Electivire	Pokémon	466	me6-31	INEQUÍVOCA	
+032	Jolteon	Pokémon	135	me6-32	INEQUÍVOCA	
+033	Raikou ex	Pokémon	243	me6-33	INEQUÍVOCA	regra ex: espécie do Pokémon
+034	Rotom	Pokémon	479	me6-34	INEQUÍVOCA	
+035	Thundurus	Pokémon	642	me6-35	INEQUÍVOCA	
+036	Pincurchin	Pokémon	871	me6-36	INEQUÍVOCA	
+037	Pawmi	Pokémon	921	me6-37	INEQUÍVOCA	
+038	Pawmo	Pokémon	922	me6-38	INEQUÍVOCA	
+039	Pawmot	Pokémon	923	me6-39	INEQUÍVOCA	
+040	Wattrel	Pokémon	940	me6-40	INEQUÍVOCA	
+041	Kilowattrel	Pokémon	941	me6-41	INEQUÍVOCA	
+042	Miraidon	Pokémon	1008	me6-42	INEQUÍVOCA	
+043	Drowzee	Pokémon	96	me6-43	INEQUÍVOCA	
+044	Hypno	Pokémon	97	me6-44	INEQUÍVOCA	
+045	Giratina	Pokémon	487	me6-45	INEQUÍVOCA	
+046	Golett	Pokémon	622	me6-46	INEQUÍVOCA	
+047	Mega Golurk ex	Pokémon	623	me6-47	INEQUÍVOCA	Mega Evolução: espécie principal = espécie base (precedente me01-086 Mega Absol ex → Absol, 6130)
+048	Enamorus	Pokémon	905	me6-48	INEQUÍVOCA	
+049	Sandshrew	Pokémon	27	me6-49	INEQUÍVOCA	
+050	Sandslash	Pokémon	28	me6-50	INEQUÍVOCA	
+051	Onix	Pokémon	95	me6-51	INEQUÍVOCA	
+052	Steelix	Pokémon	208	me6-52	INEQUÍVOCA	
+053	Groudon	Pokémon	383	me6-53	INEQUÍVOCA	
+054	Landorus	Pokémon	645	me6-54	INEQUÍVOCA	
+055	Nidoran♀	Pokémon	29	me6-55	INEQUÍVOCA	símbolo ♀ no nome; conferir grafia no catálogo (gate de nome normalizado)
+056	Nidorina	Pokémon	30	me6-56	INEQUÍVOCA	
+057	Nidoqueen	Pokémon	31	me6-57	INEQUÍVOCA	
+058	Spinarak	Pokémon	167	me6-58	INEQUÍVOCA	
+059	Ariados	Pokémon	168	me6-59	INEQUÍVOCA	
+060	Sableye	Pokémon	302	me6-60	INEQUÍVOCA	
+061	Carvanha	Pokémon	318	me6-61	INEQUÍVOCA	
+062	Sharpedo	Pokémon	319	me6-62	INEQUÍVOCA	
+063	Darkrai	Pokémon	491	me6-63	INEQUÍVOCA	
+064	Purrloin	Pokémon	509	me6-64	INEQUÍVOCA	
+065	Liepard	Pokémon	510	me6-65	INEQUÍVOCA	
+066	Zorua	Pokémon	570	me6-66	INEQUÍVOCA	
+067	Zoroark ex	Pokémon	571	me6-67	INEQUÍVOCA	regra ex: espécie do Pokémon
+068	Inkay	Pokémon	686	me6-68	INEQUÍVOCA	
+069	Mega Malamar ex	Pokémon	687	me6-69	INEQUÍVOCA	Mega Evolução: espécie principal = espécie base (precedente me01-086 Mega Absol ex → Absol, 6130)
+070	Morpeko	Pokémon	877	me6-70	INEQUÍVOCA	
+071	Zarude	Pokémon	893	me6-71	INEQUÍVOCA	
+072	Druddigon	Pokémon	621	me6-72	INEQUÍVOCA	
+073	Jangmo-o	Pokémon	782	me6-73	INEQUÍVOCA	
+074	Hakamo-o	Pokémon	783	me6-74	INEQUÍVOCA	
+075	Kommo-o	Pokémon	784	me6-75	INEQUÍVOCA	
+076	Cyclizar	Pokémon	967	me6-76	INEQUÍVOCA	
+077	Tauros	Pokémon	128	me6-77	INEQUÍVOCA	
+078	Eevee	Pokémon	133	me6-78	INEQUÍVOCA	
+079	Delibird	Pokémon	225	me6-79	INEQUÍVOCA	
+080	Azurill	Pokémon	298	me6-80	INEQUÍVOCA	
+081	Swablu	Pokémon	333	me6-81	INEQUÍVOCA	
+082	Altaria	Pokémon	334	me6-82	INEQUÍVOCA	
+083	Kecleon	Pokémon	352	me6-83	INEQUÍVOCA	
+084	Mega Rayquaza ex	Pokémon	384	me6-84	INEQUÍVOCA	Mega Evolução: espécie principal = espécie base (precedente me01-086 Mega Absol ex → Absol, 6130)
+085	Tornadus	Pokémon	641	me6-85	INEQUÍVOCA	
+086	Fletchling	Pokémon	661	me6-86	INEQUÍVOCA	
+087	Fletchinder	Pokémon	662	me6-87	INEQUÍVOCA	
+088	Talonflame ex	Pokémon	663	me6-88	INEQUÍVOCA	regra ex: espécie do Pokémon
+089	Aarune	Trainer		me6-89	FORA (não Pokémon)	sem espécie por regra (categoria)
+090	Adventure Lantern	Trainer		me6-90	FORA (não Pokémon)	sem espécie por regra (categoria)
+091	Custom Vest	Trainer		me6-91	FORA (não Pokémon)	sem espécie por regra (categoria)
+092	Emcee's Hype	Trainer		me6-92	FORA (não Pokémon)	sem espécie por regra (categoria)
+093	Grisham	Trainer		me6-93	FORA (não Pokémon)	sem espécie por regra (categoria)
+094	Legendary Pyroduct	Trainer		me6-94	FORA (não Pokémon)	sem espécie por regra (categoria)
+095	Legendary Pyroduct	Trainer		me6-95	FORA (não Pokémon)	sem espécie por regra (categoria)
+096	Legendary Summit	Trainer		me6-96	FORA (não Pokémon)	sem espécie por regra (categoria)
+097	Legendary Summit	Trainer		me6-97	FORA (não Pokémon)	sem espécie por regra (categoria)
+098	Legendary Trench	Trainer		me6-98	FORA (não Pokémon)	sem espécie por regra (categoria)
+099	Legendary Trench	Trainer		me6-99	FORA (não Pokémon)	sem espécie por regra (categoria)
+100	Mega Rayquaza Cap	Trainer		me6-100	FORA (não Pokémon)	sem espécie por regra (categoria)
+101	Tasty Rice Ball	Trainer		me6-101	FORA (não Pokémon)	sem espécie por regra (categoria)
+102	Tate & Liza's Training	Trainer		me6-102	FORA (não Pokémon)	sem espécie por regra (categoria)
+103	Zinnia's Trust	Trainer		me6-103	FORA (não Pokémon)	sem espécie por regra (categoria)
+104	Masquerain	Pokémon	284	me6-104	INEQUÍVOCA	carta secreta/ilustração (acima de 103): mesma espécie da versão regular
+105	Sprigatito	Pokémon	906	me6-105	INEQUÍVOCA	carta secreta/ilustração (acima de 103): mesma espécie da versão regular
+106	Growlithe	Pokémon	58	me6-106	INEQUÍVOCA	carta secreta/ilustração (acima de 103): mesma espécie da versão regular
+107	Magmortar	Pokémon	467	me6-107	INEQUÍVOCA	carta secreta/ilustração (acima de 103): mesma espécie da versão regular
+108	Electivire	Pokémon	466	me6-108	INEQUÍVOCA	carta secreta/ilustração (acima de 103): mesma espécie da versão regular
+109	Pincurchin	Pokémon	871	me6-109	INEQUÍVOCA	carta secreta/ilustração (acima de 103): mesma espécie da versão regular
+110	Enamorus	Pokémon	905	me6-110	INEQUÍVOCA	carta secreta/ilustração (acima de 103): mesma espécie da versão regular
+111	Groudon	Pokémon	383	me6-111	INEQUÍVOCA	carta secreta/ilustração (acima de 103): mesma espécie da versão regular
+112	Zorua	Pokémon	570	me6-112	INEQUÍVOCA	carta secreta/ilustração (acima de 103): mesma espécie da versão regular
+113	Inkay	Pokémon	686	me6-113	INEQUÍVOCA	carta secreta/ilustração (acima de 103): mesma espécie da versão regular
+114	Eevee	Pokémon	133	me6-114	INEQUÍVOCA	carta secreta/ilustração (acima de 103): mesma espécie da versão regular
+115	Azurill	Pokémon	298	me6-115	INEQUÍVOCA	carta secreta/ilustração (acima de 103): mesma espécie da versão regular
+116	Altaria	Pokémon	334	me6-116	INEQUÍVOCA	carta secreta/ilustração (acima de 103): mesma espécie da versão regular
+117	Kecleon	Pokémon	352	me6-117	INEQUÍVOCA	carta secreta/ilustração (acima de 103): mesma espécie da versão regular
+118	Mega Golisopod ex	Pokémon	768	me6-118	INEQUÍVOCA	Mega Evolução: espécie principal = espécie base (precedente me01-086 Mega Absol ex → Absol, 6130); carta secreta/ilustração (acima de 103): mesma espécie da versão regular
+119	Heat Rotom ex	Pokémon	479	me6-119	INEQUÍVOCA	forma Calor de Rotom; espécie nacional 479 (forma não é espécie própria); carta secreta/ilustração (acima de 103): mesma espécie da versão regular
+120	Wishiwashi ex	Pokémon	746	me6-120	INEQUÍVOCA	regra ex: espécie do Pokémon; carta secreta/ilustração (acima de 103): mesma espécie da versão regular
+121	Raikou ex	Pokémon	243	me6-121	INEQUÍVOCA	regra ex: espécie do Pokémon; carta secreta/ilustração (acima de 103): mesma espécie da versão regular
+122	Mega Golurk ex	Pokémon	623	me6-122	INEQUÍVOCA	Mega Evolução: espécie principal = espécie base (precedente me01-086 Mega Absol ex → Absol, 6130); carta secreta/ilustração (acima de 103): mesma espécie da versão regular
+123	Mega Malamar ex	Pokémon	687	me6-123	INEQUÍVOCA	Mega Evolução: espécie principal = espécie base (precedente me01-086 Mega Absol ex → Absol, 6130); carta secreta/ilustração (acima de 103): mesma espécie da versão regular
+124	Talonflame ex	Pokémon	663	me6-124	INEQUÍVOCA	regra ex: espécie do Pokémon; carta secreta/ilustração (acima de 103): mesma espécie da versão regular
+125	Aarune	Trainer		me6-125	FORA (não Pokémon)	sem espécie por regra (categoria)
+126	Adventure Lantern	Trainer		me6-126	FORA (não Pokémon)	sem espécie por regra (categoria)
+127	Custom Vest	Trainer		me6-127	FORA (não Pokémon)	sem espécie por regra (categoria)
+128	Emcee's Hype	Trainer		me6-128	FORA (não Pokémon)	sem espécie por regra (categoria)
+129	Pokémon Catcher	Trainer		me6-129	FORA (não Pokémon)	sem espécie por regra (categoria)
+130	Tate & Liza's Training	Trainer		me6-130	FORA (não Pokémon)	sem espécie por regra (categoria)
+131	Zinnia's Trust	Trainer		me6-131	FORA (não Pokémon)	sem espécie por regra (categoria)
+132	Bubbly Water Energy	Energy		me6-132	FORA (não Pokémon)	sem espécie por regra (categoria)
+133	Growing Grass Energy	Energy		me6-133	FORA (não Pokémon)	sem espécie por regra (categoria)
+134	Nitro Fire Energy	Energy		me6-134	FORA (não Pokémon)	sem espécie por regra (categoria)
+135	Mega Golisopod ex	Pokémon	768	me6-135	INEQUÍVOCA	Mega Evolução: espécie principal = espécie base (precedente me01-086 Mega Absol ex → Absol, 6130); carta secreta/ilustração (acima de 103): mesma espécie da versão regular
+136	Raikou ex	Pokémon	243	me6-136	INEQUÍVOCA	regra ex: espécie do Pokémon; carta secreta/ilustração (acima de 103): mesma espécie da versão regular
+137	Mega Golurk ex	Pokémon	623	me6-137	INEQUÍVOCA	Mega Evolução: espécie principal = espécie base (precedente me01-086 Mega Absol ex → Absol, 6130); carta secreta/ilustração (acima de 103): mesma espécie da versão regular
+138	Mega Rayquaza ex	Pokémon	384	me6-138	INEQUÍVOCA	Mega Evolução: espécie principal = espécie base (precedente me01-086 Mega Absol ex → Absol, 6130); carta secreta/ilustração (acima de 103): mesma espécie da versão regular
+139	Aarune	Trainer		me6-139	FORA (não Pokémon)	sem espécie por regra (categoria)
+140	Zinnia's Trust	Trainer		me6-140	FORA (não Pokémon)	sem espécie por regra (categoria)
+141	Mega Rayquaza ex	Pokémon	384	me6-141	INEQUÍVOCA	Mega Evolução: espécie principal = espécie base (precedente me01-086 Mega Absol ex → Absol, 6130); carta secreta/ilustração (acima de 103): mesma espécie da versão regular

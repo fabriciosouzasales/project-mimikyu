@@ -1,0 +1,2 @@
+# ME6 / conferência de estado após a aplicação (POST sozinho, somente leitura). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-08-me6-primary-species\ME6_POST_readonly.sql|7a10c4f7c94e6b03186ecae927ca57363ff556ec3ec86e5231ffaed3f0de0c5d|gate

@@ -1,0 +1,4 @@
+# ME6 / rollback da 2278 (só com autorização). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-08-me6-primary-species\ME6_ROLLBACK_PRE_readonly.sql|3f240eb9dbc16fa791174e11ff028e83c93b96d8609d7c55ff2481c1d8a700cc|gate
+2|database\proposals\2026-12-08-me6-primary-species\ROLLBACK_2278.sql|d5393a237801768cdc33c0c82af0c35726e81e738f7bbc0e67d9de3bd7fe04f1|write
+3|database\proposals\2026-12-08-me6-primary-species\ME6_PRE_readonly.sql|b7aa72f47974761d7008010a301b3bb6d015af4e6ac4d2cc77384d57236f4158|gate

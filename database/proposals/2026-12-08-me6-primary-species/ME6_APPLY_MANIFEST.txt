@@ -1,0 +1,4 @@
+# ME6 / 2278 — aplicação (rodada B; NÃO AUTORIZADA nesta rodada). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-08-me6-primary-species\ME6_PRE_readonly.sql|b7aa72f47974761d7008010a301b3bb6d015af4e6ac4d2cc77384d57236f4158|gate
+2|database\proposals\2026-12-08-me6-primary-species\2278_resolve_primary_species_me6.sql|b54a765a27da97ca9382626841f1fa8df4637ec2033e72ad1dd4cad1aa3c8d81|write
+3|database\proposals\2026-12-08-me6-primary-species\ME6_POST_readonly.sql|7a10c4f7c94e6b03186ecae927ca57363ff556ec3ec86e5231ffaed3f0de0c5d|gate

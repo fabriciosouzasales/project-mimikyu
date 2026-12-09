@@ -1,0 +1,3 @@
+# ME6 / ensaio 5908 da 2278 (STD-005 §3, executor v1.4). Passo 2 termina SEMPRE em erro (sentinela): PASS = SQLSTATE C6EOK. passo|arquivo|sha256|modo
+1|database\proposals\2026-12-08-me6-primary-species\ME6_PRE_readonly.sql|b7aa72f47974761d7008010a301b3bb6d015af4e6ac4d2cc77384d57236f4158|gate
+2|database\proposals\2026-12-08-me6-primary-species\5908_RUN_me6_trial_rollback_MGMTAPI.sql|f14543562799294043d971623aaab80b55c80ccae5e599763ccdc8cd7264d768|write

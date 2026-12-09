@@ -4,7 +4,7 @@
 |--------|-------|
 | **Documento** | Índice |
 | **Arquivo** | `docs/INDEX.md` |
-| **Versão** | 4.35 |
+| **Versão** | 4.36 |
 | **Status** | Aprovado |
 | **Objetivo** | Catálogo único de tudo que existe na documentação do projeto — um resumo de uma linha por documento, para orientar uma sessão nova sem precisar ler cada arquivo. |
 | **Manutenção** | Atualizar sempre que um documento for criado, removido ou tiver título/resumo alterado de forma relevante (mesma disciplina de `adr/ADR-INDEX.md`/`standards/STD-INDEX.md`). |
@@ -207,6 +207,7 @@ Catálogo completo com status em [`standards/STD-INDEX.md`](standards/STD-INDEX.
 | [`../database/proposals/2026-11-27-v1-13-e4-homologation/README.md`](../database/proposals/2026-11-27-v1-13-e4-homologation/README.md) | V1-13 · E4 — roteiro executável da homologação final: sequência F0–F7 com S1–S10, identidades e4_*, ativação e encerramento do TEST pelo executor (manifestos e gates), alcance da D1, isolamento, critérios PASS/STOP/NO-GO, autorizações A1–A3 e sonda de JWT real (`scripts/v1-13/e4-probe.mjs`). EXECUTADA — PASS (2026-11-27). |
 | [`../database/proposals/2026-11-27-v1-13-e4-owner-history-author/README.md`](../database/proposals/2026-11-27-v1-13-e4-owner-history-author/README.md) | V1-13 · D-E3-2 — `5398`: autor no histórico do fichário do titular (`get_my_binder_activity_actors`, aditiva, atrás da barreira), PRE/POST, rollback, manifesto e verificação estática. EXECUTADA NO LIVE / CANÔNICA (2026-11-27). |
 | [`../database/proposals/2026-11-27-v1-13-g5-barrier-open/README.md`](../database/proposals/2026-11-27-v1-13-g5-barrier-open/README.md) | V1-13 · etapa 7 — abertura funcional da barreira (CLOSED→OPEN) e fechamento/STOP pelo executor, manifestos, static check e parecer G5 (`G5_PARECER.md`, GO). EXECUTADA NO LIVE (2026-11-27): barreira OPEN. |
+| [`../database/proposals/2026-12-08-me6-primary-species/README.md`](../database/proposals/2026-12-08-me6-primary-species/README.md) | ME6-SPECIES-RECOVERY — espécie principal das 114 cartas Pokémon da ME6: diagnóstico da importação sem `dexId`, mapeamento editorial congelado e equivalência 023/119, migration `2278` (**CONFIRMADO EXECUTADO em 2026-12-09**, `run-20261209T003140Z`; canônica em `database/migrations/`), ensaio `5908` homologado, rollback restrito, plano da automação obrigatória e registro das 150 pendências de outros Sets. |
 | [`../database/proposals/2026-11-15-v1-13-e1e-security-evidence/README.md`](../database/proposals/2026-11-15-v1-13-e1e-security-evidence/README.md) | V1-13 · E1-E1 — plano de evidências de segurança: inventário de migrations/harnesses/dependências, matriz S1–S10, concorrência e PR-04B, Storage pela API, prontidão do P1, riscos operacionais do LIVE, rollback, critérios PASS/FAIL/STOP/NO-GO e sequência dos ensaios; P4-A/P4-B, isolamento da 5377 e D-E1 aprovada. DOCUMENTAL, nada executado. |
 | [`../database/proposals/2026-11-15-v1-13-e1e-security-evidence/BARRIER-FEASIBILITY-D-E1.md`](../database/proposals/2026-11-15-v1-13-e1e-security-evidence/BARRIER-FEASIBILITY-D-E1.md) | V1-13 · D-E1 — formalização (estratégia aprovada, mecanismo não aprovado, execução não autorizada) e viabilidade estática da barreira de acesso no servidor: superfície de exposição, alternativas, recomendação, primeira aplicação, compatibilidade com as provas, reversão e gates G0–G5. DOCUMENTAL. |
 | [`../database/proposals/2026-11-15-v1-13-e1e-security-evidence/g1/README.md`](../database/proposals/2026-11-15-v1-13-e1e-security-evidence/g1/README.md) | V1-13 · E1-E · G1 — barreira de acesso no servidor preparada: porta 5389, inventário fechado das 37 capacidades, versões protegidas geradas das propostas E1-A…E1-D, STOP emergencial, ROLLBACK_G1, harness 5895 e verificação estática. PROPOSTO, não executado. |
@@ -587,3 +588,4 @@ Catálogo completo com status em [`standards/STD-INDEX.md`](standards/STD-INDEX.
 | 4.33 | **CI-02B-4b — Cartas protegidas (2026-12-08).** Resumo do contrato CI-01 (v0.53). |
 | 4.34 | **Conexão Inteligente V1 — contrato funcional (2026-12-08).** Resumo do contrato CI-01 (v0.54). |
 | 4.35 | **Conexão Inteligente — base contratual fechada (2026-12-08).** Resumo do contrato CI-01 (v0.55). |
+| 4.36 | **ME6-SPECIES-RECOVERY (2026-12-09).** Linha nova para o pacote `database/proposals/2026-12-08-me6-primary-species/` (2278 aplicada e homologada). |

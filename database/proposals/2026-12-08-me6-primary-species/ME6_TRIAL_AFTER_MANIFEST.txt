@@ -1,0 +1,2 @@
+# ME6 / ensaio 5908 — prova de rollback (PRE de novo, somente leitura: me6_sem_especie = true). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-08-me6-primary-species\ME6_PRE_readonly.sql|b7aa72f47974761d7008010a301b3bb6d015af4e6ac4d2cc77384d57236f4158|gate
