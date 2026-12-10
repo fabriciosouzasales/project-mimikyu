@@ -1,0 +1,2 @@
+# CI-04a / diagnóstico de divergência dos gates (LOW-01), somente leitura, só após STOP por md5 de dados. passo|arquivo|sha256|modo
+1|database\proposals\2026-12-09-ci-04a-opportunities\CI04A_DIVERGENCE_DIAG_readonly.sql|10e883d1e5543e1287f6e03d693fe91e182cdde4dde044b8b30014bbb6a1d551|read

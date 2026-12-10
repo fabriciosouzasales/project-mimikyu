@@ -1,0 +1,2 @@
+# CI-04a / harness 5909 — conferência posterior (POST de novo: tabelas vazias, invariantes). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-09-ci-04a-opportunities\CI04A_POST_readonly.sql|72ec8ab1e18c153d9d7975a6a62750521a63ae8e39f0ed3fa68945496a459f79|gate

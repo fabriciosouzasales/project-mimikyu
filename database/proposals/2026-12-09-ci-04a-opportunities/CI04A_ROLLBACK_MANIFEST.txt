@@ -1,0 +1,4 @@
+# CI-04a / rollback da 5422 (só com autorização). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-09-ci-04a-opportunities\CI04A_POST_readonly.sql|72ec8ab1e18c153d9d7975a6a62750521a63ae8e39f0ed3fa68945496a459f79|gate
+2|database\proposals\2026-12-09-ci-04a-opportunities\ROLLBACK_5422.sql|913702354aa3780e347d263f0a2c8fa393f27ca125ac54b3a5df70106808602c|write
+3|database\proposals\2026-12-09-ci-04a-opportunities\CI04A_PRE_readonly.sql|f269673d2d7ed261caab739bcdf49365e11c77d5569f566ecc78a0ba7210fe0a|gate

@@ -1,0 +1,4 @@
+# CI-04a / 5422 — fundação das oportunidades (STD-005 §3, executor v1.4). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-09-ci-04a-opportunities\CI04A_PRE_readonly.sql|f269673d2d7ed261caab739bcdf49365e11c77d5569f566ecc78a0ba7210fe0a|gate
+2|database\proposals\2026-12-09-ci-04a-opportunities\5422_create_wishlist_opportunity_foundation.sql|fce2800fc478d7ffeb219dbf76efe43a90e2e16c2694f87f480e21417cb50c5e|write
+3|database\proposals\2026-12-09-ci-04a-opportunities\CI04A_POST_readonly.sql|72ec8ab1e18c153d9d7975a6a62750521a63ae8e39f0ed3fa68945496a459f79|gate

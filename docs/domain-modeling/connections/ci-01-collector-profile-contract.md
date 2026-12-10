@@ -4,7 +4,7 @@
 |---|---|
 | **Documento** | Contrato funcional da fundação da Conexão Inteligente (Etapa 4) e diretrizes de UX |
 | **Arquivo** | `docs/domain-modeling/connections/ci-01-collector-profile-contract.md` |
-| **Versão** | 0.55 |
+| **Versão** | 0.57 |
 | **Status** | **CI-01A — HOMOLOGADO E CONCLUÍDO (2026-12-05, `CI-01A-CLOSEOUT-01`).** Direção funcional, CI-01-R01 (P0), D-01, D-02, D-04 (bairro obrigatório) e D-05 (CEP completo obrigatório) APROVADOS. Estrutura implantada no LIVE (5407/5408), aplicação homologada funcional e visualmente pelo proprietário e código publicado no repositório (§12, §12.1). Sem deploy público da nova interface nesta rodada. **Próximo: CI-01B.** Demais decisões conforme a matriz §10. |
 | **Rodadas** | `CI-01-PROFILE-DISCOVERY` (v0.1) · `CI-01-CONTRACT-UX-CONSOLIDATION-01` (v0.2) · `CI-01A-IMPLEMENTATION-01` (v0.3) · `CI-01A-VALIDATION-01` (v0.4) · `CI-01A-FUNCTIONAL-ACCEPTANCE-01` (v0.5) · `CI-01A-PROFILE-UX-REFINEMENT-01` · `CI-01A-CLOSEOUT-01` (v0.6) · `CI-01B-SETTINGS-UX-01` (v0.7) · `CI-01B-FOUNDATION-01` (v0.8, proposta) · `CI-01B-1-FOUNDATION-IMPLEMENTATION-01` (v0.9) · `CI-01B-1-PREDEPLOY-CORRECTION-01` (v0.10) · `CI-01B-1-CLOSEOUT-AND-PUBLISH-01` (v0.11), 2026-12-05 · `CI-01B-2-GEOREFERENCING-01` (v0.12) · `CI-01B-2-IBGE-COVERAGE-CORRECTION-01` (v0.13) · `CI-01B-2-PREDEPLOY-CORRECTION-01` (v0.14) · `CI-01B-2-ROLLING-WINDOW-CORRECTION-01` (v0.15) · `CI-01B-2-GATE1-PREPARATION-01` (v0.16) · `CI-01B-2-GATE5A-INACTIVE-WEB-RELEASE-01` (v0.17), 2026-12-06 |
 | **Autoridade preservada** | C-53/C-54 (Availability), C-158/C-174/C-217 (privacidade da Lista de desejos), C-218 (fronteira CI-N1/CI-N2), C-101 (sem marketplace/pagamentos), V1-16 (condição física), ADR-020 (`user_profile` separado de `auth.users`), V1-12 (compartilhamento por convite de username) |
@@ -742,10 +742,12 @@ Refinamento só de apresentação, sem reabrir o CI-01B: mesmas funções da 540
 | D-24 | Autorização da Lista de desejos com o texto literal do §21.2, desmarcada por padrão, registrada e revogável | **APROVADA** (publicação pendente, §21.2) |
 | D-25 | Item principal expansível **"Conexão Inteligente"** no menu (§21.7) | **APROVADA** (implementação futura) |
 | D-26 | **Privacidade geográfica: k = 5** participantes elegíveis por área, aplicado também à exibição do município; abaixo do mínimo, a área considerada é ampliada **somente dentro dos alcances autorizados pelos dois**; nenhuma contagem de participantes em áreas pequenas; nunca CEP, endereço ou distância exata. Distinto do máximo de 5 sugestões (D-18). Cinco participantes não garantem anonimato absoluto: os demais controles continuam valendo | **APROVADA** (v0.55; na v0.54: PROPOSTA) |
-| D-27 | **Proteção contra mapeamento** (política inicial da V1, sujeita à homologação no piloto): no máximo **25 colecionadores distintos revelados por carta desejada** e **100 consultas de oportunidades por conta**, ambos em **janela móvel de 24 h**; limitação de frequência contra automação (valor numérico **a aprovar**, sem valor inventado); **sem limite à ação de ocultar** — o que se limita é a revelação de novas identidades; filtros, paginação, atualização, ocultação e remover/reincluir a carta **não reiniciam** os limites; reconsultar identidades já reveladas conta como consulta, sem consumir identidade nova; atingido o limite de exposição, nenhuma identidade nova até a janela renovar; contabilização e limites no lado confiável (banco), com testes de concorrência, reexecução e abuso | **APROVADA** (v0.55; na v0.54: PENDENTE); valor da limitação de frequência **PENDENTE** |
+| D-27 | **Proteção contra mapeamento** (política inicial da V1, sujeita à homologação no piloto): no máximo **25 colecionadores distintos revelados por carta desejada** e **100 consultas de oportunidades por conta**, ambos em **janela móvel de 24 h**; limitação de frequência contra automação (valor numérico **a aprovar**, sem valor inventado); **sem limite à ação de ocultar** — o que se limita é a revelação de novas identidades; filtros, paginação, atualização, ocultação e remover/reincluir a carta **não reiniciam** os limites; reconsultar identidades já reveladas conta como consulta, sem consumir identidade nova; atingido o limite de exposição, nenhuma identidade nova até a janela renovar; contabilização e limites no lado confiável (banco), com testes de concorrência, reexecução e abuso | **APROVADA** (v0.55; na v0.54: PENDENTE); valor da limitação de frequência **APROVADO na v0.56: 10 consultas por conta em 60 s móveis**, cumulativo com 100/24 h e 25 identidades por carta/24 h (§21.13; na v0.55: PENDENTE) |
 | D-28 | **Informações de uma oportunidade**, exclusivamente: apelido da Rede; carta e variante; idioma; faixa de proximidade permitida; **melhor condição disponível compatível com o filtro** (sem quantidade, mesmo com vários exemplares); município/UF só quando D-26 e as demais regras permitirem. Nunca: quantidade de exemplares, acervo, Lista de desejos, CEP, endereço, distância exata, e-mail, WhatsApp ou outro contato | **APROVADA** (v0.55; na v0.54: PROPOSTA) |
 | D-29 | **Ordenação:** (1) faixa de proximidade, da mais próxima; (2) melhor condição compatível com o filtro; (3) desempate estável que não use nem permita inferir distância exata. O filtro de condição é aplicado **antes** da seleção dos cinco; a ordem não enfraquece D-26 | **APROVADA** (v0.55; na v0.54: PROPOSTA) |
 | D-30 | CI-03b: retenção das mensagens, acesso administrativo às conversas, efeitos de pausa/saída nas conversas e novas versões dos Termos da Rede e da Política | **PENDENTE** (antes da CI-03b) |
+| D-31 | **Par em bairro:** quando o menor alcance efetivo dos dois for `NEIGHBORHOOD`, o par só é elegível se **ambos** tiverem CEP confirmado, **ambos** tiverem a autorização de bairro (`SHOW_NEIGHBORHOOD`) vigente e os dois estiverem no **mesmo bairro**. Se qualquer condição falhar, o par não é elegível: nada de ampliar automaticamente para o município, nada de usar bairro sem a autorização correspondente. A capacidade de bairro independe do alcance que o outro escolheu. Ficam distintos: alcance escolhido, elegibilidade do par e granularidade exibida (o bairro nunca é exibido) | **APROVADA** (v0.56, 2026-12-09) |
+| D-32 | **Filtro de condição (refina D-21):** as seis condições canônicas de `card_condition`, com os rótulos já homologados do produto (C-229, `web/lib/colecoes/card-condition.ts`): `M` → "M · Mint", `NM` → "NM · Near Mint", `LP` → "SP · Slightly Played", `MP` → "MP · Moderately Played", `HP` → "HP · Heavily Played", `DMG` → "DM · Damaged". Mint incluído. O filtro aplica só os códigos canônicos; nenhuma segunda taxonomia nem tradução divergente | **APROVADA** (v0.56, 2026-12-09) |
 
 Continuam **fora da V1 inicial**: condição mínima persistida por item da Lista de desejos (D-12), estado **Reservado** (§4 regra 5), **reciprocidade avançada** (até existir autorização adequada) e anexos/chamadas no chat. Isso não dispensa o filtro temporário por condição (D-21), obrigatório na CI-04a.
 
@@ -813,7 +815,7 @@ Denúncia de usuário e de mensagem (motivo fechado + texto); fila administrativ
 11. **Harness** com usuários efêmeros em transação abortada cobrindo 2–9 e isolamento (anon, autenticado, dono, outro, admin); metas de desempenho da rodada A atingidas com volume representativo.
 12. **Sem solicitação** nesta etapa (CI-03a).
 
-**Pendências que ainda impedem iniciar a CI-04a:** o valor numérico da limitação de frequência (D-27) e a autorização para publicar `WISHLIST_MATCHING` após a revisão do artefato (§21.2). As metas de desempenho são fixadas na rodada A da própria CI-04a.
+**Pendências que ainda impedem iniciar a CI-04a:** o valor numérico da limitação de frequência (D-27) e a autorização para publicar `WISHLIST_MATCHING` após a revisão do artefato (§21.2). As metas de desempenho são fixadas na rodada A da própria CI-04a. *(Atualização v0.56: valor da D-27 aprovado e Rodada A preparada — §21.13; a publicação de `WISHLIST_MATCHING` passa a ser exigida antes da homologação com usuários reais, não antes da preparação e da validação dinâmica em laboratório.)*
 
 ### 21.11 Dependências
 
@@ -828,6 +830,61 @@ CI-02B-3 continua reservado às ações individuais em "Seus exemplares".
 ### 21.12 Riscos residuais
 
 Enumeração residual dentro dos limites aprovados (25 identidades por carta/24 h; contas múltiplas — mitigação: 18+, e-mail confirmado, limites por conta e homologação no piloto); identificação em áreas com exatamente k participantes (D-26 reduz, não elimina); valor da limitação de frequência ainda não aprovado; contato pessoal digitado no chat (mitigação, não prevenção absoluta); acesso administrativo a conversas (D-30); Rede vazia no começo (estados honestos); expectativa de troca automática (linguagem e eventos distintos); fila de moderação operada por uma pessoa; custo do cruzamento entre titulares (metas medidas antes de abrir); reaceite de Termos/Política na CI-03b.
+
+### 21.13 Decisões complementares da CI-04a (2026-12-09, v0.56)
+
+Aprovadas pelo proprietário nas rodadas `CI-04a-A01` e `CI-04a-A01-DECISION-CLOSEOUT-01`; implementação candidata (não aplicada) em `database/proposals/2026-12-09-ci-04a-opportunities/` (5422 v1.1, harness 5909 v1.1), com auditoria independente e correções registradas no README do pacote.
+
+- **D-27 (valor):** 10 consultas por conta em 60 s móveis, cumulativo com 100 por 24 h e 25 identidades distintas por carta desejada em 24 h; contagem no banco; recusa não consome nada; nada reinicia as janelas.
+- **C1:** a visão geral pode mostrar as cartas desejadas do próprio colecionador e orientações, sem identidades, contagens, indicação antecipada de oportunidade nem consulta oculta; consulta contabilizável = pedido efetivo de oportunidades para uma carta desejada (repetir, trocar filtro ou atualizar conta de novo); sem pré-carregamento nem atualização automática.
+- **C2:** ocultar é livre, reversível, sem aviso ao ocultado, não conta consulta e funciona com os limites esgotados; a reposição vem na mesma operação; identidade nova consome saldo; sem saldo, ninguém novo; reexibir não reinicia janelas; a reposição revalida elegibilidade, alcance, bloqueio e privacidade geográfica.
+- **C3:** a CI-04a só preserva o gancho do bloqueio bilateral; a descoberta continua fechada até o bloqueio da CI-03c implementado, validado e homologado, sem exceção temporária.
+- **C4:** k = 5 na escada município → região geográfica imediata → UF → país, sempre dentro do menor alcance dos dois; país só com os dois em "Todo o Brasil"; nunca CEP, endereço, coordenada, distância ou contagem pequena; ordem D-29 sem distância exata.
+- **D-31** e **D-32:** matriz §21.1.
+
+### 21.14 Fundação da CI-04a implantada e primeira entrega visual (2026-12-10, v0.57)
+
+**Fundação CONCLUÍDA E HOMOLOGADA no LIVE (`CI-04a-LIVE-CLOSEOUT-01`).** A 5422 v1.1 (sha256 `fce2800f…0c50c5e`) está aplicada, com cópia canônica byte a byte em `database/schema/5422_create_wishlist_opportunity_foundation.sql`. Evidências: PRE só `run-20261210T022434Z` PASS; aplicação `run-20261210T022611Z` (PRE PASS → 5422 exit 0 → POST PASS, 5 md5 iguais); harness 5909 `run-20261210T022902Z` (C4MOK, 44/44, failed_count 0, trap_intact, 1.529 ms, aborto intencional); conferência `run-20261210T023048Z` (POST PASS, 5 md5 iguais, vazias, descoberta fechada, `WISHLIST_MATCHING` não publicado). As decisões D-27, D-31, D-32 e C1–C4 (§21.13) estão implementadas como aprovadas. A §21.13 dizia "não aplicada"; o estado passa a ser este.
+
+**Ressalvas (não homologado):**
+- concorrência real entre sessões paralelas (as provas do harness são de sessão única; L.8 cobre a trava, sem disputa real);
+- desempenho com volume representativo.
+
+As duas são exigidas antes da abertura do piloto (§21.11, item 6). Por diretriz do proprietário, não há laboratório nem ambiente isolado; a forma de provar fica para a rodada que preparar o piloto.
+
+**Primeira entrega visual — `CI-04a-UI-01` (PROPOSTA, a aprovar):**
+- **Entrada:** página **Oportunidades**, primeiro item do grupo "Conexão Inteligente" (D-25). Solicitações e Conversas ficam fora até a CI-03.
+- **Visão geral (C1):** as cartas da própria Lista de desejos, com a carta como protagonista, no padrão visual da Lista de desejos. Não mostra contagem, indicador, selo de "tem oportunidade" nem consulta prévia; nenhuma chamada às funções da 5422 acontece ao abrir a página.
+- **Consulta por carta:** só por ato explícito do colecionador em uma carta. Chama `get_my_wishlist_opportunities` e mostra até 5 resultados, cada um com **exatamente** os campos de D-28: apelido, carta e variante (da própria entrada), idioma, melhor condição, faixa de proximidade e área no nível devolvido. Não há distância, quantidade nem identificadores internos; o `ref` é usado só para ocultar.
+- **Filtro de condição (D-21, D-32):** as seis condições canônicas com os rótulos de C-229 (Mint incluído). Por padrão nenhuma vem marcada, o que significa todas; o filtro é aplicado no servidor antes do limite. Mudar o filtro é uma nova consulta e conta como tal.
+- **Ocultar e reposição (C2):** a ação ocultar mostra a reposição na mesma operação. A lista "Ocultados" da carta traz apelido e data, com a ação reexibir. Quando não há saldo, um aviso honesto informa que novas sugestões aparecem depois, sem números.
+- **Estados por `status`:**
+  - OK com resultados ou vazio;
+  - Rede fechada (`DISCOVERY_CLOSED`);
+  - não participa / em preparação / pausado / saiu / precisa de atenção / não elegível;
+  - sem autorização (`NO_AUTHORIZATION`);
+  - carta não encontrada;
+  - limite por minuto e limite diário, com tempo aproximado de espera;
+  - carregando e erro.
+
+  As mensagens usam a linguagem do colecionador, sem códigos.
+- **Com a Rede fechada (estado real hoje):** toda consulta devolve `DISCOVERY_CLOSED` antes de qualquer cálculo. A página mostra as próprias cartas e, ao consultar, explica que as oportunidades serão liberadas no piloto e que ninguém vê as cartas nem a lista do colecionador por enquanto. Nada é fabricado nem simulado no LIVE.
+- **Fora desta entrega:** autorização `WISHLIST_MATCHING` em Configurações (publicação em HOLD), solicitações, notificações, conversas, contagens e abertura da descoberta.
+- **Critérios de aceite:**
+  1. A visão geral não faz chamada às funções da 5422 nem mostra qualquer número ou indicador de oportunidade (conferido no código e na rede do navegador).
+  2. A consulta só ocorre por ação explícita, e o resultado mostra só os campos de D-28. O mapeamento rejeita chave desconhecida, com testes.
+  3. Os filtros mostram os seis códigos canônicos com os rótulos de C-229.
+  4. Ocultar e reexibir chamam as funções da 5422 e refletem a reposição; a lista Ocultados funciona.
+  5. Cada `status` tem estado e texto próprios (testes da função de mapeamento).
+  6. Com a Rede fechada no LIVE, o estado "Rede fechada" é homologado pelo proprietário.
+  7. A interface é responsiva (1366/768/375), funciona em claro e escuro, com teclado e foco visíveis, e respeita `prefers-reduced-motion`.
+  8. `tsc`, testes e ESLint passam.
+- **Dependências reais:**
+  - já existentes: 5422 no LIVE, consultas da Lista de desejos e rótulos de condição;
+  - decisões pendentes do proprietário:
+    - (a) se o item de menu fica visível para todos com a Rede fechada ou só para o administrador até o piloto;
+    - (b) se os estados com resultado podem ser homologados visualmente numa prévia administrativa protegida (`/experimental`), com dados **fictícios e rotulados como exemplo**. Sem isso, esses estados só são verificados por testes até a abertura.
+  - Nenhum SQL novo é necessário.
 
 ## Revision History
 
@@ -888,3 +945,5 @@ Enumeração residual dentro dos limites aprovados (25 identidades por carta/24 
 | 0.53 | **CI-02B-4b — Cartas protegidas e painel com quatro abas internas (2026-12-08).** §20: página implementada; D2 revogada (abas internas de volta); menu Armazenamento; remoção de proteção pela página sem execução real; próximo: revisão do roadmap CI-03/CI-04. |
 | 0.54 | **Conexão Inteligente — contrato funcional V1 (2026-12-08, documental).** §21 novo: visão, matriz D-18 a D-30, autorização `WISHLIST_MATCHING` (texto literal, publicação pendente), CI-04a, CI-03a, Central de Notificações, chat obrigatório (D-22 substitui D-08), item "Conexão Inteligente" no menu, moderação proposta, critérios de qualidade e aceite, dependências e riscos; notas de substituição em §6.1, §6.2, §7, D-08 e "Fora de escopo"; nada implementado. |
 | 0.55 | **`CI-CONTRACT-CLOSEOUT-01` (2026-12-08, documental).** §21: D-26 (k = 5, também para município, ampliação só dentro dos alcances dos dois), D-27 (25 identidades por carta e 100 consultas por conta em 24 h móveis; ocultar sem limite; nada reinicia as janelas; frequência com valor a aprovar), D-28 (campos da oportunidade) e D-29 (faixa → melhor condição → desempate sem distância) APROVADAS; §21.3 e critérios de aceite §21.10 reescritos; regra obrigatória de abertura do piloto (oito condições, §21.11); artefato `WISHLIST_MATCHING` preparado e inerte (`web/content/legal/rede-lista-desejos-2026-12.md`, com `[[CONFIRMAR…]]`), não publicado; D-16 com critérios quantitativos definidos. |
+| 0.56 | **`CI-04a-A01-DECISION-CLOSEOUT-01` (2026-12-09, documental).** §21.1: valor da limitação de frequência da D-27 aprovado (10 consultas/60 s); D-31 (par em bairro: CEP confirmado e autorização de bairro dos dois, mesmo bairro; sem ampliação) e D-32 (filtro com as seis condições canônicas e rótulos de C-229, Mint incluído) aprovadas; §21.10 nota sobre a publicação de `WISHLIST_MATCHING` antes da homologação real; §21.13 novo com D-27, C1–C4, D-31 e D-32. Nada implementado no LIVE; fundação candidata em `database/proposals/2026-12-09-ci-04a-opportunities/`. |
+| 0.57 | **`CI-04a-LIVE-CLOSEOUT-01` (2026-12-10).** Nova §21.14: fundação da CI-04a CONCLUÍDA E HOMOLOGADA no LIVE (5422 v1.1, harness 5909 44/44 C4MOK, POST e conferência PASS; cópia canônica em `database/schema/`); ressalvas de concorrência real e desempenho representativo antes do piloto; escopo PROPOSTO da primeira entrega visual `CI-04a-UI-01` (página Oportunidades, consulta por carta, D-28, filtros C-229, ocultar/reposição, estados, Rede fechada) com critérios de aceite e dependências. Descoberta fechada; `WISHLIST_MATCHING` não publicado. |

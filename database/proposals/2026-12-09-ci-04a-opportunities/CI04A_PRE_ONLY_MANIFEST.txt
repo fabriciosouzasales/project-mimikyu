@@ -1,0 +1,2 @@
+# CI-04a / 5422 — SOMENTE o gate PRE (rodada CI-04a-LIVE-PRE-01, 2026-12-09). Não contém a migration nem o POST. passo|arquivo|sha256|modo
+1|database\proposals\2026-12-09-ci-04a-opportunities\CI04A_PRE_readonly.sql|f269673d2d7ed261caab739bcdf49365e11c77d5569f566ecc78a0ba7210fe0a|gate
