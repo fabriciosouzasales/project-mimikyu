@@ -2,7 +2,7 @@
 
 Versão [[CONFIRMAR: versão]]. Vale a partir da data de publicação registrada no MMKYU. Substitui a versão 2026-12.
 
-RASCUNHO PREPARATÓRIO (CI-03b-IMPLEMENTATION-01) — NÃO PUBLICADO. [[CONFIRMAR: número da versão, data, revisão jurídica e autorização de publicação pelo controlador — a publicação ocorre uma única vez, antes do piloto, depois dos controles da CI-03c (denúncia, bloqueio e moderação)]]
+RASCUNHO PREPARATÓRIO (CI-03b-IMPLEMENTATION-01; bloqueio incluído na CI-03c-1) — NÃO PUBLICADO. [[CONFIRMAR: número da versão, data, revisão jurídica e autorização de publicação pelo controlador — a publicação ocorre uma única vez, antes do piloto, abrangendo CI-03a, CI-03b, CI-03c-1 e CI-03c-2; pontos que exigem validação jurídica: retenção (mensagens, bloqueios desfeitos por 90 dias, evidências), denúncias, evidências, recursos e moderação]]
 
 ## 1. Sobre estes Termos
 
@@ -86,7 +86,7 @@ RASCUNHO PREPARATÓRIO (CI-03b-IMPLEMENTATION-01) — NÃO PUBLICADO. [[CONFIRMA
 8.5. **Pausa, saída, bloqueio e encerramento.**
 - Se você ou o outro participante **pausar** a participação, a conexão é mantida e a conversa fica **só para leitura** para os dois até a retomada.
 - Se um dos dois **sair da Rede**, a conexão é encerrada para os dois: quem saiu perde o acesso; quem ficou pode ler o histórico por até **30 dias**.
-- Se um participante **bloquear** o outro, nenhuma nova mensagem pode ser enviada a partir daquele momento; quem foi bloqueado não é informado de quem bloqueou nem do motivo.
+- Você pode **bloquear** outro colecionador a qualquer momento, sem precisar denunciá-lo. O bloqueio vale só na Rede e vale nos dois sentidos, na hora: vocês deixam de aparecer um para o outro em oportunidades e na busca de troca, solicitações em aberto e a conexão são encerradas e ninguém envia mensagens. Quem bloqueou pode ler o histórico da conversa por até 30 dias; quem foi bloqueado não pode, e não é informado de quem bloqueou nem do motivo. Se os dois se bloquearem, nenhum dos dois lê. Desbloquear (em Configurações) não traz de volta a conexão, as solicitações nem a conversa: uma nova conexão exige nova solicitação e novo aceite.
 - Uma conexão encerrada mantém o histórico só para leitura por até 30 dias.
 - O MMKYU pode **suspender** temporariamente as conversas por segurança; nesse período, elas ficam indisponíveis.
 

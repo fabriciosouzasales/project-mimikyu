@@ -2,7 +2,7 @@
 
 Versão [[CONFIRMAR: versão]]. Vale a partir da data de publicação registrada no MMKYU. Substitui a versão 2026-12.
 
-RASCUNHO PREPARATÓRIO (CI-03b-IMPLEMENTATION-01) — NÃO PUBLICADO. [[CONFIRMAR: número da versão, data, revisão jurídica e autorização de publicação pelo controlador — a publicação ocorre uma única vez, antes do piloto, depois dos controles da CI-03c (denúncia, bloqueio e moderação)]]
+RASCUNHO PREPARATÓRIO (CI-03b-IMPLEMENTATION-01; bloqueio incluído na CI-03c-1) — NÃO PUBLICADO. [[CONFIRMAR: número da versão, data, revisão jurídica e autorização de publicação pelo controlador — a publicação ocorre uma única vez, antes do piloto, abrangendo CI-03a, CI-03b, CI-03c-1 e CI-03c-2; pontos que exigem validação jurídica: retenção (mensagens, bloqueios desfeitos por 90 dias, evidências), denúncias, evidências, recursos e moderação]]
 
 ## 1. Quem somos e como falar conosco
 
@@ -102,6 +102,7 @@ Não usamos seus dados para decisões automatizadas que produzam efeitos jurídi
 | Registros de aceite e autorizações da Rede | enquanto a conta existir; ao sair da Rede, as autorizações são revogadas e fica só o histórico; tudo é apagado com a exclusão da conta |
 | Solicitações de conexão | visíveis por até 30 dias depois de encerradas; excluídas 90 dias depois do encerramento (aceitas: 90 dias depois do fim da conexão) |
 | Mensagens das conversas | cada mensagem por até 12 meses numa conversa ativa; conversa encerrada: leitura por 30 dias e exclusão aos 90 dias; "apagar para mim" oculta só para você (exclusão quando os dois apagarem); exclusão da sua conta: seus dados de identificação são removidos das conversas; o que você escreveu fica só para o outro participante, sem identificar você, como conversa encerrada (leitura por 30 dias e exclusão aos 90 dias, ou antes, se o outro também excluir a conta) |
+| Bloqueios entre colecionadores | enquanto o bloqueio estiver ativo e as duas contas existirem; depois de desfeito, por até 90 dias [[CONFIRMAR: validação jurídica antes do piloto]]; apagados com a exclusão de qualquer das contas |
 | Conteúdo preservado por denúncia | pelo prazo da apuração [[CONFIRMAR: prazo definido na CI-03c]], mesmo após a exclusão da conta, quando necessário para direitos de terceiros ou obrigação legal |
 | Registro da confirmação do responsável (menores) | enquanto o vínculo existir e por 12 meses após o seu encerramento, inclusive após a exclusão da conta, salvo hipóteses justificadas de conservação |
 | Registro do pedido de exclusão | 12 meses após a conclusão, identificado por um código derivado da conta (pseudônimo), que não é anonimização |

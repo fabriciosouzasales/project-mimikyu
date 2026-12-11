@@ -4,7 +4,7 @@
 |---|---|
 | **Documento** | Contrato funcional da fundação da Conexão Inteligente (Etapa 4) e diretrizes de UX |
 | **Arquivo** | `docs/domain-modeling/connections/ci-01-collector-profile-contract.md` |
-| **Versão** | 0.69 |
+| **Versão** | 0.71 |
 | **Status** | **CI-01A — HOMOLOGADO E CONCLUÍDO (2026-12-05, `CI-01A-CLOSEOUT-01`).** Direção funcional, CI-01-R01 (P0), D-01, D-02, D-04 (bairro obrigatório) e D-05 (CEP completo obrigatório) APROVADOS. Estrutura implantada no LIVE (5407/5408), aplicação homologada funcional e visualmente pelo proprietário e código publicado no repositório (§12, §12.1). Sem deploy público da nova interface nesta rodada. **Próximo: CI-01B.** Demais decisões conforme a matriz §10. |
 | **Rodadas** | `CI-01-PROFILE-DISCOVERY` (v0.1) · `CI-01-CONTRACT-UX-CONSOLIDATION-01` (v0.2) · `CI-01A-IMPLEMENTATION-01` (v0.3) · `CI-01A-VALIDATION-01` (v0.4) · `CI-01A-FUNCTIONAL-ACCEPTANCE-01` (v0.5) · `CI-01A-PROFILE-UX-REFINEMENT-01` · `CI-01A-CLOSEOUT-01` (v0.6) · `CI-01B-SETTINGS-UX-01` (v0.7) · `CI-01B-FOUNDATION-01` (v0.8, proposta) · `CI-01B-1-FOUNDATION-IMPLEMENTATION-01` (v0.9) · `CI-01B-1-PREDEPLOY-CORRECTION-01` (v0.10) · `CI-01B-1-CLOSEOUT-AND-PUBLISH-01` (v0.11), 2026-12-05 · `CI-01B-2-GEOREFERENCING-01` (v0.12) · `CI-01B-2-IBGE-COVERAGE-CORRECTION-01` (v0.13) · `CI-01B-2-PREDEPLOY-CORRECTION-01` (v0.14) · `CI-01B-2-ROLLING-WINDOW-CORRECTION-01` (v0.15) · `CI-01B-2-GATE1-PREPARATION-01` (v0.16) · `CI-01B-2-GATE5A-INACTIVE-WEB-RELEASE-01` (v0.17), 2026-12-06 |
 | **Autoridade preservada** | C-53/C-54 (Availability), C-158/C-174/C-217 (privacidade da Lista de desejos), C-218 (fronteira CI-N1/CI-N2), C-101 (sem marketplace/pagamentos), V1-16 (condição física), ADR-020 (`user_profile` separado de `auth.users`), V1-12 (compartilhamento por convite de username) |
@@ -1247,6 +1247,75 @@ Chat (CI-03b), moderação (CI-03c) e Alertas Inteligentes continuam fora.
 
 **Próxima etapa:** CI-03c — Bloqueio, Denúncias e Moderação.
 
+### 21.23 Bloqueio entre Colecionadores — `CI-03c-1` (2026-12-12, v0.70; implementação local, nada no LIVE)
+
+**Estado: IMPLEMENTADA LOCALMENTE, NÃO HOMOLOGADA (`CI-03c-1-IMPLEMENTATION-01`).** O pacote está em `database/proposals/2026-12-12-ci-03c-1-blocking/`: migration 5426, harness 5913 (29 verificações, sentinela `C3KOK`), PRE/POST/rollback e static check (45/45 mutações). A CI-03c é dividida em CI-03c-1 (bloqueio) e CI-03c-2 (denúncias e moderação).
+
+**Decisões aprovadas** (D1–D7 e R1–R4; detalhe no README do pacote, §1):
+
+| Decisão | Regra |
+|---|---|
+| D1 | Bloqueio bilateral imediato em oportunidades, Buscar troca, solicitações, aceite, conexão, conversas, mensagens e N1/N2/N3. O bloqueado não recebe autor nem motivo. |
+| D2/R1 | Quem bloqueou lê a conversa por até 30 dias, só leitura; o bloqueado não lê; ninguém envia. |
+| D3/R2 | Desbloquear não restaura solicitações, conexão, envio, histórico nem notificações. A reconexão exige nova solicitação e novo aceite; a conversa nova é independente. |
+| D4/R3 | Bloqueio ativo enquanto válido e as contas existirem; desfeito: 90 dias, depois purga. A regra entra na atualização única dos Termos e da Política e depende de validação jurídica. |
+| D5/R4 | O bloqueio vale só para a Rede, sem associação com a identidade do compartilhamento de coleções. |
+| D6 | Bloqueios mútuos são independentes; enquanto houver qualquer bloqueio ativo, a interação fica impedida; no mútuo, ninguém lê. |
+| D7 | Bloquear não apaga mensagens, solicitações nem registros sujeitos a retenção; preservação de evidências fica para a CI-03c-2. |
+
+**Implementação:**
+- Tabela `network_block`: um registro por bloqueio, um ativo por sentido. Marcas de conversa por lado, sem identidade.
+- Três funções homologadas substituídas por `create or replace` controlado na 5426 (corpo homologado conferido antes; rollback restaura byte a byte):
+  - `network_opportunity_blocked`: impedimento simétrico do bloqueio vigente;
+  - `network_request_status`: histórico do par, nada volta;
+  - `network_conversation_view`: leitura direcional pelas marcas.
+- `network_connection_suspended()` continua sendo só a suspensão administrativa global.
+- Interface:
+  - "Bloquear colecionador" na conversa, em Conexões, nas Solicitações e nas Oportunidades;
+  - Configurações → Rede → Colecionadores bloqueados.
+- Rascunhos não publicados dos Termos e da Política atualizados.
+
+**Pendências para a homologação:**
+- execução autorizada PRE → 5426 → POST, harness 5913 e conferência;
+- desempenho com volume representativo;
+- concorrência real;
+- inspeção visual.
+
+### 21.24 CI-03c-1 HOMOLOGADA no LIVE e encerrada (2026-12-11, v0.71)
+
+**Estado: CONCLUÍDA E HOMOLOGADA (`CI-03c-1-LIVE-CLOSEOUT-01`).** A 5426 (sha256 `5e2b796780c574537b8c74edd17896c1f67f64ffd6d1c5d540c6b0f033b4fe94`) foi aplicada depois da auditoria independente, incluindo a correção da recuperação segura, e da autorização do proprietário. A cópia canônica, byte a byte, está em `database/schema/5426_create_collector_blocking.sql`.
+
+| Etapa | Run | Resultado |
+|---|---|---|
+| Implantação | `run-20261211T220936Z` | PRE PASS → 5426 exit 0 → POST PASS |
+| Harness 5913 | `run-20261211T221141Z` | `C3KOK`, `MS_C3K APROVADO`, 29/29, 0 falhas, `trap_intact`, 725 ms, aborto intencional |
+| Conferência final | `run-20261211T221433Z` | POST PASS (tabelas vazias: sem resíduo do ensaio) |
+
+**Assinaturas:**
+- funções `b65e498759592e80cf242238dcc24a53`;
+- ACL `c5475b252fdd97cb0dba8b1549610c22`;
+- tabelas `d41d8cd98f00b204e9800998ecf8427e`.
+
+**O que a CI-03c-1 entrega (§21.23):**
+- **Impedimento bilateral:** o bloqueio vale nos dois sentidos para oportunidades, Buscar troca, solicitações, aceite, conexão, mensagens e N1/N2/N3. O bloqueado não recebe autor nem motivo.
+- **R1:** quem bloqueou lê a conversa por até 30 dias, só leitura, sem enviar; o bloqueado não lê.
+- **R2:** desbloquear não restaura conexões, solicitações, conversas nem notificações anteriores. A reconexão exige nova solicitação e novo aceite, e cria uma conversa nova.
+- **R3:** bloqueios desfeitos ficam guardados por 90 dias, sujeitos a validação jurídica. Bloqueios ativos duram enquanto válidos e as contas existirem.
+- **R4:** o bloqueio vale só na Rede, sem associação com o compartilhamento de coleções.
+- **Bloqueios mútuos:** são independentes; no mútuo, ninguém lê.
+- **Marcas históricas:** as marcas da conversa são preservadas e, por lado, sem identidade. Quem foi bloqueado não volta a ler, nem depois do desbloqueio nem se o autor excluir a conta.
+- **Rollback:** a proteção contra rollback destrutivo vale assim que houver registros de bloqueio. O rollback só é admissível sem nenhum bloqueio (ativo ou desfeito retido), sem marcas e sem conexões encerradas por bloqueio; depois do uso real, a recuperação preserva os registros, preferencialmente por migration corretiva.
+
+**Não está aberta aos usuários:** a descoberta e as conversas reais continuam fechadas. Os novos Termos e Política (atualização única abrangendo CI-03a, CI-03b, CI-03c-1 e CI-03c-2) não foram publicados.
+
+**Ainda não homologados para o piloto:**
+- concorrência real entre sessões;
+- desempenho com volume representativo;
+- inspeção visual e build da interface;
+- controles da CI-03c-2.
+
+**Próxima etapa:** CI-03c-2 — Denúncias e Moderação.
+
 ## Revision History
 
 | Versão | Descrição |
@@ -1320,3 +1389,5 @@ Chat (CI-03b), moderação (CI-03c) e Alertas Inteligentes continuam fora.
 | 0.67 | **`CI-03b-IMPLEMENTATION-01` (2026-12-11).** §21.21: decisões CI03B-D01 a D05 aprovadas; 5425 (conversas, mensagens, N3 derivada, purga diária) e harness 5912 (25) preparados, static check 53/53; porta `network_conversations_open()` fechada até a publicação dos novos Termos e Política (rascunhos inertes); interface Conversas; nada no LIVE. |
 | 0.68 | **`CI-03b-AUDIT-FIX-01` (2026-12-11).** §21.21: correção dos achados A (exclusão da conta: anonimização por FKs `set null`, autoria por lado, histórico do outro preservado pelos prazos de D01, chave pública estável; harness 5912 A1.1–A1.4) e B (Central com escopo por identidade, sem exposição entre contas); 5425 v1.1, static check 70/70; nada no LIVE. |
 | 0.69 | **`CI-03b-LIVE-CLOSEOUT-01` (2026-12-11).** §21.22: 5425 v1.1 homologada no LIVE (`run-20261211T203524Z` PRE/POST PASS; harness 5912 v1.1 X.1 por fixture, v1.2 29/29 `C3COK` `run-20261211T210745Z`; conferência final PASS `run-20261211T211232Z`); cópia canônica; ressalvas para o piloto; próxima etapa CI-03c. |
+| 0.70 | **`CI-03c-1-IMPLEMENTATION-01` (2026-12-12).** §21.23: CI-03c dividida (CI-03c-1 bloqueio, CI-03c-2 denúncias e moderação); D1–D7 e R1–R4 aprovadas; 5426 (bloqueio, três substituições controladas) e harness 5913 (29) preparados, static check 45/45; interface de bloquear/desbloquear; nada no LIVE. |
+| 0.71 | **`CI-03c-1-LIVE-CLOSEOUT-01` (2026-12-11).** §21.24: 5426 homologada no LIVE (`run-20261211T220936Z` PRE/POST PASS; harness 5913 29/29 `C3KOK` `run-20261211T221141Z`; conferência final PASS `run-20261211T221433Z`); cópia canônica; R1–R4, mútuos, marcas, proteção contra rollback destrutivo; não aberta aos usuários; próxima etapa CI-03c-2. |

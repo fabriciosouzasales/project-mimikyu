@@ -14,6 +14,7 @@ import { CardArt } from "@/components/colecoes/acervo/card-art";
 import acervoStyles from "@/components/colecoes/acervo/acervo.module.css";
 import regionStyles from "@/components/colecoes/colecoes/library-modes.module.css";
 import wishStyles from "@/components/wishlist/wishlist.module.css";
+import { BlockCollectorAction } from "@/components/conexao/block-collector-action";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cardConditionLabel } from "@/lib/colecoes/card-condition";
@@ -445,6 +446,10 @@ export function OpportunityPanel({ card, origin = "trade" }: { card: Opportunity
                   onAskRequest={() => askRequest(o)}
                   onSendRequest={() => void sendRequest(o)}
                   onDropRequest={() => dropRequest(o)}
+                  onBlocked={() => {
+                    setOutcome((prev) => (prev.kind === "results" ? { ...prev, opportunities: prev.opportunities.filter((x) => x.ref !== o.ref) } : prev));
+                    setAnnouncement("Colecionador bloqueado.");
+                  }}
                 />
               ))}
             </ul>
@@ -529,6 +534,7 @@ function OpportunityRow({
   onAskRequest,
   onSendRequest,
   onDropRequest,
+  onBlocked,
 }: {
   opportunity: Opportunity;
   busy: boolean;
@@ -538,6 +544,7 @@ function OpportunityRow({
   onAskRequest: () => void;
   onSendRequest: () => void;
   onDropRequest: () => void;
+  onBlocked: () => void;
 }) {
   const settled = request?.phase === "done" && REQUEST_SETTLED.has(request.result.status);
   const condition = cardConditionLabel(o.bestCondition);
@@ -573,6 +580,8 @@ function OpportunityRow({
           <EyeOff className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
           {busy ? "Ocultando…" : "Ocultar"}
         </Button>
+        {/* CI-03c-1: bloquear a partir da oportunidade (referência opaca; nenhum id de usuário). */}
+        <BlockCollectorAction context="OPPORTUNITY" reference={o.ref} nickname={o.nickname} onBlocked={onBlocked} compact />
       </div>
       {request && request.phase !== "done" ? (
         <div className={styles.requestBox}>

@@ -1,0 +1,4 @@
+# CI-03c-1 / 5426 — bloqueio entre colecionadores (STD-005 §3, executor v1.4). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-12-ci-03c-1-blocking\CI03C1_PRE_readonly.sql|6d534205eb7f9dd02cb32884d501357b6b98e6b3a1aebe9ae9145c6e979e8d9a|gate
+2|database\proposals\2026-12-12-ci-03c-1-blocking\5426_create_collector_blocking.sql|5e2b796780c574537b8c74edd17896c1f67f64ffd6d1c5d540c6b0f033b4fe94|write
+3|database\proposals\2026-12-12-ci-03c-1-blocking\CI03C1_POST_readonly.sql|5b72ca3cede14dc9d39052b4dece9b9d4929475e4d6db69f95872502fca6b038|gate

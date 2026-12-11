@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { AlertCircle, Info, Lock } from "lucide-react";
 import { hideConversation, loadOlderMessages, markConversationRead, sendMessage } from "@/app/conexao-inteligente/conversas/actions";
 import { CardArt } from "@/components/colecoes/acervo/card-art";
+import { BlockCollectorAction } from "@/components/conexao/block-collector-action";
 import { Button } from "@/components/ui/button";
 import type { CardView } from "@/lib/conexao/card-view";
 import {
@@ -234,9 +235,9 @@ function ThreadPage({ view }: { view: Extract<ThreadView, { kind: "page" }> }) {
 
       {feedback ? <Notice copy={feedback} /> : null}
 
-      {messages.length > 0 ? (
-        <div className={styles.danger}>
-          {confirmHide ? (
+      <div className={styles.danger}>
+        {messages.length > 0 ? (
+          confirmHide ? (
             <>
               <span>Apagar esta conversa só para você? O outro colecionador continua com o histórico.</span>
               <Button type="button" size="sm" variant="outline" onClick={() => void hide()}>
@@ -250,9 +251,18 @@ function ThreadPage({ view }: { view: Extract<ThreadView, { kind: "page" }> }) {
             <Button type="button" size="sm" variant="ghost" onClick={() => setConfirmHide(true)}>
               Apagar conversa para mim
             </Button>
-          )}
-        </div>
-      ) : null}
+          )
+        ) : null}
+        {/* CI-03c-1: bloquear a partir da conversa (chave da conexão; nenhum id de usuário). */}
+        {!confirmHide ? (
+          <BlockCollectorAction
+            context="CONNECTION"
+            reference={conversation.connectionId}
+            nickname={conversation.counterpartNickname}
+            onBlocked={() => messageNotesStore.refresh({ force: true })}
+          />
+        ) : null}
+      </div>
 
       <p className="sr-only" aria-live="polite">
         {announcement}

@@ -12,6 +12,7 @@ import {
 import { CardArt } from "@/components/colecoes/acervo/card-art";
 import acervoStyles from "@/components/colecoes/acervo/acervo.module.css";
 import regionStyles from "@/components/colecoes/colecoes/library-modes.module.css";
+import { BlockCollectorAction } from "@/components/conexao/block-collector-action";
 import { Button } from "@/components/ui/button";
 import { cardConditionLabel } from "@/lib/colecoes/card-condition";
 import { type ProximityBand, type StateCopy, opportunityLanguageLabel, proximityLabel } from "@/lib/conexao/opportunities-core";
@@ -229,7 +230,7 @@ function RequestsList({ listing }: { listing: Extract<RequestsListing, { kind: "
                   {active ? ` · ${listing.box === "SENT" ? "aberta" : "responda"} até ${formatDayLabel(q.expiresAt)}` : ""}
                 </p>
               </div>
-              {q.canAccept || q.canRefuse || q.canCancel ? (
+              {q.canAccept || q.canRefuse || q.canCancel || q.counterpartNickname ? (
                 <div className={styles.actions}>
                   {q.canAccept ? (
                     <Button
@@ -252,6 +253,10 @@ function RequestsList({ listing }: { listing: Extract<RequestsListing, { kind: "
                     <Button type="button" variant="ghost" size="sm" disabled={busy !== null} onClick={() => setConfirming({ id: q.requestId, action: "cancel" })}>
                       Cancelar solicitação
                     </Button>
+                  ) : null}
+                  {/* CI-03c-1: bloquear a partir da solicitação (só quando o outro ainda aparece com apelido). */}
+                  {q.counterpartNickname ? (
+                    <BlockCollectorAction context="REQUEST" reference={q.requestId} nickname={q.counterpartNickname} compact />
                   ) : null}
                 </div>
               ) : null}
@@ -317,6 +322,7 @@ function ConnectionsList({ listing }: { listing: Extract<RequestsListing, { kind
               <Button asChild size="sm" variant="outline">
                 <Link href={`/conexao-inteligente/conversas/${c.connectionId}`}>Abrir conversa</Link>
               </Button>
+              <BlockCollectorAction context="CONNECTION" reference={c.connectionId} nickname={c.counterpartNickname} compact />
             </div>
           </li>
         ))}

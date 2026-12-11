@@ -4,7 +4,7 @@
 |--------|-------|
 | **Documento** | Índice |
 | **Arquivo** | `docs/INDEX.md` |
-| **Versão** | 4.46 |
+| **Versão** | 4.48 |
 | **Status** | Aprovado |
 | **Objetivo** | Catálogo único de tudo que existe na documentação do projeto — um resumo de uma linha por documento, para orientar uma sessão nova sem precisar ler cada arquivo. |
 | **Manutenção** | Atualizar sempre que um documento for criado, removido ou tiver título/resumo alterado de forma relevante (mesma disciplina de `adr/ADR-INDEX.md`/`standards/STD-INDEX.md`). |
@@ -599,3 +599,5 @@ Catálogo completo com status em [`standards/STD-INDEX.md`](standards/STD-INDEX.
 | 4.44 | **CI-03a — homologada no LIVE e encerrada (2026-12-11).** Resumo do contrato CI-01 (v0.66, §21.20) e do ROADMAP 4.81. |
 | 4.45 | **CI-03b — implementação local (2026-12-11).** Resumo do contrato CI-01 (v0.67, §21.21) e do ROADMAP 4.82; pacote `database/proposals/2026-12-11-ci-03b-conversations/`; rascunhos inertes `web/content/legal/rede-termos-proxima-versao.md` e `privacidade-proxima-versao.md` (não publicados, fora do catálogo). |
 | 4.46 | **CI-03b — homologada no LIVE e encerrada (2026-12-11).** Resumo do contrato CI-01 (v0.69, §21.22) e do ROADMAP 4.83; cópia canônica `database/schema/5425_create_conversations.sql`. |
+| 4.47 | **CI-03c-1 — implementação local (2026-12-12).** Resumo do contrato CI-01 (v0.70, §21.23) e do ROADMAP 4.84; pacote `database/proposals/2026-12-12-ci-03c-1-blocking/`. |
+| 4.48 | **CI-03c-1 — homologada no LIVE e encerrada (2026-12-11).** Resumo do contrato CI-01 (v0.71, §21.24) e do ROADMAP 4.85; cópia canônica `database/schema/5426_create_collector_blocking.sql`. |

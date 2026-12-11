@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Lock, MapPin, Settings } from "lucide-react";
 import { AppShell } from "@/components/app-shell/app-shell";
+import { BlockedCollectorsSection } from "@/components/configuracoes/blocked-collectors-section";
 import { NetworkPrepareSection } from "@/components/configuracoes/network-prepare-section";
 import { SettingsCard } from "@/components/configuracoes/settings-card";
 import { Alert } from "@/components/ui/alert";
@@ -137,7 +138,11 @@ export default async function ConfiguracoesPage() {
 
             {/* ---- Rede de Conexão Inteligente (CI-01B-3a: preparação; sem ativação) ---- */}
             {networkAllowed ? (
-              <NetworkPrepareSection initialStatus={network} username={profile?.username ?? null} place={place} />
+              <>
+                <NetworkPrepareSection initialStatus={network} username={profile?.username ?? null} place={place} />
+                {/* CI-03c-1: Rede → Colecionadores bloqueados (só os bloqueios do próprio titular). */}
+                <BlockedCollectorsSection />
+              </>
             ) : (
               <SettingsCard
                 id="rede-conexao-inteligente"
