@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { AlertCircle, Bookmark, EyeOff, Handshake, Info, Lock, Radar, ShieldCheck } from "lucide-react";
+import { AlertCircle, Bookmark, Check, EyeOff, Handshake, Info, Lock, Radar, ShieldCheck, UserPlus } from "lucide-react";
 import {
   hideOpportunity,
   listHiddenOpportunities,
   queryOpportunities,
   unhideOpportunity,
 } from "@/app/conexao-inteligente/oportunidades/actions";
+import { sendConnectionRequest } from "@/app/conexao-inteligente/solicitacoes/actions";
 import { CardArt } from "@/components/colecoes/acervo/card-art";
 import acervoStyles from "@/components/colecoes/acervo/acervo.module.css";
 import regionStyles from "@/components/colecoes/colecoes/library-modes.module.css";
@@ -33,6 +34,7 @@ import {
   proximityLabel,
   stateCopy,
 } from "@/lib/conexao/opportunities-core";
+import { type SendResult, sendCopy } from "@/lib/conexao/requests-core";
 import { wishLanguageLabel } from "@/lib/wishlist/wishlist";
 import styles from "./opportunities.module.css";
 
@@ -225,6 +227,9 @@ export function OpportunityPanel({ card, origin = "trade" }: { card: Opportunity
   const [inlineIssue, setInlineIssue] = useState<StateCopy | null>(null);
   const [hidden, setHidden] = useState<HiddenView>({ kind: "closed" });
   const [announcement, setAnnouncement] = useState("");
+  // CI-03a: estado de "Solicitar conexão" por colecionador revelado (ref). A chave de idempotência nasce ao abrir a
+  // confirmação: cliques repetidos e novas tentativas da mesma confirmação nunca criam duas solicitações.
+  const [requests, setRequests] = useState<Record<string, RequestPhase>>({});
 
   const selectionKey = [...selected].sort().join(",");
   const stale = queriedWith !== null && queriedWith !== selectionKey && outcome.kind !== "loading";
@@ -266,6 +271,34 @@ export function OpportunityPanel({ card, origin = "trade" }: { card: Opportunity
           ? next.copy.title
           : "",
     );
+  }
+
+  function askRequest(o: Opportunity) {
+    setRequests((prev) => ({ ...prev, [o.ref]: { phase: "confirm", key: crypto.randomUUID() } }));
+  }
+
+  function dropRequest(o: Opportunity) {
+    setRequests((prev) => {
+      const next = { ...prev };
+      delete next[o.ref];
+      return next;
+    });
+  }
+
+  async function sendRequest(o: Opportunity) {
+    const current = requests[o.ref];
+    if (!current || current.phase !== "confirm") return;
+    const key = current.key;
+    setRequests((prev) => ({ ...prev, [o.ref]: { phase: "sending", key } }));
+    let result: SendResult;
+    try {
+      result = await sendConnectionRequest(card.entryId, o.ref, key);
+    } catch {
+      result = { status: "FAILED", requestId: null, retryAt: null };
+    }
+    // Falha de rede: volta à confirmação com a MESMA chave (repetir não duplica).
+    setRequests((prev) => ({ ...prev, [o.ref]: result.status === "FAILED" ? { phase: "confirm", key, failed: true } : { phase: "done", result } }));
+    setAnnouncement(sendCopy(result).title);
   }
 
   async function hide(o: Opportunity) {
@@ -402,7 +435,17 @@ export function OpportunityPanel({ card, origin = "trade" }: { card: Opportunity
           <>
             <ul className={styles.results} aria-label="Colecionadores encontrados">
               {outcome.opportunities.map((o) => (
-                <OpportunityRow key={o.ref} opportunity={o} busy={busyRef === o.ref} disabled={busyRef !== null} onHide={() => void hide(o)} />
+                <OpportunityRow
+                  key={o.ref}
+                  opportunity={o}
+                  busy={busyRef === o.ref}
+                  disabled={busyRef !== null}
+                  onHide={() => void hide(o)}
+                  request={requests[o.ref] ?? null}
+                  onAskRequest={() => askRequest(o)}
+                  onSendRequest={() => void sendRequest(o)}
+                  onDropRequest={() => dropRequest(o)}
+                />
               ))}
             </ul>
             {outcome.moreLater ? <p className={styles.later}>{MORE_LATER_COPY}</p> : null}
@@ -468,18 +511,35 @@ export function OpportunityPanel({ card, origin = "trade" }: { card: Opportunity
   );
 }
 
+type RequestPhase =
+  | { phase: "confirm"; key: string; failed?: boolean }
+  | { phase: "sending"; key: string }
+  | { phase: "done"; result: SendResult };
+
+/** Envios que encerram a ação nesta linha (o botão some e fica o selo). */
+const REQUEST_SETTLED = new Set(["SENT", "ALREADY_PENDING", "ALREADY_CONNECTED"]);
+
 /** Uma oportunidade: exatamente os campos de D-28 (a carta e a variante estão no cabeçalho do diálogo). */
 function OpportunityRow({
   opportunity: o,
   busy,
   disabled,
   onHide,
+  request,
+  onAskRequest,
+  onSendRequest,
+  onDropRequest,
 }: {
   opportunity: Opportunity;
   busy: boolean;
   disabled: boolean;
   onHide: () => void;
+  request: RequestPhase | null;
+  onAskRequest: () => void;
+  onSendRequest: () => void;
+  onDropRequest: () => void;
 }) {
+  const settled = request?.phase === "done" && REQUEST_SETTLED.has(request.result.status);
   const condition = cardConditionLabel(o.bestCondition);
   const proximity = proximityLabel(o.proximityBand);
   return (
@@ -497,10 +557,59 @@ function OpportunityRow({
           <span className={styles.fact}>{areaLabel(o.area)}</span>
         </div>
       </div>
-      <Button type="button" variant="ghost" size="sm" disabled={disabled} aria-busy={busy || undefined} onClick={onHide} aria-label={`Ocultar ${o.nickname}`}>
-        <EyeOff className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-        {busy ? "Ocultando…" : "Ocultar"}
-      </Button>
+      <div className={styles.rowActions}>
+        {settled ? (
+          <span className={styles.requestDone}>
+            <Check className="h-3.5 w-3.5" aria-hidden="true" />
+            {request.result.status === "ALREADY_CONNECTED" ? "Conectados" : "Solicitação enviada"}
+          </span>
+        ) : request === null || request.phase === "done" ? (
+          <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={onAskRequest} aria-label={`Solicitar conexão com ${o.nickname}`}>
+            <UserPlus className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+            Solicitar conexão
+          </Button>
+        ) : null}
+        <Button type="button" variant="ghost" size="sm" disabled={disabled || request?.phase === "sending"} aria-busy={busy || undefined} onClick={onHide} aria-label={`Ocultar ${o.nickname}`}>
+          <EyeOff className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+          {busy ? "Ocultando…" : "Ocultar"}
+        </Button>
+      </div>
+      {request && request.phase !== "done" ? (
+        <div className={styles.requestBox}>
+          <div className={styles.requestConfirm} role="group" aria-label={`Confirmar solicitação para ${o.nickname}`}>
+            <p>
+              <strong>Enviar solicitação de conexão para {o.nickname}?</strong>
+            </p>
+            <p>
+              {o.nickname} verá o seu apelido da Rede, que você está dentro do alcance e esta carta (variante, idioma e condição).
+              Seu acervo, sua Lista de desejos e seus contatos continuam privados. A solicitação fica aberta por 14 dias.
+            </p>
+            {request.phase === "confirm" && request.failed ? (
+              <p role="alert">Não foi possível enviar agora. Tente de novo — nada foi duplicado.</p>
+            ) : null}
+            <div className={styles.requestConfirmActions}>
+              <Button type="button" size="sm" onClick={onSendRequest} disabled={request.phase === "sending"} aria-busy={request.phase === "sending" || undefined}>
+                {request.phase === "sending" ? "Enviando…" : "Enviar solicitação"}
+              </Button>
+              <Button type="button" variant="ghost" size="sm" onClick={onDropRequest} disabled={request.phase === "sending"}>
+                Voltar
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : request?.phase === "done" ? (
+        <div className={styles.requestBox}>
+          <StateNotice copy={sendCopy(request.result)} state={null} />
+          {request.result.status === "REVERSE_PENDING" || request.result.status === "SENT" || request.result.status === "ALREADY_CONNECTED" ? (
+            <Link
+              href={`/conexao-inteligente/solicitacoes?aba=${request.result.status === "REVERSE_PENDING" ? "recebidas" : request.result.status === "SENT" ? "enviadas" : "conexoes"}`}
+              className={styles.noticeLink}
+            >
+              Abrir Solicitações
+            </Link>
+          ) : null}
+        </div>
+      ) : null}
     </li>
   );
 }

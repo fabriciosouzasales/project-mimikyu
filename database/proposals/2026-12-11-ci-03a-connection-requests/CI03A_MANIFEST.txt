@@ -1,0 +1,4 @@
+# CI-03a / 5424 — solicitações de conexão (STD-005 §3, executor v1.4). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-11-ci-03a-connection-requests\CI03A_PRE_readonly.sql|0ba4967b0032e2f3926b6ef52894da351038e44eb98539133f56320601fdf6a6|gate
+2|database\proposals\2026-12-11-ci-03a-connection-requests\5424_create_connection_requests.sql|f4d40ce80a74224df2c864060881ba20cabdcd63188d0c558e45d4ff2a2bb5fa|write
+3|database\proposals\2026-12-11-ci-03a-connection-requests\CI03A_POST_readonly.sql|f175d9809d1a49e261dbb40e2e04e092cb46d0f2bcb463cc9d2eed0831b493cf|gate

@@ -4,7 +4,7 @@
 |---|---|
 | **Documento** | Contrato funcional da fundação da Conexão Inteligente (Etapa 4) e diretrizes de UX |
 | **Arquivo** | `docs/domain-modeling/connections/ci-01-collector-profile-contract.md` |
-| **Versão** | 0.62 |
+| **Versão** | 0.66 |
 | **Status** | **CI-01A — HOMOLOGADO E CONCLUÍDO (2026-12-05, `CI-01A-CLOSEOUT-01`).** Direção funcional, CI-01-R01 (P0), D-01, D-02, D-04 (bairro obrigatório) e D-05 (CEP completo obrigatório) APROVADOS. Estrutura implantada no LIVE (5407/5408), aplicação homologada funcional e visualmente pelo proprietário e código publicado no repositório (§12, §12.1). Sem deploy público da nova interface nesta rodada. **Próximo: CI-01B.** Demais decisões conforme a matriz §10. |
 | **Rodadas** | `CI-01-PROFILE-DISCOVERY` (v0.1) · `CI-01-CONTRACT-UX-CONSOLIDATION-01` (v0.2) · `CI-01A-IMPLEMENTATION-01` (v0.3) · `CI-01A-VALIDATION-01` (v0.4) · `CI-01A-FUNCTIONAL-ACCEPTANCE-01` (v0.5) · `CI-01A-PROFILE-UX-REFINEMENT-01` · `CI-01A-CLOSEOUT-01` (v0.6) · `CI-01B-SETTINGS-UX-01` (v0.7) · `CI-01B-FOUNDATION-01` (v0.8, proposta) · `CI-01B-1-FOUNDATION-IMPLEMENTATION-01` (v0.9) · `CI-01B-1-PREDEPLOY-CORRECTION-01` (v0.10) · `CI-01B-1-CLOSEOUT-AND-PUBLISH-01` (v0.11), 2026-12-05 · `CI-01B-2-GEOREFERENCING-01` (v0.12) · `CI-01B-2-IBGE-COVERAGE-CORRECTION-01` (v0.13) · `CI-01B-2-PREDEPLOY-CORRECTION-01` (v0.14) · `CI-01B-2-ROLLING-WINDOW-CORRECTION-01` (v0.15) · `CI-01B-2-GATE1-PREPARATION-01` (v0.16) · `CI-01B-2-GATE5A-INACTIVE-WEB-RELEASE-01` (v0.17), 2026-12-06 |
 | **Autoridade preservada** | C-53/C-54 (Availability), C-158/C-174/C-217 (privacidade da Lista de desejos), C-218 (fronteira CI-N1/CI-N2), C-101 (sem marketplace/pagamentos), V1-16 (condição física), ADR-020 (`user_profile` separado de `auth.users`), V1-12 (compartilhamento por convite de username) |
@@ -1041,6 +1041,109 @@ Esses itens continuam exigidos antes do piloto (§21.11, item 6).
 - **Dependências:** consentimento específico, descoberta proativa (hoje vedada por C1, D-27 e R3-D03), Central de Notificações e regras de privacidade.
 - **Nesta etapa:** nenhuma notificação artificial, e C1 e D-27 não mudam.
 
+### 21.19 Solicitações de Conexão e Central mínima — `CI-03a` (2026-12-11, v0.63–v0.65; 5424 v1.1 homologada no LIVE, §21.20)
+
+**Decisões do proprietário (`CI-03a-CONTRACT-01`, APROVADAS).** Completam a §21.4, a §21.5 e D-10:
+
+- **CI03A-D01 — D-10:**
+  - 10 envios por 24 h móveis; 5 por 24 h nos primeiros 7 dias de participação ativa, pelo marco canônico `activated_at` da 5409;
+  - no máximo 20 pendentes enviadas;
+  - uma pendente por par;
+  - operações idempotentes;
+  - independente de D-27.
+- **CI03A-D02 — recusa silenciosa:**
+  - para o destinatário, a recusa vale na hora;
+  - o solicitante vê "Aguardando resposta" até o 14º dia e "Sem resposta" depois, igual à falta de resposta, sem notificação nem data que permita inferir a recusa;
+  - novo envio ao mesmo destinatário 30 dias depois do fim visível, ou seja, criação + 44 dias, em recusa e em expiração.
+- **CI03A-D03 — expiração:**
+  - 14 dias corridos, com `expires_at` gravado no envio;
+  - validade calculada pelo prazo e pelo estado, conferida na própria transação das ações;
+  - vencida nunca gera conexão nem conta como pendente;
+  - sem agendamento obrigatório; a pausa não congela o prazo.
+- **CI03A-D04 — descoberta fechada × histórico privado:**
+  - o fechamento normal bloqueia envio e aceite;
+  - recusar, cancelar, listas, conexões e Central continuam;
+  - uma suspensão administrativa por segurança (distinta) bloqueia tudo, inclusive a leitura.
+- **CI03A-D05 — Central mínima:**
+  - só N1 (nova solicitação recebida) e N2 (solicitação aceita); nada em recusa, expiração ou cancelamento;
+  - sino único com a seção "Rede";
+  - nenhum texto guardado; leitura independente da solicitação.
+
+**Implementação (local; 5424 e harness 5911 preparados, NADA executado no LIVE):**
+- **Pacote:** `database/proposals/2026-12-11-ci-03a-connection-requests/`, com:
+  - 5424: 3 tabelas privadas, 15 funções e, como públicas, envio, aceite, recusa, cancelamento, listas, conexões, Central e marcar como lidas;
+  - harness 5911, com 41 verificações e sentinela `C3ROK`/`C3RNO`;
+  - static check com 56/56 mutações;
+  - README com a matriz requisito → verificação.
+- **Envio:** nasce só de uma correspondência revelada e ainda válida. Usa os mesmos predicados da 5423, sem enfraquecer nem duplicar os controles; o static check compara o texto.
+- **Interface:**
+  - "Solicitar conexão" no painel de cada colecionador revelado (Troca de Cartas e Buscar troca), com confirmação do que o outro verá;
+  - página Conexão Inteligente → **Solicitações**: Recebidas, Enviadas e Conexões;
+  - seção **Rede** no sino.
+- **Antes do aceite, cada lado vê só:** apelido, "dentro do seu alcance" e a carta em comum (variante, idioma, condição).
+
+**Regras derivadas** (conservadoras, para não criar diferença inferível; a confirmar na auditoria):
+1. **Cancelamento:** segue a mesma espera de 30 dias depois do prazo.
+2. **Par aberto no sentido inverso:** devolve "responder solicitação" se a outra estiver visível e pendente; senão, um estado genérico.
+3. **Área antes do aceite:** "dentro do seu alcance" mais a faixa de proximidade (§5.2). A faixa sai só com k ≥ 5 elegíveis no município do solicitante (D-26, mesma condição do núcleo da 5422) e nunca vem com município, região, UF, bairro ou distância. Ajuste da `CI-03a-AUDIT-PREP-01`.
+4. **Revogar `WISHLIST_MATCHING`:** não cancela o que já foi enviado.
+5. **Desejo removido:** cancela a solicitação.
+6. **Alcance:** reexigido só no envio.
+7. **Retenção:**
+   - histórico encerrado visível por 30 dias;
+   - exclusão física diária por pg_cron (`network-requests-daily-purge`): 90 dias após o fim visível ou, para as aceitas, após o fim da conexão;
+   - nenhuma preservação de segurança antes da CI-03c (§21.8).
+
+   Ajuste da `CI-03a-AUDIT-PREP-01`: antes, a exclusão dependia de um novo envio do titular.
+
+**Aceite (correção `CI-03a-AUDIT-FIX-01`):** a disponibilidade é revalidada sobre a carta em comum **apresentada**: mesma variante, idioma e condição registrados no envio, do próprio destinatário, `AVAILABLE`. Qualquer exemplar equivalente serve. Sem exemplar compatível, a solicitação termina como indisponível, sem conexão e sem N2.
+
+**Limitação:** com a descoberta fechada, pendentes não podem ser aceitas, e o prazo corre.
+
+**Não homologado:**
+- execução da 5424 e do 5911;
+- concorrência real entre sessões;
+- desempenho representativo;
+- homologação visual com dados reais, que só aparecem após a abertura.
+
+Chat (CI-03b), moderação (CI-03c) e Alertas Inteligentes continuam fora.
+
+### 21.20 CI-03a HOMOLOGADA no LIVE e encerrada (2026-12-11, v0.66)
+
+**Estado: CONCLUÍDA E HOMOLOGADA (`CI-03a-LIVE-CLOSEOUT-01`).** A 5424 v1.1 (sha256 `f4d40ce8…b5fa`) foi aplicada após auditoria independente e autorização do proprietário. A cópia canônica, byte a byte, está em `database/schema/5424_create_connection_requests.sql`. A §21.19 descreve as regras; esta seção registra a homologação.
+
+| Etapa | Run | Resultado |
+|---|---|---|
+| Implantação | `run-20261211T185903Z` | PRE PASS → 5424 exit 0 → POST PASS |
+| Harness 5911 v1.2 | `run-20261211T190215Z` | `C3ROK`, `MS_C3R APROVADO`, 50/50, 0 falhas, `trap_intact`, 1.347 ms, aborto intencional (STOP previsto) |
+| Conferência posterior | `run-20261211T190545Z` | POST PASS: aplicada, corpos conferem, agendamento, definer só nas públicas, descoberta fechada, internas fechadas, públicas só `authenticated`, `search_path` vazio, sem sobrecarga, tabelas privadas e **vazias** (sem resíduo do harness), `WISHLIST_MATCHING` não publicado |
+
+**Invariantes da base preexistente** (5409/5422/5423 intactas):
+- funções `1e907a7c30485284b543fbb7afd849f2`;
+- ACL `72b73b0d1e264a2be9869886c5d44389`;
+- tabelas `d41d8cd98f00b204e9800998ecf8427e`.
+
+**O que a CI-03a entrega:**
+- **Solicitar conexão** a partir de uma correspondência válida (5423), com confirmação.
+- **Solicitações:** Recebidas, Enviadas e Conexões.
+- **D-10:** 10 por 24 h, 5 nos primeiros 7 dias, 20 pendentes, 1 por par, idempotência.
+- **Recusa silenciosa:** indistinguível da falta de resposta.
+- **Prazos:** expiração em 14 dias; reenvio a partir do 44º dia.
+- **Aceite:** revalida a carta em comum apresentada (variante, idioma e condição).
+- **Histórico privado** com a descoberta fechada; envio e aceite bloqueados.
+- **Central mínima:** N1 e N2.
+- **Faixa de proximidade** antes do aceite (D-26).
+- **Retenção:** ocultação aos 30 dias; purga diária por pg_cron (`network-requests-daily-purge`, 03h25 UTC) aos 90 dias.
+
+**Não homologado:**
+- funcionamento com a descoberta aberta: envio e aceite foram exercitados pelos núcleos, com as públicas provadas só no estado fechado;
+- concorrência real entre sessões: provadas só as garantias estruturais;
+- desempenho em escala.
+
+**Pendência visual (não bloqueadora):** o participante pausado acessa Solicitações pelo endereço direto, mas o item de menu e a seção Rede do sino não aparecem durante a pausa.
+
+**Próxima etapa (sequência preservada):** CI-03b — Conversas entre Colecionadores (§21.6). A recomendação de escopo está no relatório desta rodada. D-30 (retenção, acesso administrativo, pausa e saída nas conversas) e as novas versões dos Termos da Rede e da Política continuam sendo pré-requisito antes de implementar.
+
 ## Revision History
 
 | Versão | Descrição |
@@ -1107,3 +1210,7 @@ Esses itens continuam exigidos antes do piloto (§21.11, item 6).
 | 0.60 | **`CI-04a-R3` (2026-12-10, local).** Nova §21.17: Troca de Cartas habilitada no código — "Buscar troca" na Lista de desejos (consulta explícita, D-27) e grade só com correspondências já reveladas nas últimas 24 h e revalidadas (`list_my_trade_cards`, 5423, PROPOSTA, não implantada); R3-D01 (leitura não consome D-27), R3-D02 (janela de 24 h), R3-D03 (cobertura limitada às buscas do colecionador; descoberta proativa em decisão futura). Descoberta fechada; `WISHLIST_MATCHING` não publicado. |
 | 0.61 | **`CI-04a-R3-CORRECTION-01` (2026-12-11).** §21.17: associação por entrada (5423 v1.1 — `network_trade_match`, `search_my_wishlist_trade`, `hide_my_wishlist_trade`), corrigindo a associação por variante da v1.0 apontada pela auditoria; modelo executável e 38/38 mutações; nada implantado. |
 | 0.62 | **`CI-04a-R3-LIVE-CLOSEOUT-01` (2026-12-11).** §21.18: 5423 v1.1 homologada no LIVE (`run-20261211T132934Z` PRE/POST PASS; harness 5910 36/36 `C4TOK` `run-20261211T133100Z`; conferência PASS `run-20261211T133226Z`; 5422 intacta); cópia canônica em `database/schema/`; ressalvas (concorrência real, desempenho representativo, descoberta aberta); próxima etapa CI-03a; Alertas Inteligentes de Troca registrados como oportunidade futura, não implementados. |
+| 0.63 | **`CI-03a-IMPLEMENTATION-01` (2026-12-11).** §21.19: decisões CI03A-D01–D05 aprovadas (D-10, recusa silenciosa, expiração, descoberta fechada × histórico privado, Central mínima); implementação local (5424, harness 5911 41 verificações, static check 56/56, página Solicitações, Solicitar conexão, seção Rede no sino); regras derivadas a confirmar; nada executado no LIVE. |
+| 0.64 | **`CI-03a-AUDIT-PREP-01` (2026-12-11).** §21.19: faixa de proximidade antes do aceite (D-26, k ≥ 5 no município do solicitante; fontes canônicas 5410/5422); retenção por purga diária via pg_cron (ocultação aos 30 dias, exclusão física aos 90; nenhuma preservação de segurança antes da CI-03c); harness 5911 v1.1 com 46 verificações (44º dia exato, aceite proibido com a Rede fechada, D-10 × D-27); static check 66/66; nada executado. |
+| 0.65 | **`CI-03a-AUDIT-FIX-01` (2026-12-11).** §21.19: o aceite revalida a carta em comum apresentada (variante, idioma e condição registrados), corrigindo o defeito apontado pela auditoria independente; harness 5911 v1.2 (50); static check 69/69; nada executado. |
+| 0.66 | **`CI-03a-LIVE-CLOSEOUT-01` (2026-12-11).** §21.20: 5424 v1.1 homologada no LIVE (`run-20261211T185903Z` PRE/POST PASS; harness 5911 v1.2 50/50 `C3ROK` `run-20261211T190215Z`; conferência PASS `run-20261211T190545Z`, tabelas vazias, base intacta); cópia canônica em `database/schema/`; ressalvas (descoberta aberta, concorrência real, escala); pendência visual da pausa; próxima etapa CI-03b. |

@@ -1,0 +1,4 @@
+# CI-03a / rollback da 5424 (só com autorização). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-11-ci-03a-connection-requests\CI03A_POST_readonly.sql|f175d9809d1a49e261dbb40e2e04e092cb46d0f2bcb463cc9d2eed0831b493cf|gate
+2|database\proposals\2026-12-11-ci-03a-connection-requests\ROLLBACK_5424.sql|a06981fae0d170227875dfaf9229726ad3ca9fb509dee0ecedc1f12ef87f2a2f|write
+3|database\proposals\2026-12-11-ci-03a-connection-requests\CI03A_PRE_readonly.sql|0ba4967b0032e2f3926b6ef52894da351038e44eb98539133f56320601fdf6a6|gate

@@ -408,3 +408,82 @@
     transition: none;
   }
 }
+
+/* CI-03a — Central mínima: seção "Rede" (N1 nova solicitação recebida, N2 solicitação aceita). */
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.25rem 1rem 0;
+}
+
+.sectionTitle {
+  padding: 0.5rem 1rem 0.25rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+
+.sectionHead .sectionTitle {
+  padding: 0.25rem 0;
+}
+
+.sectionAction {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sectionAction:focus-visible,
+.noteButton:focus-visible {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 2px;
+}
+
+.sectionEmpty {
+  padding: 0.25rem 1rem 0.5rem;
+  font-size: 0.8125rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.noteButton {
+  position: relative;
+  display: flex;
+  width: 100%;
+  gap: 0.75rem;
+  padding: 0.75rem 0.625rem;
+  border-radius: 0.75rem;
+  text-align: left;
+  transition: background-color 160ms ease;
+}
+
+.noteButton:hover {
+  background: hsl(var(--surface-muted) / 0.7);
+}
+
+.noteButton .name,
+.noteButton .meta {
+  display: block;
+}
+
+.noteButton[data-unread]::after {
+  content: "";
+  position: absolute;
+  top: 1.0625rem;
+  right: 0.625rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: hsl(var(--primary));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .noteButton {
+    transition: none;
+  }
+}

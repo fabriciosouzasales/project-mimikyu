@@ -1,5 +1,6 @@
 import {
   Activity,
+  UserPlus,
   BookOpen,
   ArrowLeftRight,
   Bookmark,
@@ -327,7 +328,11 @@ export const NAV_SECTIONS: NavSection[] = [
     href: "/conexao-inteligente",
     entryHref: "/conexao-inteligente/oportunidades",
     networkOnly: true,
-    children: [{ href: "/conexao-inteligente/oportunidades", label: "Troca de Cartas", section: "Rede", icon: Radar }],
+    children: [
+      { href: "/conexao-inteligente/oportunidades", label: "Troca de Cartas", section: "Rede", icon: Radar },
+      // CI-03a (2026-12-11): Recebidas, Enviadas e Conexões; Conversas entram com a CI-03b.
+      { href: "/conexao-inteligente/solicitacoes", label: "Solicitações", section: "Rede", icon: UserPlus },
+    ],
   },
 ];
 

@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { Bell, ChevronRight, Inbox, Library, Loader2 } from "lucide-react";
+import { Bell, ChevronRight, Inbox, Library, Loader2, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { COLECOES_PATH, collectionKindLabel } from "@/lib/colecoes/colecoes";
 import { answerInvite, invitesStore, useInvites } from "@/lib/colecoes/invites-client";
 import { ROLE_LABEL, type ReceivedInvite, inviteRoleCopy, invitedAgoLabel, sharedCollectionHref, sharingFailureMessage } from "@/lib/colecoes/sharing";
+import { networkNotesStore, useNetworkNotes } from "@/lib/conexao/notifications-client";
+import { type NetworkNotification, formatDayLabel, notificationHref, notificationTitle } from "@/lib/conexao/requests-core";
 import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 import styles from "./invites-inbox.module.css";
 
@@ -40,8 +42,10 @@ type Notice = { tone: "success" | "warning" | "error"; text: string };
  * Inbox fecha. Movimento só com opacidade/transform; nenhum com
  * prefers-reduced-motion. No celular, o painel ocupa a largura da tela.
  */
-export function InvitesInbox() {
+export function InvitesInbox({ networkParticipant = false }: { networkParticipant?: boolean }) {
   const router = useRouter();
+  // CI-03a (Central mínima): seção "Rede" só para participantes; os demais não fazem nenhuma leitura da Rede.
+  const network = useNetworkNotes();
   const pathname = usePathname();
   const reducedMotion = usePrefersReducedMotion();
   const { invites, loadedAt, loading } = useInvites();
@@ -57,15 +61,23 @@ export function InvitesInbox() {
   const titleId = useId();
 
   const count = invites?.length ?? 0;
+  const networkUnread = networkParticipant ? network.unread : 0;
+  const total = count + networkUnread;
 
   // Leituras: ao montar/navegar e ao recuperar o foco da aba (TTL decide).
   useEffect(() => {
-    const timer = window.setTimeout(() => void invitesStore.refresh(), 0);
+    const timer = window.setTimeout(() => {
+      void invitesStore.refresh();
+      if (networkParticipant) void networkNotesStore.refresh();
+    }, 0);
     return () => window.clearTimeout(timer);
-  }, [pathname]);
+  }, [pathname, networkParticipant]);
   useEffect(() => {
     const onFocus = () => {
-      if (document.visibilityState === "visible") void invitesStore.refresh();
+      if (document.visibilityState === "visible") {
+        void invitesStore.refresh();
+        if (networkParticipant) void networkNotesStore.refresh();
+      }
     };
     window.addEventListener("focus", onFocus);
     document.addEventListener("visibilitychange", onFocus);
@@ -73,7 +85,7 @@ export function InvitesInbox() {
       window.removeEventListener("focus", onFocus);
       document.removeEventListener("visibilitychange", onFocus);
     };
-  }, []);
+  }, [networkParticipant]);
 
   useEffect(() => {
     if (!notice) return;
@@ -101,6 +113,13 @@ export function InvitesInbox() {
     setNotice(null);
     setOpen(true);
     void invitesStore.refresh({ force: Date.now() - loadedAt > OPEN_REFRESH_MS });
+    if (networkParticipant) void networkNotesStore.refresh({ force: Date.now() - network.loadedAt > OPEN_REFRESH_MS });
+  };
+
+  const openNote = (note: NetworkNotification) => {
+    if (!note.read) void networkNotesStore.markRead([note.notificationId]);
+    setOpen(false);
+    router.push(notificationHref(note));
   };
 
   // Foco no painel ao abrir; Esc, clique fora e foco fora fecham.
@@ -161,7 +180,8 @@ export function InvitesInbox() {
     }, LEAVE_MS);
   };
 
-  const buttonLabel = count > 0 ? `Convites: ${count} ${count === 1 ? "pendente" : "pendentes"}` : "Convites";
+  const panelTitle = networkParticipant ? "Notificações" : "Convites";
+  const buttonLabel = total > 0 ? `${panelTitle}: ${total} ${total === 1 ? "pendente" : "pendentes"}` : panelTitle;
 
   return (
     <div ref={rootRef} className={styles.root}>
@@ -171,14 +191,14 @@ export function InvitesInbox() {
         className={`${styles.trigger} touch-target`}
         data-open={open || undefined}
         aria-label={buttonLabel}
-        title="Convites"
+        title={panelTitle}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         onClick={toggle}
       >
         <Bell className="h-4 w-4" aria-hidden="true" />
-        {count > 0 ? <span className={styles.dot} aria-hidden="true" /> : null}
+        {total > 0 ? <span className={styles.dot} aria-hidden="true" /> : null}
       </button>
 
       {open ? (
@@ -193,9 +213,9 @@ export function InvitesInbox() {
         >
           <header className={styles.head}>
             <h2 id={titleId} className={styles.title}>
-              Convites
+              {panelTitle}
             </h2>
-            {count > 0 ? <span className={styles.count}>{count}</span> : null}
+            {total > 0 ? <span className={styles.count}>{total}</span> : null}
             {loading && invites !== null ? <Loader2 className={styles.syncing} aria-label="Atualizando" /> : null}
           </header>
 
@@ -206,6 +226,51 @@ export function InvitesInbox() {
               </p>
             ) : null}
           </div>
+
+          {networkParticipant ? (
+            <section aria-label="Rede">
+              <div className={styles.sectionHead}>
+                <p className={styles.sectionTitle}>Rede</p>
+                {networkUnread > 0 ? (
+                  <button type="button" className={styles.sectionAction} onClick={() => void networkNotesStore.markRead(null)}>
+                    Marcar como lidas
+                  </button>
+                ) : null}
+              </div>
+              {network.items === null ? (
+                <p className={styles.sectionEmpty}>{network.loading ? "Carregando…" : "Não foi possível ver as novidades da Rede agora."}</p>
+              ) : network.items.length === 0 ? (
+                <p className={styles.sectionEmpty}>Nenhuma novidade na Rede.</p>
+              ) : (
+                <ul className={styles.list} aria-label="Novidades da Rede">
+                  {network.items.map((note) => (
+                    <li key={note.notificationId} className={styles.item}>
+                      <button
+                        type="button"
+                        className={styles.noteButton}
+                        data-unread={(!note.read && note.actionable) || undefined}
+                        onClick={() => openNote(note)}
+                      >
+                        <span className={styles.mark} aria-hidden="true">
+                          <UserPlus />
+                        </span>
+                        <span className={styles.body}>
+                          <span className={styles.name}>{notificationTitle(note)}</span>
+                          <span className={styles.meta}>
+                            {note.card ? `${note.card.cardName} · ` : ""}
+                            {formatDayLabel(note.createdAt)}
+                            {note.actionable ? "" : " · não está mais disponível"}
+                          </span>
+                        </span>
+                        {!note.read && note.actionable ? <span className="sr-only">(não lida)</span> : null}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className={styles.sectionTitle}>Convites</p>
+            </section>
+          ) : null}
 
           {invites === null ? (
             loading ? (

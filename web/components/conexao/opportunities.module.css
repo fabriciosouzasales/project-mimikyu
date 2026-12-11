@@ -359,10 +359,64 @@ div.region {
 
 .resultRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.75rem 0.875rem;
+}
+
+/* CI-03a: ações da linha (Solicitar conexão + Ocultar) e confirmação em linha, sem diálogo aninhado. */
+.rowActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.requestBox {
+  flex-basis: 100%;
+}
+
+.requestBox > .notice {
+  margin-top: 0;
+}
+
+.requestConfirm {
+  padding: 0.875rem 1rem;
+  border: 1px solid hsl(var(--primary) / 0.45);
+  border-radius: 0.625rem;
+  background: hsl(var(--primary) / 0.06);
+}
+
+.requestConfirm p {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: hsl(var(--muted-foreground));
+}
+
+.requestConfirm p strong {
+  color: hsl(var(--foreground));
+}
+
+.requestConfirmActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.requestDone {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2rem;
+  padding: 0 0.625rem;
+  border-radius: 999px;
+  background: hsl(var(--primary) / 0.1);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
 }
 
 .resultRow + .resultRow {
