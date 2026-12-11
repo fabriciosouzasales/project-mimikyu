@@ -1,59 +1,54 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { markNetworkNotificationsRead, readMyNetworkNotifications } from "@/app/conexao-inteligente/solicitacoes/actions";
-import type { NetworkNotification } from "./requests-core";
+import {
+  markMessageNotesScoped,
+  markNetworkNotesScoped,
+  readMessageNotesScoped,
+  readNetworkNotesScoped,
+} from "@/app/conexao-inteligente/central-actions";
+import {
+  type MessageNotesSnapshot,
+  type NetworkNotesSnapshot,
+  createCentral,
+  emptyMessageNotes,
+  emptyNetworkNotes,
+  visibleFor,
+} from "./central-store";
+
+export type { MessageNotesSnapshot, NetworkNotesSnapshot } from "./central-store";
 
 /**
- * Central mínima (CI-03a, CI03A-D05): estado da seção "Rede" do sino, uma instância por aba. Mesmo ritmo dos convites:
- * lê ao montar, ao abrir o sino e ao recuperar o foco da aba, com TTL — sem polling, sem push, sem e-mail.
+ * Central mínima (CI-03a, CI03A-D05) e N3 (CI-03b): estado da seção "Rede" do sino, uma instância por aba. Mesmo ritmo
+ * dos convites: lê ao montar, ao abrir o sino e ao recuperar o foco da aba, com TTL — sem polling, sem push, sem e-mail.
  * Só é acionado para participantes da Rede (o sino não chama nada para os demais).
+ *
+ * CI-03b-AUDIT-FIX-01 (achado B): o estado tem escopo por identidade (`central-store.ts`). O sino vincula o id do
+ * usuário autenticado (`centralIdentity.bind`); trocar de conta, sair ou entrar zera tudo e descarta leituras em voo;
+ * cada leitura volta etiquetada pelo servidor e só é aceita se for da identidade vinculada.
  */
-export type NetworkNotesSnapshot = { items: NetworkNotification[] | null; unread: number; loadedAt: number; loading: boolean };
+const central = createCentral({
+  readNetwork: readNetworkNotesScoped,
+  readMessages: readMessageNotesScoped,
+  markNetwork: markNetworkNotesScoped,
+  markMessages: markMessageNotesScoped,
+});
 
-const TTL_MS = 30_000;
-let snapshot: NetworkNotesSnapshot = { items: null, unread: 0, loadedAt: 0, loading: false };
-let inflight: Promise<void> | null = null;
-const listeners = new Set<() => void>();
+export const centralIdentity = { bind: central.bind, setMismatchHandler: central.setMismatchHandler };
+export const networkNotesStore = central.network;
+export const messageNotesStore = central.messages;
 
-function emit(next: NetworkNotesSnapshot) {
-  snapshot = next;
-  for (const l of listeners) l();
+const N_EMPTY: NetworkNotesSnapshot = emptyNetworkNotes(null);
+const M_EMPTY: MessageNotesSnapshot = emptyMessageNotes(null);
+
+/** Estado N1/N2 da identidade informada — nunca o de outra conta, nem no primeiro render depois da troca. */
+export function useNetworkNotes(viewer: string | null): NetworkNotesSnapshot {
+  const s = useSyncExternalStore(networkNotesStore.subscribe, networkNotesStore.getSnapshot, () => N_EMPTY);
+  return visibleFor(s, viewer?.toLowerCase() ?? null, N_EMPTY);
 }
 
-export const networkNotesStore = {
-  getSnapshot: () => snapshot,
-  subscribe(listener: () => void) {
-    listeners.add(listener);
-    return () => listeners.delete(listener);
-  },
-  refresh({ force = false }: { force?: boolean } = {}): Promise<void> {
-    if (inflight) return inflight;
-    if (!force && snapshot.items !== null && Date.now() - snapshot.loadedAt < TTL_MS) return Promise.resolve();
-    emit({ ...snapshot, loading: true });
-    inflight = readMyNetworkNotifications()
-      .catch(() => null)
-      .then((r) => {
-        inflight = null;
-        // Falha ou estado sem lista: mantém o que havia (nada some por erro de rede) e não inventa contador.
-        if (!r || r.kind !== "list") emit({ ...snapshot, loading: false });
-        else emit({ items: r.items, unread: r.unread, loadedAt: Date.now(), loading: false });
-      });
-    return inflight;
-  },
-  /** Marca como lidas (todas, ou as indicadas) e atualiza o contador na hora; a próxima leitura confirma. */
-  async markRead(ids: string[] | null): Promise<void> {
-    if (snapshot.items) {
-      const target = ids === null ? null : new Set(ids);
-      const items = snapshot.items.map((n) => (target === null || target.has(n.notificationId) ? { ...n, read: true } : n));
-      emit({ ...snapshot, items, unread: items.filter((n) => !n.read && n.actionable).length });
-    }
-    await markNetworkNotificationsRead(ids).catch(() => false);
-  },
-};
-
-const SERVER: NetworkNotesSnapshot = { items: null, unread: 0, loadedAt: 0, loading: false };
-
-export function useNetworkNotes(): NetworkNotesSnapshot {
-  return useSyncExternalStore(networkNotesStore.subscribe, networkNotesStore.getSnapshot, () => SERVER);
+/** Estado N3 da identidade informada — mesma regra. */
+export function useMessageNotes(viewer: string | null): MessageNotesSnapshot {
+  const s = useSyncExternalStore(messageNotesStore.subscribe, messageNotesStore.getSnapshot, () => M_EMPTY);
+  return visibleFor(s, viewer?.toLowerCase() ?? null, M_EMPTY);
 }

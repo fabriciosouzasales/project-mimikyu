@@ -68,7 +68,7 @@ export async function Header({
         {/* Inbox global de convites (V1-12): componente cliente, lê depois da
             página (não atrasa este Server Component nem adiciona leitura ao
             caminho crítico de nenhuma rota). */}
-        {user && <InvitesInbox networkParticipant={networkParticipant} />}
+        {user && <InvitesInbox networkParticipant={networkParticipant} viewerId={user.id} />}
         {user && <UserAvatarBadge avatarUrl={avatarUrl} initial={initial} />}
         <ThemeToggle />
       </div>

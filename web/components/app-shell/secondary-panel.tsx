@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { findActiveSection, getVisibleNavChildren, getVisibleNavSections, isNavChildActive } from "./nav-config";
 import { cn } from "@/lib/utils";
+import { RecentConversations } from "@/components/app-shell/recent-conversations";
 
 /**
  * Painel secundário — coluna separada da trilha de ícones, mostrada apenas
@@ -98,6 +99,7 @@ export function SecondaryPanel({ isAdmin, networkParticipant = false }: { isAdmi
                 </Fragment>
               );
             })}
+            {activeSection.id === "conexao" && networkParticipant ? <RecentConversations pathname={pathname} /> : null}
           </nav>
         </div>
       )}

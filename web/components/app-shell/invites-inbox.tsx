@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { Bell, ChevronRight, Inbox, Library, Loader2, UserPlus } from "lucide-react";
+import { Bell, ChevronRight, Inbox, Library, Loader2, MessagesSquare, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { COLECOES_PATH, collectionKindLabel } from "@/lib/colecoes/colecoes";
 import { answerInvite, invitesStore, useInvites } from "@/lib/colecoes/invites-client";
 import { ROLE_LABEL, type ReceivedInvite, inviteRoleCopy, invitedAgoLabel, sharedCollectionHref, sharingFailureMessage } from "@/lib/colecoes/sharing";
-import { networkNotesStore, useNetworkNotes } from "@/lib/conexao/notifications-client";
+import { centralIdentity, messageNotesStore, networkNotesStore, useMessageNotes, useNetworkNotes } from "@/lib/conexao/notifications-client";
+import { type MessageNotification, conversationHref, messageNotificationTitle } from "@/lib/conexao/conversations-core";
 import { type NetworkNotification, formatDayLabel, notificationHref, notificationTitle } from "@/lib/conexao/requests-core";
 import { usePrefersReducedMotion } from "@/lib/use-prefers-reduced-motion";
 import styles from "./invites-inbox.module.css";
@@ -42,10 +43,13 @@ type Notice = { tone: "success" | "warning" | "error"; text: string };
  * Inbox fecha. Movimento só com opacidade/transform; nenhum com
  * prefers-reduced-motion. No celular, o painel ocupa a largura da tela.
  */
-export function InvitesInbox({ networkParticipant = false }: { networkParticipant?: boolean }) {
+export function InvitesInbox({ networkParticipant = false, viewerId }: { networkParticipant?: boolean; viewerId: string }) {
   const router = useRouter();
   // CI-03a (Central mínima): seção "Rede" só para participantes; os demais não fazem nenhuma leitura da Rede.
-  const network = useNetworkNotes();
+  // CI-03b-AUDIT-FIX-01: só o estado da identidade autenticada desta página (nunca o de uma conta anterior).
+  const network = useNetworkNotes(viewerId);
+  // CI-03b (N3): uma por conversa com mensagens não lidas, sem conteúdo; contador próprio.
+  const messages = useMessageNotes(viewerId);
   const pathname = usePathname();
   const reducedMotion = usePrefersReducedMotion();
   const { invites, loadedAt, loading } = useInvites();
@@ -61,14 +65,27 @@ export function InvitesInbox({ networkParticipant = false }: { networkParticipan
   const titleId = useId();
 
   const count = invites?.length ?? 0;
-  const networkUnread = networkParticipant ? network.unread : 0;
+  const networkUnread = networkParticipant ? network.unread + messages.unreadNotifications : 0;
   const total = count + networkUnread;
+
+  // Identidade da Central: vinculada antes de qualquer leitura (efeito declarado primeiro). Trocar zera o estado e
+  // descarta leituras em voo; sessão divergente detectada numa leitura atualiza a página (o servidor decide a conta).
+  useEffect(() => {
+    centralIdentity.bind(viewerId);
+  }, [viewerId]);
+  useEffect(() => {
+    centralIdentity.setMismatchHandler(() => router.refresh());
+    return () => centralIdentity.setMismatchHandler(null);
+  }, [router]);
 
   // Leituras: ao montar/navegar e ao recuperar o foco da aba (TTL decide).
   useEffect(() => {
     const timer = window.setTimeout(() => {
       void invitesStore.refresh();
-      if (networkParticipant) void networkNotesStore.refresh();
+      if (networkParticipant) {
+        void networkNotesStore.refresh();
+        void messageNotesStore.refresh();
+      }
     }, 0);
     return () => window.clearTimeout(timer);
   }, [pathname, networkParticipant]);
@@ -76,7 +93,10 @@ export function InvitesInbox({ networkParticipant = false }: { networkParticipan
     const onFocus = () => {
       if (document.visibilityState === "visible") {
         void invitesStore.refresh();
-        if (networkParticipant) void networkNotesStore.refresh();
+        if (networkParticipant) {
+          void networkNotesStore.refresh();
+          void messageNotesStore.refresh();
+        }
       }
     };
     window.addEventListener("focus", onFocus);
@@ -113,7 +133,16 @@ export function InvitesInbox({ networkParticipant = false }: { networkParticipan
     setNotice(null);
     setOpen(true);
     void invitesStore.refresh({ force: Date.now() - loadedAt > OPEN_REFRESH_MS });
-    if (networkParticipant) void networkNotesStore.refresh({ force: Date.now() - network.loadedAt > OPEN_REFRESH_MS });
+    if (networkParticipant) {
+      void networkNotesStore.refresh({ force: Date.now() - network.loadedAt > OPEN_REFRESH_MS });
+      void messageNotesStore.refresh({ force: Date.now() - messages.loadedAt > OPEN_REFRESH_MS });
+    }
+  };
+
+  const openMessageNote = (note: MessageNotification) => {
+    if (!note.read) void messageNotesStore.markRead([note.connectionId]);
+    setOpen(false);
+    router.push(conversationHref(note.connectionId));
   };
 
   const openNote = (note: NetworkNotification) => {
@@ -232,14 +261,39 @@ export function InvitesInbox({ networkParticipant = false }: { networkParticipan
               <div className={styles.sectionHead}>
                 <p className={styles.sectionTitle}>Rede</p>
                 {networkUnread > 0 ? (
-                  <button type="button" className={styles.sectionAction} onClick={() => void networkNotesStore.markRead(null)}>
+                  <button
+                    type="button"
+                    className={styles.sectionAction}
+                    onClick={() => {
+                      void networkNotesStore.markRead(null);
+                      void messageNotesStore.markRead(null);
+                    }}
+                  >
                     Marcar como lidas
                   </button>
                 ) : null}
               </div>
+              {messages.items && messages.items.length > 0 ? (
+                <ul className={styles.list} aria-label="Novas mensagens">
+                  {messages.items.map((note) => (
+                    <li key={note.connectionId} className={styles.item}>
+                      <button type="button" className={styles.noteButton} data-unread={!note.read || undefined} onClick={() => openMessageNote(note)}>
+                        <span className={styles.mark} aria-hidden="true">
+                          <MessagesSquare />
+                        </span>
+                        <span className={styles.body}>
+                          <span className={styles.name}>{messageNotificationTitle(note)}</span>
+                          <span className={styles.meta}>{formatDayLabel(note.latestAt)}</span>
+                        </span>
+                        {!note.read ? <span className="sr-only">(não lida)</span> : null}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
               {network.items === null ? (
                 <p className={styles.sectionEmpty}>{network.loading ? "Carregando…" : "Não foi possível ver as novidades da Rede agora."}</p>
-              ) : network.items.length === 0 ? (
+              ) : network.items.length === 0 && !(messages.items && messages.items.length > 0) ? (
                 <p className={styles.sectionEmpty}>Nenhuma novidade na Rede.</p>
               ) : (
                 <ul className={styles.list} aria-label="Novidades da Rede">

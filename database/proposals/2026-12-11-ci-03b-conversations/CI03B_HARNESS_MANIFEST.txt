@@ -1,0 +1,3 @@
+# CI-03b / harness 5912 — validação funcional (depois da 5425). Passo 2 termina SEMPRE em erro (sentinela): PASS = SQLSTATE C3COK. passo|arquivo|sha256|modo
+1|database\proposals\2026-12-11-ci-03b-conversations\CI03B_POST_readonly.sql|2492346c082dc93e3e5e02eec7c69583f2c815e8adb6e13dd24089a9c6dd2749|gate
+2|database\proposals\2026-12-11-ci-03b-conversations\5912_RUN_ci03b_harness_rollback_MGMTAPI.sql|ce0d32e9a020178987edf487408b48ea2fcaa8de41fbe0a6ac1356500048bd71|write

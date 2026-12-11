@@ -354,7 +354,7 @@ export function sendCopy(result: SendResult): StateCopy {
 export function actionCopy(result: ActionResult): StateCopy {
   switch (result.status) {
     case "ACCEPTED":
-      return { tone: "info", title: "Conexão aceita", text: "A conversa entre vocês será liberada na próxima etapa da Rede." };
+      return { tone: "info", title: "Conexão aceita", text: "A conversa entre vocês fica em Conexão Inteligente → Conversas." };
     case "REFUSED":
       return { tone: "info", title: "Solicitação recusada", text: "A outra pessoa não é avisada da recusa." };
     case "CANCELLED":

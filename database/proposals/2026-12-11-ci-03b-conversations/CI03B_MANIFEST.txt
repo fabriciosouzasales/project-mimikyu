@@ -1,0 +1,4 @@
+# CI-03b / 5425 — conversas entre colecionadores (STD-005 §3, executor v1.4). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-11-ci-03b-conversations\CI03B_PRE_readonly.sql|22a21eba391181bf976b596612049fe84f06602e5cf20b3e026994ec1e91bd4e|gate
+2|database\proposals\2026-12-11-ci-03b-conversations\5425_create_conversations.sql|50f61b8e67fd6c0871c7f3da21d77b5b1819dc3a2f97c0aae0fa18afc4f1ede8|write
+3|database\proposals\2026-12-11-ci-03b-conversations\CI03B_POST_readonly.sql|2492346c082dc93e3e5e02eec7c69583f2c815e8adb6e13dd24089a9c6dd2749|gate

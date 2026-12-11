@@ -134,7 +134,7 @@ function Notice({ copy }: { copy: StateCopy }) {
 const EMPTY: Readonly<Record<RequestTab, StateCopy>> = {
   recebidas: { tone: "info", title: "Nenhuma solicitação recebida", text: "Quando um colecionador pedir conexão por uma carta sua disponível para troca, ela aparece aqui." },
   enviadas: { tone: "info", title: "Nenhuma solicitação enviada", text: "Consulte uma carta em Troca de Cartas e use Solicitar conexão com quem a tem disponível." },
-  conexoes: { tone: "info", title: "Nenhuma conexão ainda", text: "Conexões aceitas aparecem aqui. A conversa será liberada na próxima etapa da Rede." },
+  conexoes: { tone: "info", title: "Nenhuma conexão ainda", text: "Conexões aceitas aparecem aqui, com acesso à conversa entre vocês." },
 };
 
 function Pagination({ tab, page, hasMore }: { tab: RequestTab; page: number; hasMore: boolean }) {
@@ -311,7 +311,12 @@ function ConnectionsList({ listing }: { listing: Extract<RequestsListing, { kind
                 </span>
               </div>
               {c.card ? <CardFacts card={c.card} withinReach={false} /> : null}
-              <p className={styles.when}>Desde {formatDayLabel(c.connectedAt)} · a conversa será liberada na próxima etapa da Rede</p>
+              <p className={styles.when}>Conectados desde {formatDayLabel(c.connectedAt)}</p>
+            </div>
+            <div className={styles.actions}>
+              <Button asChild size="sm" variant="outline">
+                <Link href={`/conexao-inteligente/conversas/${c.connectionId}`}>Abrir conversa</Link>
+              </Button>
             </div>
           </li>
         ))}

@@ -4,7 +4,7 @@
 |---|---|
 | **Documento** | Contrato funcional da fundação da Conexão Inteligente (Etapa 4) e diretrizes de UX |
 | **Arquivo** | `docs/domain-modeling/connections/ci-01-collector-profile-contract.md` |
-| **Versão** | 0.66 |
+| **Versão** | 0.69 |
 | **Status** | **CI-01A — HOMOLOGADO E CONCLUÍDO (2026-12-05, `CI-01A-CLOSEOUT-01`).** Direção funcional, CI-01-R01 (P0), D-01, D-02, D-04 (bairro obrigatório) e D-05 (CEP completo obrigatório) APROVADOS. Estrutura implantada no LIVE (5407/5408), aplicação homologada funcional e visualmente pelo proprietário e código publicado no repositório (§12, §12.1). Sem deploy público da nova interface nesta rodada. **Próximo: CI-01B.** Demais decisões conforme a matriz §10. |
 | **Rodadas** | `CI-01-PROFILE-DISCOVERY` (v0.1) · `CI-01-CONTRACT-UX-CONSOLIDATION-01` (v0.2) · `CI-01A-IMPLEMENTATION-01` (v0.3) · `CI-01A-VALIDATION-01` (v0.4) · `CI-01A-FUNCTIONAL-ACCEPTANCE-01` (v0.5) · `CI-01A-PROFILE-UX-REFINEMENT-01` · `CI-01A-CLOSEOUT-01` (v0.6) · `CI-01B-SETTINGS-UX-01` (v0.7) · `CI-01B-FOUNDATION-01` (v0.8, proposta) · `CI-01B-1-FOUNDATION-IMPLEMENTATION-01` (v0.9) · `CI-01B-1-PREDEPLOY-CORRECTION-01` (v0.10) · `CI-01B-1-CLOSEOUT-AND-PUBLISH-01` (v0.11), 2026-12-05 · `CI-01B-2-GEOREFERENCING-01` (v0.12) · `CI-01B-2-IBGE-COVERAGE-CORRECTION-01` (v0.13) · `CI-01B-2-PREDEPLOY-CORRECTION-01` (v0.14) · `CI-01B-2-ROLLING-WINDOW-CORRECTION-01` (v0.15) · `CI-01B-2-GATE1-PREPARATION-01` (v0.16) · `CI-01B-2-GATE5A-INACTIVE-WEB-RELEASE-01` (v0.17), 2026-12-06 |
 | **Autoridade preservada** | C-53/C-54 (Availability), C-158/C-174/C-217 (privacidade da Lista de desejos), C-218 (fronteira CI-N1/CI-N2), C-101 (sem marketplace/pagamentos), V1-16 (condição física), ADR-020 (`user_profile` separado de `auth.users`), V1-12 (compartilhamento por convite de username) |
@@ -1144,6 +1144,109 @@ Chat (CI-03b), moderação (CI-03c) e Alertas Inteligentes continuam fora.
 
 **Próxima etapa (sequência preservada):** CI-03b — Conversas entre Colecionadores (§21.6). A recomendação de escopo está no relatório desta rodada. D-30 (retenção, acesso administrativo, pausa e saída nas conversas) e as novas versões dos Termos da Rede e da Política continuam sendo pré-requisito antes de implementar.
 
+### 21.21 Conversas entre Colecionadores — `CI-03b` (2026-12-11, v0.67; implementação local, nada no LIVE)
+
+**Estado: IMPLEMENTADA LOCALMENTE, NÃO HOMOLOGADA (`CI-03b-IMPLEMENTATION-01`).** O pacote está em `database/proposals/2026-12-11-ci-03b-conversations/`: 5425, harness 5912 (25 verificações, sentinela `C3COK`), PRE/POST/rollback e static check (53/53 mutações). Nada foi executado no LIVE.
+
+**Decisões D-30 aprovadas pelo proprietário** (detalhe no README do pacote, §1):
+
+| Decisão | Regra |
+|---|---|
+| CI03B-D01 | Retenção: cada mensagem por 12 meses (janela móvel individual). Conversa encerrada: só leitura por 30 dias para quem permanece autorizado; exclusão física aos 90 dias. "Apagar conversa para mim" é individual. A exclusão da conta é proporcional. As evidências de denúncia ficam separadas, na CI-03c. A purga é diária (pg_cron) e independe de atividade. |
+| CI03B-D02 | Privacidade: conteúdo privado entre os dois. Sem leitura administrativa rotineira, painel ou busca global; sem exposição automática de contato ou localização. Não se afirma criptografia de ponta a ponta; o acesso técnico privilegiado é reconhecido. Ids preparados para a CI-03c. |
+| CI03B-D03 | Estados: ativa; pausa (só leitura para os dois, aviso neutro); saída (quem fica lê 30 dias, quem saiu perde o acesso); conexão encerrada (30 dias); bloqueio (interrupção imediata, sem expor o autor nem o motivo); descoberta fechada (lê, não envia); suspensão (nem lê nem envia). |
+| CI03B-D04 | Só texto, até 1.000 caracteres. Limites de 60 por hora por conta e 20 por minuto por conversa. Idempotência, paginação e não lidas. Sem anexos, imagens, áudio, chamadas, localização ou mensagens automáticas. |
+| CI03B-D05 | N3 "nova mensagem": privada, sem prévia do conteúdo. Uma notificação ativa por conversa, rearmável. Contadores de mensagens não lidas e de notificações não lidas são separados. N1/N2 preservadas. |
+
+**Portas:**
+- Envio: descoberta (`network_discovery_open`), suspensão (`network_connection_suspended`) e a nova `network_conversations_open()`. Esta permanece `false` e só muda por migration, depois da publicação e do aceite dos novos Termos e Política, após a CI-03c e antes do piloto.
+- Os Termos e a Política da próxima versão (CI-03a/b/c) estão preparados como rascunhos inertes (`web/content/legal/*-proxima-versao.md`), fora do catálogo e não publicados.
+
+**Interface:**
+- Item de menu "Conversas" e até 5 conversas recentes no painel lateral.
+- A conversa aparece a partir da primeira mensagem; histórico paginado.
+- O cabeçalho mostra a carta em comum e o apelido.
+- Contagem de não lidas, estados de envio e aviso de privacidade.
+- Botão "Abrir conversa" nas Conexões.
+- N3 na seção Rede do sino.
+
+**Correção dirigida (`CI-03b-AUDIT-FIX-01`, v0.68; 5425 v1.1, nada no LIVE):** a auditoria independente deu NO-GO à v1.0 por dois achados, corrigidos sem mudar D-30. Detalhe no README do pacote, §7.
+- **Achado A:** a exclusão da conta não apaga mais o histórico do outro participante.
+  - As referências ao titular são anonimizadas (FKs `set null`) e a autoria passa a ser pelo lado, sem identidade.
+  - A conversa fica encerrada: leitura por 30 dias para quem fica e exclusão aos 90 dias, ou imediata sem participantes.
+  - A chave pública é estável, e a mensagem continua capturável pela CI-03c dentro da janela.
+- **Achado B:** a Central (N1/N2/N3) tem escopo por identidade.
+  - Trocar ou sair zera o estado.
+  - Uma resposta antiga ou de outra sessão é descartada.
+  - Marcar como lida exige a mesma sessão.
+
+**Pendências para a homologação:**
+- execução autorizada PRE → 5425 → POST, harness 5912 (29 verificações) e conferência;
+- prova dinâmica do bloqueio e da suspensão (depende da CI-03c);
+- concorrência real e escala;
+- inspeção visual (claro/escuro, responsivo, teclado).
+
+### 21.22 CI-03b HOMOLOGADA no LIVE e encerrada (2026-12-11, v0.69)
+
+**Estado: CONCLUÍDA E HOMOLOGADA (`CI-03b-LIVE-CLOSEOUT-01`).** A 5425 v1.1 (sha256 `50f61b8e67fd6c0871c7f3da21d77b5b1819dc3a2f97c0aae0fa18afc4f1ede8`) foi aplicada depois da auditoria independente e da autorização do proprietário. A cópia canônica, byte a byte, está em `database/schema/5425_create_conversations.sql`.
+
+| Etapa | Run | Resultado |
+|---|---|---|
+| Implantação | `run-20261211T203524Z` | PRE PASS → 5425 exit 0 → POST PASS |
+| Harness 5912 v1.1 | `run-20261211T203654Z` | `C3CNO`, 25/26, falha X.1 (23503): a fixture não removia o inventário provisionado pelo trigger 5002 (FK `RESTRICT`) antes de excluir os usuários de teste. É defeito do harness, não da 5425. |
+| Conferência após a falha | `run-20261211T203827Z` | POST PASS |
+| Harness 5912 v1.2 (correção só da fixture) | `run-20261211T210745Z` | `C3COK`, `MS_C3C APROVADO`, 29/29, 0 falhas, `trap_intact`, 432 ms, aborto intencional |
+| Conferência final | `run-20261211T211232Z` | POST PASS (manifesto `CI03B_HARNESS_AFTER_V12_MANIFEST.txt`) |
+
+**Indicadores da conferência final**, todos `true`:
+- aplicada;
+- corpos conferem;
+- `exclusao_anonimiza`;
+- agendamento;
+- tabelas privadas e vazias (sem resíduo do ensaio);
+- internas fechadas;
+- públicas só para `authenticated`;
+- definer só nas públicas;
+- `search_path` vazio;
+- sem sobrecarga;
+- descoberta fechada;
+- conversas fechadas;
+- `WISHLIST_MATCHING` não publicado.
+
+**Assinaturas:**
+- funções `be64b6fa27e22ec3da9f9382fc409ec6`;
+- ACL `1016605d394af89130867adeeac54ff1`;
+- tabelas `d41d8cd98f00b204e9800998ecf8427e`.
+
+**O que a CI-03b entrega (D-30, CI03B-D01 a D05, §21.21):**
+- **Conversas:** privadas entre os dois participantes de uma conexão aceita (5424), criadas na primeira mensagem.
+- **Mensagens:** só texto, 1 a 1.000 caracteres; idempotentes; histórico paginado, com a carta que motivou a conexão.
+- **Limites:** 60 mensagens por hora por conta e 20 por minuto por conversa.
+- **Retenção:**
+  - 12 meses por mensagem;
+  - conversa encerrada: leitura por até 30 dias para quem permanece autorizado e exclusão física aos 90 dias;
+  - "apagar para mim" individual;
+  - purga diária (pg_cron).
+- **Exclusão da conta:**
+  - o titular é anonimizado (FKs `set null`, autoria por lado);
+  - o contexto do outro participante é preservado pelos mesmos prazos;
+  - a conversa é excluída de imediato quando ninguém mais participa.
+- **Estados:** pausa (só leitura para os dois); saída (quem fica lê por 30 dias, quem saiu perde o acesso); conexão encerrada ou bloqueio (encerrada, sem expor o autor nem o motivo); suspensão (nem leitura nem envio).
+- **Portas:** descoberta fechada (lê, não envia); conversas reais desabilitadas por `network_conversations_open() = false` até a publicação e o aceite dos novos Termos e Política.
+- **Central N3:** sem conteúdo, uma por conversa, rearmável; contadores separados; N1/N2 preservadas.
+- **Isolamento da Central por conta autenticada:** trocar de conta, sair ou receber uma resposta antiga não expõe dados de outra conta.
+- **Interface:** Conversas, até 5 conversas recentes no menu, não lidas e estados de indisponibilidade.
+
+**Ainda NÃO homologado para o piloto:**
+- concorrência real entre sessões;
+- desempenho com volume representativo;
+- descoberta aberta;
+- controles finais de bloqueio, denúncia e moderação (CI-03c);
+- prova dinâmica do bloqueio e da suspensão, cujas funções-gancho ainda são constantes;
+- publicação e aceite dos novos Termos e Política (atualização única abrangendo CI-03a, CI-03b e CI-03c, com validação jurídica).
+
+**Próxima etapa:** CI-03c — Bloqueio, Denúncias e Moderação.
+
 ## Revision History
 
 | Versão | Descrição |
@@ -1214,3 +1317,6 @@ Chat (CI-03b), moderação (CI-03c) e Alertas Inteligentes continuam fora.
 | 0.64 | **`CI-03a-AUDIT-PREP-01` (2026-12-11).** §21.19: faixa de proximidade antes do aceite (D-26, k ≥ 5 no município do solicitante; fontes canônicas 5410/5422); retenção por purga diária via pg_cron (ocultação aos 30 dias, exclusão física aos 90; nenhuma preservação de segurança antes da CI-03c); harness 5911 v1.1 com 46 verificações (44º dia exato, aceite proibido com a Rede fechada, D-10 × D-27); static check 66/66; nada executado. |
 | 0.65 | **`CI-03a-AUDIT-FIX-01` (2026-12-11).** §21.19: o aceite revalida a carta em comum apresentada (variante, idioma e condição registrados), corrigindo o defeito apontado pela auditoria independente; harness 5911 v1.2 (50); static check 69/69; nada executado. |
 | 0.66 | **`CI-03a-LIVE-CLOSEOUT-01` (2026-12-11).** §21.20: 5424 v1.1 homologada no LIVE (`run-20261211T185903Z` PRE/POST PASS; harness 5911 v1.2 50/50 `C3ROK` `run-20261211T190215Z`; conferência PASS `run-20261211T190545Z`, tabelas vazias, base intacta); cópia canônica em `database/schema/`; ressalvas (descoberta aberta, concorrência real, escala); pendência visual da pausa; próxima etapa CI-03b. |
+| 0.67 | **`CI-03b-IMPLEMENTATION-01` (2026-12-11).** §21.21: decisões CI03B-D01 a D05 aprovadas; 5425 (conversas, mensagens, N3 derivada, purga diária) e harness 5912 (25) preparados, static check 53/53; porta `network_conversations_open()` fechada até a publicação dos novos Termos e Política (rascunhos inertes); interface Conversas; nada no LIVE. |
+| 0.68 | **`CI-03b-AUDIT-FIX-01` (2026-12-11).** §21.21: correção dos achados A (exclusão da conta: anonimização por FKs `set null`, autoria por lado, histórico do outro preservado pelos prazos de D01, chave pública estável; harness 5912 A1.1–A1.4) e B (Central com escopo por identidade, sem exposição entre contas); 5425 v1.1, static check 70/70; nada no LIVE. |
+| 0.69 | **`CI-03b-LIVE-CLOSEOUT-01` (2026-12-11).** §21.22: 5425 v1.1 homologada no LIVE (`run-20261211T203524Z` PRE/POST PASS; harness 5912 v1.1 X.1 por fixture, v1.2 29/29 `C3COK` `run-20261211T210745Z`; conferência final PASS `run-20261211T211232Z`); cópia canônica; ressalvas para o piloto; próxima etapa CI-03c. |

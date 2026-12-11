@@ -1,6 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import { CircleUserRound, LogOut, Settings } from "lucide-react";
 import { logout } from "@/app/(auth)/actions";
+import { centralIdentity } from "@/lib/conexao/notifications-client";
 import { cn } from "@/lib/utils";
 
 const FOOTER_LINKS = [
@@ -26,7 +29,8 @@ export function SidebarFooter() {
         </Link>
       ))}
 
-      <form action={logout}>
+      {/* CI-03b-AUDIT-FIX-01: sair esvazia a Central desta aba na hora (nada da conta fica em memória para a próxima). */}
+      <form action={logout} onSubmit={() => centralIdentity.bind(null)}>
         <button type="submit" className={cn(itemClass, "w-full text-left")}>
           <LogOut className="h-5 w-5 shrink-0" aria-hidden="true" />
           <span className="flex-1 truncate">Sair</span>

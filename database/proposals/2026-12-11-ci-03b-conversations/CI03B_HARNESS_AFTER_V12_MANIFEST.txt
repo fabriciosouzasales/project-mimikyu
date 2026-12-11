@@ -1,0 +1,2 @@
+# CI-03b / harness 5912 v1.2 — conferência final depois de run-20261211T210745Z (C3COK 29/29); POST de novo, o mesmo arquivo homologado; manifesto novo porque CI03B_HARNESS_AFTER_MANIFEST.txt já foi usado depois da v1.1. passo|arquivo|sha256|modo
+1|database\proposals\2026-12-11-ci-03b-conversations\CI03B_POST_readonly.sql|2492346c082dc93e3e5e02eec7c69583f2c815e8adb6e13dd24089a9c6dd2749|gate
