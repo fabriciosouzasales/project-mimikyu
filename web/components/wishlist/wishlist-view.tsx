@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, Bookmark, Check, CheckSquare, PackageCheck, Search, SearchX, Trash2, X } from "lucide-react";
+import { AlertCircle, Bookmark, Check, CheckSquare, PackageCheck, Radar, Search, SearchX, Trash2, X } from "lucide-react";
 import { addWishlistEntry, removeSelectedWishes, removeWishlistEntries } from "@/app/colecoes/lista-de-desejos/actions";
 import { AcervoPriceTag } from "@/components/colecoes/acervo/acervo-price";
 import { CARD_GRID_SIZES as GRID_SIZES, CardArt } from "@/components/colecoes/acervo/card-art";
@@ -14,6 +14,8 @@ import regionStyles from "@/components/colecoes/colecoes/library-modes.module.cs
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { InlineFeedback } from "@/components/ui/feedback";
+import { OpportunityPanel } from "@/components/conexao/opportunities-view";
+import tradeStyles from "@/components/conexao/opportunities.module.css";
 import { formatCount } from "@/lib/colecoes/acervo";
 import { formatBrlWhole } from "@/lib/favorites/card-favorites";
 import type { VariantPrice } from "@/lib/pricing/variant-pricing";
@@ -64,6 +66,8 @@ export type WishlistEntryView = {
   languageCode: string | null;
   ownership: Parameters<typeof ownershipLabel>[0];
   imageUrl: string | null;
+  /** CI-04a-R3: nome do Card Set, para o painel de Buscar troca. */
+  cardSetName?: string | null;
 };
 
 /**
@@ -97,6 +101,7 @@ export function WishlistView({
   totalPages,
   filters = NO_WISHLIST_FILTERS,
   filterOptions = null,
+  tradeSearch = false,
 }: {
   /** `null` = leitura indisponível. */
   entries: WishlistEntryView[] | null;
@@ -112,7 +117,10 @@ export function WishlistView({
   filters?: WishlistFilters;
   /** W6: opções presentes na lista (5350); `null` = indisponíveis — a barra não aparece. */
   filterOptions?: WishlistFilterOptions | null;
+  /** CI-04a-R3: participante efetivo da Rede — cada carta ganha "Buscar troca" (consulta só por gesto explícito). */
+  tradeSearch?: boolean;
 }) {
+  const [tradeEntry, setTradeEntry] = useState<WishlistEntryView | null>(null);
   const router = useRouter();
   const [, startRefresh] = useTransition();
   // HOMOLOGATION-04 (Defeito A): a carta sai da grade só DEPOIS da exclusão confirmada pelo
@@ -554,6 +562,21 @@ export function WishlistView({
                           <span className={`${acervoStyles.tag} ${styles.tagWarning}`}>Indisponível no catálogo</span>
                         ) : null}
                       </div>
+                      {tradeSearch && !selecting ? (
+                        // CI-04a-R3: abre o painel de troca desta carta; a consulta (5422, D-27) só acontece em
+                        // "Consultar troca" dentro dele. Nada é consultado ao listar a página.
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className={tradeStyles.wishSearch}
+                          onClick={() => setTradeEntry(entry)}
+                          aria-label={`Buscar troca de ${nameOf(entry)} · ${wishLanguageLabel(entry.languageCode)}`}
+                        >
+                          <Radar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>Buscar troca</span>
+                        </Button>
+                      ) : null}
                     </div>
                   </li>
                 );
@@ -622,6 +645,29 @@ export function WishlistView({
           </>
         )}
       </div>
+
+      {tradeSearch ? (
+        <Dialog open={tradeEntry !== null} onOpenChange={(open) => !open && setTradeEntry(null)}>
+          {tradeEntry ? (
+            <DialogContent size="xl" className={tradeStyles.dialog}>
+              <OpportunityPanel
+                key={tradeEntry.entryId}
+                origin="wishlist"
+                card={{
+                  entryId: tradeEntry.entryId,
+                  cardName: tradeEntry.cardName,
+                  caption: tradeEntry.caption,
+                  cardSetName: tradeEntry.cardSetName ?? null,
+                  variantLabel: tradeEntry.variantLabel,
+                  variantAvailable: tradeEntry.variantAvailable,
+                  languageCode: tradeEntry.languageCode,
+                  imageUrl: tradeEntry.imageUrl,
+                }}
+              />
+            </DialogContent>
+          ) : null}
+        </Dialog>
+      ) : null}
 
       <Dialog open={confirmOpen} onOpenChange={(open) => !bulkBusy && setConfirmOpen(open)}>
         <DialogContent

@@ -39,10 +39,10 @@ import { cn } from "@/lib/utils";
  * — sem classe de cor própria, ele herdava a cor já computada no `<body>`
  * em vez de reavaliar `--foreground` dentro do escopo `.app-nav-panel`.
  */
-export function SecondaryPanel({ isAdmin }: { isAdmin: boolean }) {
+export function SecondaryPanel({ isAdmin, networkParticipant = false }: { isAdmin: boolean; networkParticipant?: boolean }) {
   const pathname = usePathname();
   const activeSection = findActiveSection(pathname);
-  const isVisible = getVisibleNavSections(isAdmin).some((section) => section.id === activeSection.id);
+  const isVisible = getVisibleNavSections(isAdmin, networkParticipant).some((section) => section.id === activeSection.id);
   const children = isVisible ? getVisibleNavChildren(activeSection, isAdmin) : [];
   const hasChildren = children.length > 0;
 

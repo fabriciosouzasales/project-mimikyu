@@ -1,0 +1,473 @@
+/* CI-04a-UI-01 — Oportunidades. Reaproveita o palco e a grade do módulo Coleções (acervo.module.css); aqui só o que é
+   próprio: aviso de privacidade, ação da carta, diálogo de consulta, filtros de condição e linhas de resultado.
+   Dourado só para ação principal, seleção e foco (identidade MMKYU). */
+
+.privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  max-width: 46rem;
+  margin: 0 0 1.75rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.75rem;
+  background: hsl(var(--surface));
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: hsl(var(--muted-foreground));
+}
+
+.privacy strong {
+  color: hsl(var(--foreground));
+  font-weight: 600;
+}
+
+.privacyIcon {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.0625rem;
+  color: hsl(var(--primary));
+}
+
+/* ---- cabeçalho compacto (R2): mesma identidade do palco, menos espaço vertical ---- */
+header.hero {
+  padding-top: 1.25rem;
+  padding-bottom: 0.25rem;
+}
+
+div.region {
+  margin-top: 1.75rem;
+}
+
+.gridCaption {
+  margin: 0 0 1rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: hsl(var(--muted-foreground));
+}
+
+.gridCaption a {
+  color: hsl(var(--foreground));
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Ação "Buscar troca" no cartão da Lista de desejos (R3): mesma regra do cartão — sempre dentro dele. */
+.wishSearch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  margin-top: 0.5rem;
+  padding-inline: 0.5rem;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.2;
+}
+
+@media (min-width: 768px) {
+  .wishSearch {
+    min-height: 2.125rem;
+  }
+}
+
+/* ---- grade (R2): colunas pela largura disponível; o cartão contém a ação ---- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 1.75rem 1.25rem;
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 639px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 0.875rem;
+  }
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tile[data-unavailable] .tileMeta {
+  opacity: 0.7;
+}
+
+.tileMeta {
+  min-width: 0;
+  margin-top: 0.625rem;
+}
+
+/* Ação: sempre dentro do cartão (largura do cartão, texto pode quebrar), alvo de toque confortável. */
+.consult {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  margin-top: auto;
+  padding-inline: 0.5rem;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.tileMeta + .consult {
+  margin-top: 0.625rem;
+}
+
+@media (min-width: 768px) {
+  .consult {
+    min-height: 2.25rem;
+  }
+}
+
+.stateIconClosed {
+  color: hsl(var(--primary));
+  background: hsl(var(--primary) / 0.1);
+}
+
+/* ---- diálogo ---- */
+.dialog {
+  max-height: min(92dvh, 46rem);
+  overflow-y: auto;
+  padding: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .dialog {
+    padding: 1.5rem;
+  }
+}
+
+.wishHeader {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: 1rem;
+  align-items: start;
+  padding-right: 2rem;
+}
+
+.wishThumb {
+  position: relative;
+  aspect-ratio: 8 / 11;
+  overflow: hidden;
+  border-radius: 0.375rem;
+  background: hsl(var(--surface-muted));
+  box-shadow: 0 1px 2px hsl(var(--foreground) / 0.12);
+}
+
+.eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+
+.wishName {
+  margin-top: 0.125rem;
+  font: 700 1.125rem/1.25 var(--font-heading);
+  color: hsl(var(--foreground));
+}
+
+.wishCaption {
+  margin-top: 0.125rem;
+  font-size: 0.8125rem;
+  color: hsl(var(--muted-foreground));
+  font-variant-numeric: tabular-nums;
+}
+
+.identity {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.75rem;
+  margin-top: 0.625rem;
+  font-size: 0.8125rem;
+}
+
+.identity > div {
+  display: contents;
+}
+
+.identity dt {
+  color: hsl(var(--muted-foreground));
+}
+
+.identity dd {
+  min-width: 0;
+  color: hsl(var(--foreground));
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.block {
+  margin-top: 1.25rem;
+  padding-top: 1.125rem;
+  border-top: 1px solid hsl(var(--border));
+}
+
+.blockTitle {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+}
+
+.blockHint {
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: hsl(var(--muted-foreground));
+}
+
+.conditions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-top: 0.625rem;
+}
+
+.condition {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 999px;
+  background: hsl(var(--surface));
+  font-size: 0.8125rem;
+  color: hsl(var(--foreground));
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.condition:hover {
+  border-color: hsl(var(--foreground) / 0.35);
+}
+
+.condition:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+.condition[aria-pressed="true"] {
+  border-color: hsl(var(--primary));
+  background: hsl(var(--primary) / 0.12);
+}
+
+.conditionShort {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.conditionName {
+  color: hsl(var(--muted-foreground));
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.stale {
+  font-size: 0.75rem;
+  color: hsl(var(--muted-foreground));
+}
+
+/* ---- resultado ---- */
+.notice {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.625rem;
+  background: hsl(var(--surface-muted) / 0.6);
+}
+
+.notice[data-tone="closed"] {
+  border-color: hsl(var(--primary) / 0.45);
+  background: hsl(var(--primary) / 0.07);
+}
+
+.notice[data-tone="warning"] {
+  border-color: hsl(var(--warning, 38 92% 50%) / 0.5);
+}
+
+.notice[data-tone="error"] {
+  border-color: hsl(var(--destructive) / 0.5);
+}
+
+.noticeIcon {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.0625rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.notice[data-tone="closed"] .noticeIcon {
+  color: hsl(var(--primary));
+}
+
+.noticeTitle {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+}
+
+.noticeText {
+  margin-top: 0.25rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: hsl(var(--muted-foreground));
+}
+
+.noticeLink {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.results {
+  margin-top: 0.75rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.625rem;
+  overflow: hidden;
+}
+
+.resultRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0.875rem;
+}
+
+.resultRow + .resultRow {
+  border-top: 1px solid hsl(var(--border));
+}
+
+.resultMain {
+  min-width: 0;
+}
+
+.nickname {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  overflow-wrap: anywhere;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.3125rem;
+}
+
+.fact {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.375rem;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  background: hsl(var(--surface-muted));
+  font-size: 0.75rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.factStrong {
+  color: hsl(var(--foreground));
+  font-weight: 600;
+}
+
+.later {
+  margin-top: 0.625rem;
+  font-size: 0.8125rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.hiddenList {
+  margin-top: 0.625rem;
+}
+
+.hiddenRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  font-size: 0.875rem;
+}
+
+.hiddenRow + .hiddenRow {
+  border-top: 1px solid hsl(var(--border));
+}
+
+.hiddenWhen {
+  display: block;
+  font-size: 0.75rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.heroArt {
+  position: absolute;
+  z-index: -2;
+  top: -1rem;
+  right: 3%;
+  width: 30rem;
+  height: auto;
+  color: hsl(var(--foreground) / 0.075);
+  pointer-events: none;
+}
+
+:global(.dark) .heroArt {
+  color: hsl(var(--foreground) / 0.09);
+}
+
+@media (max-width: 767px) {
+  .heroArt {
+    width: 18rem;
+    right: -2rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .results,
+  .notice {
+    animation: appear 0.18s ease-out;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -1,0 +1,3 @@
+# CI-04a-R3 / harness 5910 — validação funcional (depois da 5423). Passo 2 termina SEMPRE em erro (sentinela): PASS = SQLSTATE C4TOK. passo|arquivo|sha256|modo
+1|database\proposals\2026-12-10-ci-04a-r3-trade-cards\R3_POST_readonly.sql|af9f9bf8e7a787f964c105698853026189b010b20e37c34ccbba98db31466b96|gate
+2|database\proposals\2026-12-10-ci-04a-r3-trade-cards\5910_RUN_r3_harness_rollback_MGMTAPI.sql|8b4663ea541229a30a934a2b69cc72a805755b23eee23a602a040fa56670be4e|write

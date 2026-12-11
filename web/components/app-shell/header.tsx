@@ -12,7 +12,17 @@ import { getCachedUser, getCachedUserProfile } from "@/lib/supabase/request-auth
  * ativo, quando a página passa um; sem `icon`, o breadcrumb continua só
  * texto, como sempre foi.
  */
-export async function Header({ title, icon: Icon, isAdmin }: { title: string; icon?: LucideIcon; isAdmin: boolean }) {
+export async function Header({
+  title,
+  icon: Icon,
+  isAdmin,
+  networkParticipant = false,
+}: {
+  title: string;
+  icon?: LucideIcon;
+  isAdmin: boolean;
+  networkParticipant?: boolean;
+}) {
   // getCachedUser() (Incremento 1 de performance, 2026-08-14): mesma chamada
   // de sempre (auth.getUser()), memoizada por requisição — reusa o resultado
   // já obtido pelo guard em vez de refazer a chamada de rede.
@@ -45,7 +55,7 @@ export async function Header({ title, icon: Icon, isAdmin }: { title: string; ic
     <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border bg-surface px-3 sm:px-4 print:hidden">
       {/* V1-UX-01: em 320 px o título encolhe (reticências) e nenhuma ação sai da tela. */}
       <div className="flex min-w-0 flex-1 items-center gap-2 md:flex-none md:shrink-0">
-        <MobileNav isAdmin={isAdmin} />
+        <MobileNav isAdmin={isAdmin} networkParticipant={networkParticipant} />
         {Icon && <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />}
         <p className="min-w-0 truncate text-sm font-medium text-muted-foreground">{title}</p>
       </div>

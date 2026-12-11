@@ -1,0 +1,2 @@
+# CI-04a-R3 / harness 5910 — conferência posterior (POST de novo: registro vazio, 5422 intacta). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-10-ci-04a-r3-trade-cards\R3_POST_readonly.sql|af9f9bf8e7a787f964c105698853026189b010b20e37c34ccbba98db31466b96|gate

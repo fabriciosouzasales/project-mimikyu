@@ -1,0 +1,4 @@
+# CI-04a-R3 / 5423 — Troca de Cartas (STD-005 §3, executor v1.4). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-10-ci-04a-r3-trade-cards\R3_PRE_readonly.sql|c057b4d3a7bc39197b66892113d191ad0db7181a247b3a042f282487b357e841|gate
+2|database\proposals\2026-12-10-ci-04a-r3-trade-cards\5423_create_list_my_trade_cards.sql|87de43e6661c6eca219833b531da498f9cda8cacc876cba6b5930851c30bdb9b|write
+3|database\proposals\2026-12-10-ci-04a-r3-trade-cards\R3_POST_readonly.sql|af9f9bf8e7a787f964c105698853026189b010b20e37c34ccbba98db31466b96|gate

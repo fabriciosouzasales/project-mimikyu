@@ -22,11 +22,11 @@ import { cn } from "@/lib/utils";
  * mais props condicionais do que vale a pena para dois usos só. Se um
  * terceiro contexto aparecer, factoro num componente compartilhado.
  */
-export function MobileNav({ isAdmin }: { isAdmin: boolean }) {
+export function MobileNav({ isAdmin, networkParticipant = false }: { isAdmin: boolean; networkParticipant?: boolean }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const activeSection = findActiveSection(pathname);
-  const sections = getVisibleNavSections(isAdmin);
+  const sections = getVisibleNavSections(isAdmin, networkParticipant);
 
   return (
     <DialogPrimitive.Root open={open} onOpenChange={setOpen}>

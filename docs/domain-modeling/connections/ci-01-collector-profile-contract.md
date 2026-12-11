@@ -4,7 +4,7 @@
 |---|---|
 | **Documento** | Contrato funcional da fundação da Conexão Inteligente (Etapa 4) e diretrizes de UX |
 | **Arquivo** | `docs/domain-modeling/connections/ci-01-collector-profile-contract.md` |
-| **Versão** | 0.57 |
+| **Versão** | 0.62 |
 | **Status** | **CI-01A — HOMOLOGADO E CONCLUÍDO (2026-12-05, `CI-01A-CLOSEOUT-01`).** Direção funcional, CI-01-R01 (P0), D-01, D-02, D-04 (bairro obrigatório) e D-05 (CEP completo obrigatório) APROVADOS. Estrutura implantada no LIVE (5407/5408), aplicação homologada funcional e visualmente pelo proprietário e código publicado no repositório (§12, §12.1). Sem deploy público da nova interface nesta rodada. **Próximo: CI-01B.** Demais decisões conforme a matriz §10. |
 | **Rodadas** | `CI-01-PROFILE-DISCOVERY` (v0.1) · `CI-01-CONTRACT-UX-CONSOLIDATION-01` (v0.2) · `CI-01A-IMPLEMENTATION-01` (v0.3) · `CI-01A-VALIDATION-01` (v0.4) · `CI-01A-FUNCTIONAL-ACCEPTANCE-01` (v0.5) · `CI-01A-PROFILE-UX-REFINEMENT-01` · `CI-01A-CLOSEOUT-01` (v0.6) · `CI-01B-SETTINGS-UX-01` (v0.7) · `CI-01B-FOUNDATION-01` (v0.8, proposta) · `CI-01B-1-FOUNDATION-IMPLEMENTATION-01` (v0.9) · `CI-01B-1-PREDEPLOY-CORRECTION-01` (v0.10) · `CI-01B-1-CLOSEOUT-AND-PUBLISH-01` (v0.11), 2026-12-05 · `CI-01B-2-GEOREFERENCING-01` (v0.12) · `CI-01B-2-IBGE-COVERAGE-CORRECTION-01` (v0.13) · `CI-01B-2-PREDEPLOY-CORRECTION-01` (v0.14) · `CI-01B-2-ROLLING-WINDOW-CORRECTION-01` (v0.15) · `CI-01B-2-GATE1-PREPARATION-01` (v0.16) · `CI-01B-2-GATE5A-INACTIVE-WEB-RELEASE-01` (v0.17), 2026-12-06 |
 | **Autoridade preservada** | C-53/C-54 (Availability), C-158/C-174/C-217 (privacidade da Lista de desejos), C-218 (fronteira CI-N1/CI-N2), C-101 (sem marketplace/pagamentos), V1-16 (condição física), ADR-020 (`user_profile` separado de `auth.users`), V1-12 (compartilhamento por convite de username) |
@@ -886,6 +886,161 @@ As duas são exigidas antes da abertura do piloto (§21.11, item 6). Por diretri
     - (b) se os estados com resultado podem ser homologados visualmente numa prévia administrativa protegida (`/experimental`), com dados **fictícios e rotulados como exemplo**. Sem isso, esses estados só são verificados por testes até a abertura.
   - Nenhum SQL novo é necessário.
 
+### 21.15 Página Oportunidades — `CI-04a-UI-01` IMPLEMENTADA (2026-12-10, v0.58; homologação visual pendente)
+
+**Decisões do proprietário** (atualizam pontualmente as propostas da §21.14 sobre visibilidade e prévia; o resto da §21.14 é mantido):
+- **UI-D01 — visibilidade:** "Conexão Inteligente → Oportunidades" aparece só para o participante efetivo da Rede, mesmo com a descoberta fechada.
+  - Participante efetivo: participação derivada `ACTIVE`, `eligible` em `get_my_network_status` (5409) **e** capacidade "Rede" do cadastro geral, que é só para adultos (`get_my_platform_status`, 5413/5414).
+  - Não basta estar autenticado, e o administrador não ganha a seção por ser administrador.
+  - O acesso direto à rota segue a mesma regra: quem não é participante vê só a explicação, sem nenhuma leitura da Lista de desejos nem da 5422.
+  - A participação já existe e é canônica; nenhum estado novo foi criado. A pergunta da §21.14 (a) fica resolvida.
+- **UI-D02 — só dados reais:** nada fictício na aplicação. Não há prévia administrativa: a pergunta da §21.14 (b) fica **negada**. Os estados com resultado são verificados apenas por testes automatizados, com fixtures que existem só no arquivo de teste.
+- **UI-D03 — privacidade e descoberta fechada:** a página mostra só a própria Lista de desejos. Os resultados vêm apenas das funções homologadas da 5422, sem leitura direta de tabelas. `DISCOVERY_CLOSED` é exibido como tal.
+
+**O que foi implementado:**
+- **Rota:** `/conexao-inteligente/oportunidades`; `/conexao-inteligente` redireciona para ela.
+- **Visão geral:** as cartas reais da Lista de desejos (`get_my_wishlist`, 5346), com imagem do catálogo, paginadas, sem nenhuma chamada à 5422 (C1). Há um estado vazio verdadeiro, com caminho para Pesquisa e Lista de desejos.
+- **Diálogo por carta:**
+  - **Cabeçalho:** a própria carta, marcada como "Sua carta desejada".
+  - **Filtro:** as seis condições canônicas, com os rótulos de C-229; nenhuma marcada significa todas.
+  - **Consulta:** só ao pressionar "Consultar". Mudar o filtro não reconsulta; a tela avisa para consultar de novo.
+  - **Resultados:** "Colecionadores da Rede", até 5, com exatamente os campos de D-28.
+  - **Ocultar:** a reposição chega na mesma operação; a lista "Ocultados" abre por gesto e permite reexibir.
+  - **Estados:** cada status da 5422 tem texto próprio; resposta fora do contrato e falha de chamada também.
+- **Leitura estrita (`lib/conexao/opportunities-core.ts`):** qualquer chave além de D-28 (contato, distância, quantidade, ids), mais de 5 resultados, ref repetida ou valor fora da escala recusa a resposta inteira, e nada é exibido.
+- **Ações no servidor:** são as únicas que chamam a 5422 e revalidam a participação antes da chamada. Os logs não registram identificadores.
+
+**Limitação real:** com a descoberta fechada, toda consulta retorna "A descoberta de oportunidades está em preparação". Ocultar, reexibir e Ocultados também retornam esse estado. Os estados com resultado só ficam observáveis depois da publicação de `WISHLIST_MATCHING`, da autorização em Configurações e da abertura homologada (§21.11).
+
+### 21.16 Troca de Cartas — `CI-04a-UI-01-R2` (2026-12-10, v0.59)
+
+**Decisões do proprietário:**
+- **R2-D01 — nome:** "Troca de Cartas" no menu e no título da página, e "Consultar troca" na ação. Os textos auxiliares usam linguagem natural sobre troca. Rotas, funções e arquivos técnicos mantêm "oportunidades".
+- **R2-D02 — grade:** mostra **somente** cartas com correspondência real identificada de forma autorizada, nunca a Lista de desejos inteira.
+  - Não há correspondência fictícia nem consulta automática da 5422 ao abrir a página.
+  - Sem correspondências legítimas, a página mostra um estado vazio verdadeiro.
+  - **Revisão expressa de C1 (§21.13):** a visão geral deixa de mostrar as cartas da Lista de desejos. Permanecem: nenhuma consulta oculta, nenhuma contagem e nenhuma indicação antecipada.
+- **R2-D03 — cartão:** só imagem real, nome, Card Set · número e a ação "Consultar troca". Variante e idioma passam para o painel, que identifica a carta com precisão (Card Set e número, variante, idioma).
+
+**Análise da fundação (código da 5422 e da 5409):**
+
+| Pergunta | Resposta | Base no código |
+|---|---|---|
+| A. Recuperar, sem nova consulta, as cartas que já tiveram correspondência | **Não** | As quatro funções públicas operam **uma entrada por chamada**. `get_my_wishlist_opportunities` executa o matching e consome D-27; `list_my_hidden_…` só lista ocultados. Nenhuma função lista as cartas com correspondência. |
+| B. Persistência autorizada para montar a grade | **Não para o app** | `network_opportunity_reveal` e `network_opportunity_view` (com `last_refs`) guardam as identidades reveladas, mas têm RLS ligada, nenhuma política e nenhum privilégio para `anon`/`authenticated`. Além disso, um dado guardado estaria vencido: disponibilidade e elegibilidade precisam ser recalculadas a cada leitura (§21.3). |
+| C. A Rede fechada impede a leitura | **Sim** | As quatro funções devolvem `DISCOVERY_CLOSED` antes de qualquer cálculo, e a conferência posterior confirmou as tabelas vazias. |
+| D. Cumprir R2-D02 sem SQL novo | **Não** | Consequência de A, B e C. |
+
+**O que foi implementado:**
+- **Página:** não lê a Lista de desejos e não chama a 5422. Mostra o estado verdadeiro, conforme `discovery_open` de `get_my_network_status`, a mesma leitura memoizada que decide o acesso:
+  - **busca fechada** (hoje): "A identificação de possibilidades de troca ainda não está disponível";
+  - **busca aberta sem fonte de listagem:** "A lista de cartas com troca possível ainda não está disponível".
+
+  Nenhum dos dois estados afirma que não existem trocas possíveis.
+- **Grade e painel:** prontos para uma fonte autorizada futura. A grade tem colunas pela largura disponível (mínimo de 11 rem; 2 colunas no celular) e a ação dentro do cartão. O painel mostra variante, idioma, Card Set e número.
+- **Cabeçalho:** compacto.
+
+**Menor evolução necessária (PROPOSTA, não implementada; exige autorização e o ciclo STD-005):**
+1. **Função de leitura `list_my_trade_cards()`** (SECURITY DEFINER, só `authenticated`, `DISCOVERY_CLOSED` com a Rede fechada).
+   - Devolve só os `entry_id` da **própria** Lista de desejos cujas identidades **já reveladas** numa consulta explícita nas últimas 24 h (`network_opportunity_view.last_refs`) continuam elegíveis, disponíveis, dentro do alcance e não ocultadas, recalculado na leitura.
+   - Não devolve apelido, área nem contagem e não revela identidade nova.
+2. **Ponto de entrada explícito** "Consultar troca" no cartão da Lista de desejos: a primeira consulta de cada carta continua sendo um gesto do colecionador, sujeito a D-27.
+
+**Impacto:**
+- **Funcional:** a grade passa a conter só cartas com correspondência real e atual.
+- **Privacidade:** informa ao próprio interessado que uma identidade que ele já viu continua disponível. É o mesmo conhecimento da reexibição; nada novo é revelado a ninguém.
+- **Decisão pendente:** se essa leitura conta como consulta em D-27. A recomendação é não contar, porque não revela identidade.
+
+**Alternativa rejeitada:** verificar automaticamente a existência de correspondência para todas as cartas da Lista de desejos. Seria mapeamento sem os limites de D-27 e indicação antecipada, o que C1 e R2-D02 proíbem.
+
+### 21.17 Troca de Cartas habilitada — `CI-04a-R3` (2026-12-10, v0.60–v0.61; 5423 v1.1 homologada no LIVE em 2026-12-11, §21.18)
+
+**Diretriz do proprietário:** Troca de Cartas é um destino principal do colecionador completista. Concentra possibilidades reais e autorizadas de troca e não duplica a Lista de desejos.
+
+**Fluxo implementado:**
+1. **Origem — Lista de desejos.** Cada carta ganha "Buscar troca", só para o participante efetivo (UI-D01), fora do modo seleção.
+   - A ação abre o painel da carta; a consulta só acontece em "Consultar troca" (`get_my_wishlist_opportunities`, 5422, com D-27, filtros, ocultações e bloqueio).
+   - Com a Rede fechada, a resposta é "busca fechada" e nada de terceiros é revelado.
+   - Com resultado, o painel avisa que a carta fica em Troca de Cartas por 24 horas, enquanto houver disponibilidade.
+2. **Destino — Troca de Cartas.**
+   - Com a descoberta fechada, nada é chamado (o indicador vem de `get_my_network_status`).
+   - Com a descoberta aberta, lê `list_my_trade_cards` (5423): só cartas com correspondência **já revelada** nas últimas 24 h e **revalidada** no banco, sem identidade nova e sem consumir D-27.
+   - 5423 ausente: estado "listagem indisponível".
+   - Lista vazia: "Nenhuma troca encontrada nas suas buscas recentes", que não afirma inexistência na Rede.
+3. **Detalhes.** O painel nunca consulta sozinho: os colecionadores (D-28) aparecem só com "Consultar troca", que conta na cota. Não há reconsulta silenciosa.
+4. **Saída da grade.** A carta sai quando nenhuma identidade revelada continua válida: disponibilidade, participação, consentimento, bloqueio, elegibilidade, alcance, ocultação, idioma, condição do último filtro ou fim das 24 h.
+
+**Decisões registradas:**
+- **R3-D01 (proprietário):** a leitura de correspondências já reveladas **não consome** D-27, desde que não revele identidade nova nem amplie a informação. Mantém paginação e limite de custo.
+- **R3-D02 (hipótese adotada):** a validade das revelações é a janela móvel de 24 h de D-27. É compatível com D-26/D-28/C2: nenhuma área é exibida e os detalhes exigem consulta explícita.
+- **R3-D03 (limitação explícita):** a grade cobre só o que as **buscas do próprio colecionador** encontraram. Não é a cobertura completa da Rede, e a linguagem da página diz isso. A descoberta proativa e consentida será decisão separada; esta limitação não é regra definitiva de produto.
+
+**Correção (v0.61, `CI-04a-R3-CORRECTION-01`):** a correspondência passa a ser associada à **entrada** da Lista de desejos, e não à variante. A busca e a ocultação usam `search_my_wishlist_trade` e `hide_my_wishlist_trade`, que têm o mesmo núcleo e o mesmo D-27 da 5422 e registram os refs por entrada em `network_trade_match`, uma tabela privada. A grade lê só esse registro, de modo que uma busca de uma entrada nunca faz outra entrada da mesma variante aparecer. Detalhe no README do pacote, §6.
+
+**Função complementar:** contrato completo no README do pacote `database/proposals/2026-12-10-ci-04a-r3-trade-cards/` (5423 v1.1, homologada — §21.18). Saída só com dados da própria entrada e do catálogo (12 campos), nunca de terceiros.
+
+### 21.18 Troca de Cartas — 5423 v1.1 HOMOLOGADA no LIVE e R3 encerrada (2026-12-11, v0.62)
+
+**Estado: CONCLUÍDA E HOMOLOGADA (`CI-04a-R3-LIVE-CLOSEOUT-01`).** A 5423 v1.1 (sha256 `87de43e6…bdb9b`) está aplicada no LIVE após auditoria independente e autorização do proprietário. A cópia canônica byte a byte está em `database/schema/5423_create_list_my_trade_cards.sql`. A §21.17 descreve a entrega; esta seção registra a homologação.
+
+**Evidências:**
+
+| Etapa | Run | Resultado |
+|---|---|---|
+| Implantação | `run-20261211T132934Z` | PRE PASS → 5423 exit 0 → POST PASS |
+| Harness 5910 | `run-20261211T133100Z` | SQLSTATE `C4TOK`, `MS_C4T APROVADO`, 36/36, 0 falhas, `trap_intact`, 1.693 ms, aborto intencional (STOP previsto no passo 2) |
+| Conferência posterior | `run-20261211T133226Z` | POST PASS: aplicada, corpos conferem, tabela privada e vazia, internas fechadas, públicas só `authenticated`, `search_path` vazio, sem sobrecarga, descoberta fechada, `WISHLIST_MATCHING` não publicado |
+
+As invariantes da 5422 ficaram preservadas:
+- funções `f835330ae83f0cf3bbd42beecdf3d429`;
+- ACL `26defdc459b542509676f7bd6d8b610d`;
+- tabelas `d41d8cd98f00b204e9800998ecf8427e` (vazias).
+
+**O que a R3 entrega:**
+- **Página Troca de Cartas**, só para o participante efetivo (UI-D01).
+- **Integração com a Lista de desejos:** "Buscar troca" em cada carta.
+- **Consulta explícita:** `search_my_wishlist_trade`, com o mesmo núcleo, as mesmas portas e o mesmo D-27 da 5422.
+- **Persistência por entrada desejada:** `network_trade_match`, privada.
+- **Leitura de correspondências reais já reveladas:** `list_my_trade_cards`.
+- **Revalidação a cada leitura:** disponibilidade, participação, elegibilidade, consentimentos, alcance, ocultação, idioma e condição da busca.
+- **Validade de 24 h.**
+- **D-27 preservado:** a leitura não consome consulta nem revela identidade.
+- **Nenhuma descoberta automática.**
+
+**O harness 5910 provou (H01–H13):**
+- associação por entrada, que corrige o defeito da v1.0;
+- as duas entradas quando ambas foram buscadas;
+- exclusão por idioma incompatível;
+- revalidação de disponibilidade;
+- ocultação e reposição;
+- participação, elegibilidade e consentimentos;
+- alcance geográfico e saída sem geografia;
+- janela de 24 h;
+- limites D-27;
+- rede fechada;
+- isolamento entre usuários;
+- integridade da 5422.
+
+**Não homologado:**
+- concorrência real entre sessões paralelas;
+- desempenho com volume representativo;
+- funcionamento com a descoberta **aberta**: as públicas foram provadas só no estado fechado, e a composição aberta, por md5 de corpo e comparação estática.
+
+Esses itens continuam exigidos antes do piloto (§21.11, item 6).
+
+**Interface:** preservada como entregue na R2 e na R3, com o fluxo de consulta homologado visualmente pelo proprietário e o build local aprovado. Com a 5423 no LIVE, o retorno às funções da 5422 (para "função ausente") fica inerte.
+
+**Próxima etapa (sequência preservada):** **CI-03a — solicitações e conexões** (§21.4). Dependências da §21.11 ainda abertas:
+- limites diários de envio (D-10), a aprovar;
+- Central de Notificações mínima (§21.5);
+- expiração de 14 dias;
+- revalidação no envio e no aceite.
+
+**Oportunidade estratégica futura (registro, NÃO implementar): Alertas Inteligentes de Troca.**
+- **Visão aprovada conceitualmente pelo proprietário:** ao acessar o MMKYU Collector, o participante recebe aviso de novas correspondências reais e autorizadas para cartas que deseja. Exemplo: "Encontramos possibilidades de troca para 5 das suas 23 cartas desejadas. Ver trocas."
+- **Dependências:** consentimento específico, descoberta proativa (hoje vedada por C1, D-27 e R3-D03), Central de Notificações e regras de privacidade.
+- **Nesta etapa:** nenhuma notificação artificial, e C1 e D-27 não mudam.
+
 ## Revision History
 
 | Versão | Descrição |
@@ -947,3 +1102,8 @@ As duas são exigidas antes da abertura do piloto (§21.11, item 6). Por diretri
 | 0.55 | **`CI-CONTRACT-CLOSEOUT-01` (2026-12-08, documental).** §21: D-26 (k = 5, também para município, ampliação só dentro dos alcances dos dois), D-27 (25 identidades por carta e 100 consultas por conta em 24 h móveis; ocultar sem limite; nada reinicia as janelas; frequência com valor a aprovar), D-28 (campos da oportunidade) e D-29 (faixa → melhor condição → desempate sem distância) APROVADAS; §21.3 e critérios de aceite §21.10 reescritos; regra obrigatória de abertura do piloto (oito condições, §21.11); artefato `WISHLIST_MATCHING` preparado e inerte (`web/content/legal/rede-lista-desejos-2026-12.md`, com `[[CONFIRMAR…]]`), não publicado; D-16 com critérios quantitativos definidos. |
 | 0.56 | **`CI-04a-A01-DECISION-CLOSEOUT-01` (2026-12-09, documental).** §21.1: valor da limitação de frequência da D-27 aprovado (10 consultas/60 s); D-31 (par em bairro: CEP confirmado e autorização de bairro dos dois, mesmo bairro; sem ampliação) e D-32 (filtro com as seis condições canônicas e rótulos de C-229, Mint incluído) aprovadas; §21.10 nota sobre a publicação de `WISHLIST_MATCHING` antes da homologação real; §21.13 novo com D-27, C1–C4, D-31 e D-32. Nada implementado no LIVE; fundação candidata em `database/proposals/2026-12-09-ci-04a-opportunities/`. |
 | 0.57 | **`CI-04a-LIVE-CLOSEOUT-01` (2026-12-10).** Nova §21.14: fundação da CI-04a CONCLUÍDA E HOMOLOGADA no LIVE (5422 v1.1, harness 5909 44/44 C4MOK, POST e conferência PASS; cópia canônica em `database/schema/`); ressalvas de concorrência real e desempenho representativo antes do piloto; escopo PROPOSTO da primeira entrega visual `CI-04a-UI-01` (página Oportunidades, consulta por carta, D-28, filtros C-229, ocultar/reposição, estados, Rede fechada) com critérios de aceite e dependências. Descoberta fechada; `WISHLIST_MATCHING` não publicado. |
+| 0.58 | **`CI-04a-UI-01` (2026-12-10).** Nova §21.15: decisões UI-D01 (Oportunidades visível só ao participante efetivo — ACTIVE, elegível, adulto —, também no acesso direto), UI-D02 (só dados reais; sem prévia fictícia, nega a §21.14 (b)) e UI-D03 (privacidade; só funções da 5422); página Oportunidades implementada (visão geral sem chamar a 5422, consulta explícita por carta, D-28 com leitura estrita, filtros C-229, ocultar/reposição/Ocultados, estados). Homologação visual pendente; descoberta fechada; `WISHLIST_MATCHING` não publicado. |
+| 0.59 | **`CI-04a-UI-01-R2` (2026-12-10).** Nova §21.16: R2-D01 (nome "Troca de Cartas"/"Consultar troca"), R2-D02 (grade só com correspondências reais autorizadas — revisão expressa de C1) e R2-D03 (cartão sem chips; variante e idioma no painel). Análise: a 5422 não oferece listagem de cartas com correspondência sem nova consulta; tabelas sem privilégio para o app; Rede fechada → página mostra estado verdadeiro, sem Lista de desejos e sem chamar a 5422. Menor evolução proposta (`list_my_trade_cards()` + entrada explícita na Lista de desejos), não implementada. |
+| 0.60 | **`CI-04a-R3` (2026-12-10, local).** Nova §21.17: Troca de Cartas habilitada no código — "Buscar troca" na Lista de desejos (consulta explícita, D-27) e grade só com correspondências já reveladas nas últimas 24 h e revalidadas (`list_my_trade_cards`, 5423, PROPOSTA, não implantada); R3-D01 (leitura não consome D-27), R3-D02 (janela de 24 h), R3-D03 (cobertura limitada às buscas do colecionador; descoberta proativa em decisão futura). Descoberta fechada; `WISHLIST_MATCHING` não publicado. |
+| 0.61 | **`CI-04a-R3-CORRECTION-01` (2026-12-11).** §21.17: associação por entrada (5423 v1.1 — `network_trade_match`, `search_my_wishlist_trade`, `hide_my_wishlist_trade`), corrigindo a associação por variante da v1.0 apontada pela auditoria; modelo executável e 38/38 mutações; nada implantado. |
+| 0.62 | **`CI-04a-R3-LIVE-CLOSEOUT-01` (2026-12-11).** §21.18: 5423 v1.1 homologada no LIVE (`run-20261211T132934Z` PRE/POST PASS; harness 5910 36/36 `C4TOK` `run-20261211T133100Z`; conferência PASS `run-20261211T133226Z`; 5422 intacta); cópia canônica em `database/schema/`; ressalvas (concorrência real, desempenho representativo, descoberta aberta); próxima etapa CI-03a; Alertas Inteligentes de Troca registrados como oportunidade futura, não implementados. |

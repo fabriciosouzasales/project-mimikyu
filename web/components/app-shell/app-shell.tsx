@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { getCachedPlatformStatus } from "@/lib/platform/load-my-platform";
 import { platformGate } from "@/lib/platform/platform-core";
 import { getCachedIsAdmin } from "@/lib/supabase/request-auth-cache";
+import { getCachedOpportunitiesAccess } from "@/lib/conexao/opportunities-access";
 
 /**
  * Casca visual das telas autenticadas (sidebar + header + conteúdo).
@@ -43,14 +44,20 @@ export async function AppShell({
   // lib/supabase/request-auth-cache.ts.
   // Cadastro geral (5413): pendência da conta (faixa etária, documentos aceitáveis, bloqueio por idade)
   // leva à tela "Antes de continuar". Sem 5413 ou com erro de leitura, nada é exigido aqui.
-  const [{ data: isAdmin }, platform] = await Promise.all([getCachedIsAdmin(), getCachedPlatformStatus()]);
+  // CI-04a-UI-01 (UI-D01): participação efetiva na Rede decide se "Conexão Inteligente" aparece (mesma leitura
+  // memoizada que a página Oportunidades usa; a 5422 continua sendo a autoridade).
+  const [{ data: isAdmin }, platform, networkParticipant] = await Promise.all([
+    getCachedIsAdmin(),
+    getCachedPlatformStatus(),
+    getCachedOpportunitiesAccess(),
+  ]);
   if (platformGate(platform).kind !== "none") redirect("/antes-de-continuar");
 
   return (
     <div className="flex h-dvh overflow-hidden bg-background print:h-auto print:overflow-visible">
-      <Sidebar isAdmin={!!isAdmin} />
+      <Sidebar isAdmin={!!isAdmin} networkParticipant={networkParticipant} />
       <div className="flex min-w-0 flex-1 flex-col bg-background print:overflow-visible">
-        <Header title={title} icon={icon} isAdmin={!!isAdmin} />
+        <Header title={title} icon={icon} isAdmin={!!isAdmin} networkParticipant={networkParticipant} />
         {/* print:overflow-visible/print:p-0: sem isso, o corte de altura (h-dvh/overflow-y-auto,
             necessário para o scroll normal da tela) clipa o conteúdo ao imprimir — a Central
             de Relatórios (2026-08-09) é o primeiro uso real de impressão no projeto. */}

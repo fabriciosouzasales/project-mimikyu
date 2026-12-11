@@ -45,10 +45,10 @@ import { cn } from "@/lib/utils";
  * descentralizava o ícone) — ajustes validados na prova, agora permanentes
  * e sem condicional.
  */
-export function PrimaryRail({ isAdmin }: { isAdmin: boolean }) {
+export function PrimaryRail({ isAdmin, networkParticipant = false }: { isAdmin: boolean; networkParticipant?: boolean }) {
   const pathname = usePathname();
   const activeSection = findActiveSection(pathname);
-  const sections = getVisibleNavSections(isAdmin);
+  const sections = getVisibleNavSections(isAdmin, networkParticipant);
 
   return (
     <div className="group relative z-20 h-full shrink-0">

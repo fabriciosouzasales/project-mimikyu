@@ -5,6 +5,7 @@ import { AppShell } from "@/components/app-shell/app-shell";
 import { WishlistView, type WishlistEntryView } from "@/components/wishlist/wishlist-view";
 import { formatCollectorNumber } from "@/lib/colecoes/acervo";
 import { getVariantPrices, pricesToRecord } from "@/lib/pricing/variant-pricing-queries";
+import { getCachedOpportunitiesAccess } from "@/lib/conexao/opportunities-access";
 import { createClient } from "@/lib/supabase/server";
 import { getCachedUser } from "@/lib/supabase/request-auth-cache";
 import { WISHLIST_PAGE_SIZE, needsFilteredWishlistRead, parsePageParam, parseWishlistFilters } from "@/lib/wishlist/wishlist";
@@ -51,10 +52,12 @@ export default async function WishlistPage({
   if (!user) redirect("/login");
 
   const supabase = await createClient();
-  const [result, summary, filterOptions] = await Promise.all([
+  // CI-04a-R3: "Buscar troca" só para participantes efetivos da Rede (mesma leitura memoizada do menu; UI-D01).
+  const [result, summary, filterOptions, tradeSearch] = await Promise.all([
     filtered ? getMyWishlistFilteredPage(supabase, filters, page) : getMyWishlistPage(supabase, page),
     getMyWishlistSummary(supabase),
     getMyWishlistFilterOptions(supabase),
+    getCachedOpportunitiesAccess(),
   ]);
   const prices = result ? await getVariantPrices(supabase, result.entries.map((entry) => entry.cardVariantId)) : null;
   const priceNow = Date.now();
@@ -74,6 +77,7 @@ export default async function WishlistPage({
         languageCode: entry.languageCode,
         ownership: entry.ownership,
         imageUrl: publicUrl(entry.imagePathPt) ?? publicUrl(entry.imagePathEn),
+        cardSetName: entry.cardSetName,
       }))
     : null;
 
@@ -92,6 +96,7 @@ export default async function WishlistPage({
         totalPages={totalPages}
         filters={filters}
         filterOptions={filterOptions}
+        tradeSearch={tradeSearch}
       />
     </AppShell>
   );

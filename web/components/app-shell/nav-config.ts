@@ -12,6 +12,7 @@ import {
   Gamepad2,
   Heart,
   Globe,
+  Handshake,
   History,
   ImagePlus,
   Images,
@@ -23,6 +24,7 @@ import {
   TrendingUp,
   MapPin,
   PencilLine,
+  Radar,
   RefreshCw,
   ScrollText,
   ShieldCheck,
@@ -83,6 +85,12 @@ export type NavSection = {
   children?: NavChild[];
   /** Só aparece no menu para administradores (ver ADR-021) — checagem de UX, não a autoridade de acesso: a página em si também nega acesso a não-admins. */
   adminOnly?: boolean;
+  /**
+   * CI-04a-UI-01 (UI-D01): só aparece para participantes efetivos da Rede (participação ACTIVE, elegível, adulto —
+   * `getCachedOpportunitiesAccess`). Independe da descoberta estar aberta. Como `adminOnly`, decide só o que MOSTRAR:
+   * a página e as funções da 5422 revalidam a participação por conta própria.
+   */
+  networkOnly?: boolean;
 };
 
 /**
@@ -309,11 +317,26 @@ export const NAV_SECTIONS: NavSection[] = [
       { href: "/colecoes/locais", label: "Armazenamento", section: "Organizar", icon: MapPin },
     ],
   },
+  {
+    // CI-04a-UI-01 (2026-12-10): Conexão Inteligente (D-25). Primeiro item: Troca de Cartas (R2-D01; rota técnica
+    // /oportunidades mantida); Solicitações e Conversas entram com a CI-03. Visível só a participantes efetivos da Rede
+    // (UI-D01), mesmo com a descoberta fechada.
+    id: "conexao",
+    label: "Conexão Inteligente",
+    icon: Handshake,
+    href: "/conexao-inteligente",
+    entryHref: "/conexao-inteligente/oportunidades",
+    networkOnly: true,
+    children: [{ href: "/conexao-inteligente/oportunidades", label: "Troca de Cartas", section: "Rede", icon: Radar }],
+  },
 ];
 
-/** Seções visíveis no menu para o usuário atual — filtra `adminOnly` quando `isAdmin` é falso. */
-export function getVisibleNavSections(isAdmin: boolean): NavSection[] {
-  return NAV_SECTIONS.filter((section) => !section.adminOnly || isAdmin);
+/**
+ * Seções visíveis no menu para o usuário atual — filtra `adminOnly` quando `isAdmin` é falso e `networkOnly` quando
+ * o usuário não é participante efetivo da Rede (UI-D01; administrador não ganha a seção por ser administrador).
+ */
+export function getVisibleNavSections(isAdmin: boolean, networkParticipant = false): NavSection[] {
+  return NAV_SECTIONS.filter((section) => (!section.adminOnly || isAdmin) && (!section.networkOnly || networkParticipant));
 }
 
 /** Itens de submenu visíveis para o usuário atual — mesma regra, aplicada por item (`NavChild.adminOnly`). */

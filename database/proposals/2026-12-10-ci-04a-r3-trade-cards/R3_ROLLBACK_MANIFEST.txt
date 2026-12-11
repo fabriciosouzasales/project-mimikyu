@@ -1,0 +1,4 @@
+# CI-04a-R3 / rollback da 5423 (só com autorização). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-10-ci-04a-r3-trade-cards\R3_POST_readonly.sql|af9f9bf8e7a787f964c105698853026189b010b20e37c34ccbba98db31466b96|gate
+2|database\proposals\2026-12-10-ci-04a-r3-trade-cards\ROLLBACK_5423.sql|0ccf5843a410c9132fb4b2931d0eb684f9947ddda7a743a1c42504e585b098c0|write
+3|database\proposals\2026-12-10-ci-04a-r3-trade-cards\R3_PRE_readonly.sql|c057b4d3a7bc39197b66892113d191ad0db7181a247b3a042f282487b357e841|gate
