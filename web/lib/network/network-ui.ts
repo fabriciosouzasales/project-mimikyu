@@ -138,7 +138,7 @@ export type JourneyStepId = "profile" | "documents" | "activation";
 /** done = concluída; current = a próxima ação é aqui; waiting = depende do MMKYU; upcoming = depois. */
 export type JourneyStepState = "done" | "current" | "waiting" | "upcoming";
 /** Estados que o colecionador precisa entender (§ CI-01-UX-01). */
-export type JourneyStage = "off" | "preparing" | "ready" | "active" | "paused" | "attention";
+export type JourneyStage = "off" | "preparing" | "ready" | "active" | "paused" | "attention" | "restricted";
 
 export type Journey = {
   stage: JourneyStage;
@@ -176,7 +176,9 @@ export function networkJourney(
 
   const stage: JourneyStage = intro
     ? "off"
-    : status.status === "REQUIRES_ATTENTION"
+    : status.status === "RESTRICTED"
+      ? "restricted"
+      : status.status === "REQUIRES_ATTENTION"
       ? "attention"
       : status.status === "ACTIVE"
         ? "active"
@@ -195,12 +197,21 @@ export const JOURNEY_STAGES: Record<JourneyStage, { badge: string; tone: "outlin
   active: { badge: "Participando", tone: "success", headline: "Você está participando" },
   paused: { badge: "Pausada", tone: "outline", headline: "Participação pausada" },
   attention: { badge: "Requer atenção", tone: "warning", headline: "Sua participação requer atenção" },
+  restricted: { badge: "Restrita", tone: "warning", headline: "Participação restrita pela moderação" },
 };
 
 /** Uma frase que diz onde o colecionador está e o que falta. */
-export function journeyLede(journey: Journey, status: Pick<NetworkStatus, "status">): string {
+export function journeyLede(journey: Journey, status: Pick<NetworkStatus, "status"> & { missing?: readonly string[]; leftByModeration?: boolean }): string {
   switch (journey.stage) {
+    case "restricted":
+      return "Uma decisão da moderação limita sua participação. Você lê suas conversas, mas não envia mensagens nem aparece para ninguém. Veja a decisão e como pedir revisão abaixo.";
     case "off":
+      if (status.status === "LEFT" && status.missing?.includes("NETWORK_RESTRICTED")) {
+        return "Sua participação foi encerrada pela moderação. Veja a decisão, como pedir revisão e quando pode pedir o retorno abaixo.";
+      }
+      if (status.status === "LEFT" && status.leftByModeration) {
+        return "Sua participação foi encerrada pela moderação e a medida não está mais em vigor. Para voltar, prepare o perfil e confirme os documentos de novo; conexões, solicitações e conversas anteriores não são restauradas.";
+      }
       return status.status === "LEFT"
         ? "Você saiu da Rede. Para voltar, revise seu perfil e confirme os documentos novamente."
         : "A participação é opcional e começa desligada. São três etapas: perfil, confirmação e ativação.";

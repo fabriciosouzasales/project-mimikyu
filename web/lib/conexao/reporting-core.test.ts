@@ -70,10 +70,11 @@ test("textos: não prometem anonimato absoluto nem resposta imediata; interface 
   }
 });
 
-test("papel de moderação: só true explícito; identificar exige ser moderador", () => {
-  assert.deepEqual(parseModerationRole({ is_moderator: true, can_identify_reporters: true }), { isModerator: true, canIdentify: true });
-  assert.deepEqual(parseModerationRole({ is_moderator: false, can_identify_reporters: true }), { isModerator: false, canIdentify: false });
-  assert.deepEqual(parseModerationRole({ is_moderator: "true" }), { isModerator: false, canIdentify: false });
-  assert.deepEqual(parseModerationRole(null), { isModerator: false, canIdentify: false });
-  assert.deepEqual(parseModerationRole([true]), { isModerator: false, canIdentify: false });
+test("papel de moderação: só true explícito; identificar e revisar exigem ser moderador", () => {
+  assert.deepEqual(parseModerationRole({ is_moderator: true, can_identify_reporters: true }), { isModerator: true, canIdentify: true, canReview: false });
+  assert.deepEqual(parseModerationRole({ is_moderator: true, can_review_appeals: true }), { isModerator: true, canIdentify: false, canReview: true });
+  assert.deepEqual(parseModerationRole({ is_moderator: false, can_identify_reporters: true, can_review_appeals: true }), { isModerator: false, canIdentify: false, canReview: false });
+  assert.deepEqual(parseModerationRole({ is_moderator: "true" }), { isModerator: false, canIdentify: false, canReview: false });
+  assert.deepEqual(parseModerationRole(null), { isModerator: false, canIdentify: false, canReview: false });
+  assert.deepEqual(parseModerationRole([true]), { isModerator: false, canIdentify: false, canReview: false });
 });

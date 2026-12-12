@@ -2,7 +2,7 @@
 
 Versão [[CONFIRMAR: versão]]. Vale a partir da data de publicação registrada no MMKYU. Substitui a versão 2026-12.
 
-RASCUNHO PREPARATÓRIO (CI-03b-IMPLEMENTATION-01; bloqueio incluído na CI-03c-1) — NÃO PUBLICADO. [[CONFIRMAR: número da versão, data, revisão jurídica e autorização de publicação pelo controlador — a publicação ocorre uma única vez, antes do piloto, abrangendo CI-03a, CI-03b, CI-03c-1 e CI-03c-2; pontos que exigem validação jurídica: retenção (mensagens, bloqueios desfeitos por 90 dias, evidências), denúncias, evidências, recursos e moderação]]
+RASCUNHO PREPARATÓRIO (CI-03b-IMPLEMENTATION-01; bloqueio incluído na CI-03c-1; denúncias na CI-03c-2a; medidas e revisão na CI-03c-2b) — NÃO PUBLICADO. [[CONFIRMAR: número da versão, data, revisão jurídica e autorização de publicação pelo controlador — a publicação ocorre uma única vez, antes do piloto, abrangendo CI-03a, CI-03b, CI-03c-1 e CI-03c-2; pontos que exigem validação jurídica: retenção (mensagens, bloqueios desfeitos por 90 dias, evidências), denúncias, evidências, recursos e moderação]]
 
 ## 1. Quem somos e como falar conosco
 
@@ -63,6 +63,7 @@ O MMKYU **não** usa cookies de publicidade nem rastreadores de terceiros para m
 | Rede de Conexão Inteligente | seção 11 | execução de contrato (V); consentimento (I) para as autorizações opcionais |
 | Solicitações, conexões e conversas entre participantes | seção 11 | execução de contrato (V) [[CONFIRMAR: base legal validada na revisão jurídica]] |
 | Apuração de denúncias e segurança das conversas | mensagem denunciada e contexto necessário | legítimo interesse (IX) e exercício regular de direitos (VI) [[CONFIRMAR: base legal validada na revisão jurídica]] |
+| Decisões da moderação da Rede (advertência, suspensão, medida cautelar, encerramento da participação), pedidos de revisão e de retorno | medida, regra aplicada, fundamentação, datas e resultado; nunca a identidade de quem denunciou | exercício regular de direitos (VI) e legítimo interesse (IX), para a segurança da Rede [[CONFIRMAR: base legal validada na revisão jurídica]] |
 | Segurança e prevenção de fraudes e abusos | dados técnicos, tentativas de conferência | legítimo interesse (IX) |
 | Medir e melhorar o desempenho do serviço | métricas de desempenho | legítimo interesse (IX) |
 | Guardar a prova de aceites, autorizações e confirmações | registros de aceite e de confirmação | cumprimento de obrigação legal (II) e exercício regular de direitos (VI) |
@@ -104,7 +105,9 @@ Não usamos seus dados para decisões automatizadas que produzam efeitos jurídi
 | Mensagens das conversas | cada mensagem por até 12 meses numa conversa ativa; conversa encerrada: leitura por 30 dias e exclusão aos 90 dias; "apagar para mim" oculta só para você (exclusão quando os dois apagarem); exclusão da sua conta: seus dados de identificação são removidos das conversas; o que você escreveu fica só para o outro participante, sem identificar você, como conversa encerrada (leitura por 30 dias e exclusão aos 90 dias, ou antes, se o outro também excluir a conta) |
 | Bloqueios entre colecionadores | enquanto o bloqueio estiver ativo e as duas contas existirem; depois de desfeito, por até 90 dias [[CONFIRMAR: validação jurídica antes do piloto]]; apagados com a exclusão de qualquer das contas |
 | Conteúdo preservado por denúncia (cópia da mensagem denunciada e de até cinco anteriores, ou só os dados do contexto, sem mensagens, na denúncia de colecionador) | até 180 dias depois do encerramento do caso; caso sem conclusão é encerrado sem efeito 365 dias depois da última denúncia e segue o mesmo prazo; mantido mesmo após a exclusão da conta, sem a identificação do titular excluído [[CONFIRMAR: validação jurídica antes do piloto]] |
-| Registros de moderação (quem consultou o quê, quando e por quê; concessão do papel de moderação) | até 24 meses [[CONFIRMAR: prazo transitório; consolidado com as decisões da CI-03c-2b e validação jurídica]] |
+| Registros de moderação (quem consultou o quê, quando e por quê; concessão dos papéis de moderação e de revisão) | até 24 meses [[CONFIRMAR: validação jurídica antes do piloto]] |
+| Decisões da moderação, pedidos de revisão e de retorno, e avisos | até 24 meses depois do fim da medida; encerramento da participação: enquanto vigente e 24 meses depois do fim; após a exclusão da conta, sem identificação, no máximo 24 meses da decisão [[CONFIRMAR: validação jurídica antes do piloto]] |
+| Preservação excepcional de evidências (requisição formal, revisão em andamento ou investigação de segurança) | com finalidade, justificativa e responsável registrados; até 90 dias por vez, no máximo duas vezes por caso; nunca indefinida [[CONFIRMAR: validação jurídica antes do piloto]] |
 | Registro da confirmação do responsável (menores) | enquanto o vínculo existir e por 12 meses após o seu encerramento, inclusive após a exclusão da conta, salvo hipóteses justificadas de conservação |
 | Registro do pedido de exclusão | 12 meses após a conclusão, identificado por um código derivado da conta (pseudônimo), que não é anonimização |
 | Cópias de segurança do banco de dados | até 7 dias, pelo provedor |

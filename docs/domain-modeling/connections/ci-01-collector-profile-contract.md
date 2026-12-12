@@ -4,7 +4,7 @@
 |---|---|
 | **Documento** | Contrato funcional da fundação da Conexão Inteligente (Etapa 4) e diretrizes de UX |
 | **Arquivo** | `docs/domain-modeling/connections/ci-01-collector-profile-contract.md` |
-| **Versão** | 0.74 |
+| **Versão** | 0.78 |
 | **Status** | **CI-01A — HOMOLOGADO E CONCLUÍDO (2026-12-05, `CI-01A-CLOSEOUT-01`).** Direção funcional, CI-01-R01 (P0), D-01, D-02, D-04 (bairro obrigatório) e D-05 (CEP completo obrigatório) APROVADOS. Estrutura implantada no LIVE (5407/5408), aplicação homologada funcional e visualmente pelo proprietário e código publicado no repositório (§12, §12.1). Sem deploy público da nova interface nesta rodada. **Próximo: CI-01B.** Demais decisões conforme a matriz §10. |
 | **Rodadas** | `CI-01-PROFILE-DISCOVERY` (v0.1) · `CI-01-CONTRACT-UX-CONSOLIDATION-01` (v0.2) · `CI-01A-IMPLEMENTATION-01` (v0.3) · `CI-01A-VALIDATION-01` (v0.4) · `CI-01A-FUNCTIONAL-ACCEPTANCE-01` (v0.5) · `CI-01A-PROFILE-UX-REFINEMENT-01` · `CI-01A-CLOSEOUT-01` (v0.6) · `CI-01B-SETTINGS-UX-01` (v0.7) · `CI-01B-FOUNDATION-01` (v0.8, proposta) · `CI-01B-1-FOUNDATION-IMPLEMENTATION-01` (v0.9) · `CI-01B-1-PREDEPLOY-CORRECTION-01` (v0.10) · `CI-01B-1-CLOSEOUT-AND-PUBLISH-01` (v0.11), 2026-12-05 · `CI-01B-2-GEOREFERENCING-01` (v0.12) · `CI-01B-2-IBGE-COVERAGE-CORRECTION-01` (v0.13) · `CI-01B-2-PREDEPLOY-CORRECTION-01` (v0.14) · `CI-01B-2-ROLLING-WINDOW-CORRECTION-01` (v0.15) · `CI-01B-2-GATE1-PREPARATION-01` (v0.16) · `CI-01B-2-GATE5A-INACTIVE-WEB-RELEASE-01` (v0.17), 2026-12-06 |
 | **Autoridade preservada** | C-53/C-54 (Availability), C-158/C-174/C-217 (privacidade da Lista de desejos), C-218 (fronteira CI-N1/CI-N2), C-101 (sem marketplace/pagamentos), V1-16 (condição física), ADR-020 (`user_profile` separado de `auth.users`), V1-12 (compartilhamento por convite de username) |
@@ -1418,6 +1418,74 @@ Nada foi executado: nem a migration, nem o harness. Nenhum moderador foi designa
 
 **Próxima etapa:** CI-03c-2b — Sanções e Recursos (descoberta funcional).
 
+### 21.27 Sanções, suspensão individual e recursos — `CI-03c-2b` (2026-12-14, v0.75; implementação local, nada no LIVE)
+
+**Estado: IMPLEMENTADA LOCALMENTE, NÃO HOMOLOGADA (`CI-03c-2b-IMPLEMENTATION-01`).** Pacote `database/proposals/2026-12-14-ci-03c-2b-sanctions/`: migration 5428, harness 5915 (36 verificações, `C3EOK`), PRE/POST, guarda e rollback protegido, static check 54/54. Não publicada no repositório; não disponível aos usuários; nenhum moderador ou revisor designado.
+
+**Decisões aprovadas (proprietário, após auditoria do parecer `CI-03c-2b-DISCOVERY-01`):** DR1–DR10 e A1–A4 — detalhe e mapeamento no README do pacote (§1). Em síntese:
+- medidas só da Rede: advertência; suspensão de 7 ou 30 dias; cautelar de até 7 dias (só grave, evidência consultada, revisor elegível, sem cadeia, sem contar como reincidência); encerramento com os efeitos da saída e retorno só após 12 meses, por análise individual, sem restauração;
+- decisão fundamentada por pessoa, com regra do catálogo estável (código + versão, §10.1) e decisão **imutável**; efeitos mudam só por eventos (anulação, redução, levantamento, substituição, retorno);
+- vigência pelo relógio, por decisão (sanções simultâneas independentes); nada é automático; suspensão global intocada;
+- revisor independente (autorização própria, ≠ decisor, fora das partes) **exigido para qualquer medida restritiva** e para toda revisão; recurso único em 15 dias, não suspensivo, manter/reduzir/anular, redução nunca prolonga;
+- direito de defesa em qualquer estado de participação; denunciante só vê Recebida/Em análise/Concluída;
+- conflito de interesses também nas funções da 2a (9 substituídas pela 5428; a 5427 não muda);
+- durante a restrição: lê, não envia; bloqueios prevalecem; pendências enviadas ficam ocultas sem cancelamento e voltam se ainda válidas;
+- retenção: evidências 180 dias (2a), preservadas no prazo de recurso, com recurso pendente ou preservação excepcional limitada (≤ 90 dias, ≤ 2 por caso); decisões 24 meses do fim (encerramento: enquanto vigente + 24 meses) — **sujeito à validação jurídica**.
+
+**Substituições controladas pela 5428 (13):** `network_status_for` (5409), `network_eligible_participants` (5422), `network_request_status` (5426), `network_report_purge` e oito `moderation_*` + `moderation_whoami` (5427); restrição `chk_network_case_closed` ampliada com `ACTION`.
+
+**Correção da auditoria (`CI-03c-2b-AUDIT-CORRECTION-01`, v0.76; 5428 v1.1, ainda local):**
+- **A1:** a categoria precisa estar nas denúncias do caso e a regra precisa enquadrá-la. Fora disso, só reenquadramento fundamentado, com evidência consultada por quem decide, registrado na decisão e na auditoria. Cautelar nunca reenquadra.
+- **A2:** o encerramento compulsório tem rotina administrativa própria (os mesmos efeitos homologados da saída `LEFT`), com revogação de autorizações registrada como `MODERATION`, marca na decisão e estado `left_by_moderation`. Anular, reduzir ou conceder retorno encerra só a restrição; nada é restaurado, e a volta é por ação própria, com novas autorizações.
+- **A3:** fundamentação interna (completa, só moderação autorizada) separada da comunicada. A comunicada é validada no servidor: sem identificadores, apelidos de denunciantes do caso nem cópia de mensagens ou relatos.
+- **A4:** metas em dias úteis (America/Sao_Paulo, sem fins de semana e feriados do calendário operacional 2026–2028): recurso 5, cautelar 2, retorno 20. São administrativas, sem efeito automático.
+
+**Correção pontual da A3 (`CI-03c-2b-AUDIT-CORRECTION-02`, v0.77; 5428 v1.2, ainda local):** a fundamentação comunicada é recusada quando reproduz **qualquer sequência de 12 caracteres** (após normalizar caixa, acentos e espaços) de mensagens da evidência ou relatos do caso — não só o conteúdo inteiro. A linguagem padronizada do catálogo e das categorias não conta quando a sequência está inteiramente nela. O custo tem limite explícito, com falha fechada. A meta de 20 dias úteis para pedidos de retorno foi aprovada pelo proprietário.
+
+**Próximo passo:** nova auditoria independente; depois, homologação autorizada (rodada B) e designação das pessoas (decisor e revisor) antes do piloto.
+
+### 21.28 CI-03c-2b HOMOLOGADA funcionalmente no LIVE e encerrada (2026-12-12, v0.78)
+
+**Estado: CONCLUÍDA E HOMOLOGADA FUNCIONALMENTE (`CI-03c-2b-LIVE-CLOSEOUT-01`).** A 5428 v1.2 foi aplicada depois das auditorias independentes (`AUDIT-CORRECTION-01` e `-02`) e da autorização do proprietário. Sha256: `c2b1ca53655773380e7e1fb0fb735df600a557751a30c770cc488687eeea6e07`. A cópia canônica, byte a byte, está em `database/schema/5428_create_sanctions_and_appeals.sql`; 5409, 5414 e 5422–5427 não mudaram.
+
+| Etapa | Run | Resultado |
+|---|---|---|
+| Implantação | `run-20261212T020623Z` | PRE PASS → 5428 exit 0 → POST PASS |
+| Harness 5915 v1.2 | `run-20261212T021351Z` | FAIL — SQLSTATE `42601` (identificador reservado); falha corrigida só no harness (v1.3) |
+| Harness 5915 v1.3 | `run-20261212T022352Z` | FAIL — `C3ENO`, SQLSTATE `42883` (função auxiliar ausente); falha corrigida só no harness (v1.4) |
+| Harness 5915 v1.4 | `run-20261212T023038Z` | `C3EOK`, `MS_C3E APROVADO`, 45/45, 0 falhas, `trap_intact`, 1.750 ms, aborto intencional |
+| Conferência final | `run-20261212T023248Z` | POST PASS; tabelas privadas e vazias, sem resíduo do ensaio |
+
+**Assinaturas:**
+- funções `e5c960e205e76690df8d851544f26e53`;
+- ACL `32edfc20a68882fe7f5daaef05161764`;
+- tabelas `1a52b6a484d13c14e791e42fd1608d1f`.
+
+A conferência final confirmou ainda: corpos e permissões conferidos, identidades protegidas contra exclusão em cascata, imutabilidade preservada, descoberta e conversas reais fechadas, `WISHLIST_MATCHING` não publicado e suspensão global desligada.
+
+**DR1–DR10 e A1–A4: implementadas e homologadas funcionalmente** (detalhe em §21.27 e no README do pacote, §1, §12, §13, §16):
+- **Medidas, só na Rede:** advertência; suspensão de 7 ou 30 dias; cautelar de até 7 dias (só grave, evidência consultada, sem cadeia, sem reincidência); encerramento compulsório com os efeitos da saída e retorno só após 12 meses, por análise individual.
+- **Sem sanções automáticas:** toda decisão é de uma pessoa, fundamentada, com regra do catálogo (código + versão) e imutável; efeitos mudam só por eventos.
+- **Revisão independente:** revisor elegível (autorização própria, ≠ decisor, fora das partes) exigido para qualquer medida restritiva e para toda revisão; recurso único em até 15 dias, não suspensivo; manter, reduzir (nunca prolonga) ou anular.
+- **Metas operacionais em dias úteis** (America/Sao_Paulo), administrativas e sem efeito automático: recurso 5, cautelar 2, pedido de retorno 20. O calendário nacional cobre **só 2026–2028**; depois, só fins de semana contam, e feriados estaduais e municipais não entram (manutenção por migration).
+- **Durante a restrição:** a leitura autorizada é preservada, sem envio; bloqueios prevalecem; pendências enviadas ficam ocultas sem cancelamento.
+- **Sem restauração automática** de conexões, solicitações, conversas ou autorizações depois de anulação, redução, levantamento ou retorno.
+- **Fundamentações:** interna (só moderação autorizada) e comunicada, validada no servidor; a comunicada é recusada se reproduzir qualquer sequência de 12 caracteres normalizados de mensagens da evidência ou de relatos.
+- **Retenção administrativa proposta**, ainda **sujeita à validação jurídica**: evidências 180 dias (preservadas no prazo de recurso, com recurso pendente ou preservação excepcional limitada); decisões 24 meses após o fim.
+- **Limites:** sanções só da Rede (suspensão global intocada); nenhum moderador ou revisor designado.
+
+**Homologação funcional ≠ abertura aos usuários.** A descoberta e as conversas reais continuam fechadas, o `WISHLIST_MATCHING` não foi publicado e ninguém pode ser sancionado sem decisor e revisor designados.
+
+**Pendências para o piloto** (nenhuma iniciada nesta etapa):
+1. revisão jurídica conjunta de CI-03a, CI-03b, CI-03c-1, CI-03c-2a e CI-03c-2b;
+2. validação da retenção e da preservação de evidências e decisões;
+3. revisão e publicação única dos Termos da Rede e da Política de Privacidade (minutas não publicadas);
+4. confirmação operacional de `suporte@mmkyu.com.br`;
+5. designação independente de decisor e revisor;
+6. build e inspeção visual no ambiente do proprietário;
+7. testes integrados de segurança, desempenho, concorrência real e experiência;
+8. piloto fechado com critérios de entrada e saída.
+
 ## Revision History
 
 | Versão | Descrição |
@@ -1496,3 +1564,7 @@ Nada foi executado: nem a migration, nem o harness. Nenhum moderador foi designa
 | 0.72 | **`CI-03c-2a-IMPLEMENTATION-01` (2026-12-13).** §21.25: denúncias, evidências e moderação controlada implementadas localmente (5427, harness 5914 com 27 verificações, rollback protegido, static check 46/46, interface); D1–D13; nada no LIVE; sanções e recursos ficam na CI-03c-2b. |
 | 0.73 | **`CI-03c-2a-AUDIT-CORRECTION-01` (2026-12-13).** §21.25 D10: um relato grave sobre uma situação nova não fica mais barrado pelo teto geral (30/24 h); teto absoluto de 50/24 h; item de menu para moderadores sem administração; harness 5914 com 28 verificações; nada no LIVE. |
 | 0.74 | **`CI-03c-2a-LIVE-CLOSEOUT-01` (2026-12-11).** §21.26: 5427 homologada no LIVE (`run-20261211T235435Z` PRE/POST PASS; harness 5914 28/28 `C3DOK` `run-20261211T235611Z`; conferência final PASS `run-20261211T235739Z`); cópia canônica; D10 corrigida (10/30/50); pendências jurídicas e canal de suporte antes do piloto; nenhum moderador designado; sanções e recursos na CI-03c-2b. |
+| 0.75 | **`CI-03c-2b-IMPLEMENTATION-01` (2026-12-14).** §21.27: sanções, suspensão individual e recursos implementados localmente (5428 com 13 substituições controladas, harness 5915 com 36 verificações, rollback protegido, static check 54/54, interface); DR1–DR10 e A1–A4; nada no LIVE; sem commit. |
+| 0.76 | **`CI-03c-2b-AUDIT-CORRECTION-01` (2026-12-14).** §21.27: A1 vínculo categoria/regra com as denúncias e reenquadramento fundamentado; A2 encerramento administrativo distinto da saída voluntária e reversão sem restauração; A3 fundamentação interna × comunicada validada no servidor; A4 metas em dias úteis com calendário operacional; harness 5915 com 43 verificações; static check 73/73; nada no LIVE. |
+| 0.77 | **`CI-03c-2b-AUDIT-CORRECTION-02` (2026-12-14).** §21.27: A3 — detecção de reprodução parcial (12 caracteres normalizados) de mensagens e relatos, exceção determinística para linguagem padronizada e limite de custo; meta de retorno de 20 dias úteis aprovada; harness 5915 com 45 verificações; static check 85/85; nada no LIVE. |
+| 0.78 | **`CI-03c-2b-LIVE-CLOSEOUT-01` (2026-12-12).** §21.28: 5428 v1.2 homologada funcionalmente no LIVE (`run-20261212T020623Z` PRE/POST PASS; harness 5915 v1.4 45/45 `C3EOK` `run-20261212T023038Z`, depois de duas tentativas reprovadas e corrigidas só no harness: `run-20261212T021351Z` 42601 e `run-20261212T022352Z` C3ENO 42883; conferência final PASS `run-20261212T023248Z`); cópia canônica; DR1–DR10 e A1–A4 implementadas e homologadas; retenção sujeita à validação jurídica; nenhum moderador ou revisor designado; não aberta aos usuários; pendências do piloto. |

@@ -166,11 +166,14 @@ export function moderationStatusCopy(status: unknown): string | null {
   }
 }
 
-/** Papel de moderação do próprio titular (moderation_whoami, 5427). Qualquer forma inesperada = sem papel. */
-export type ModerationRole = { isModerator: boolean; canIdentify: boolean };
+/**
+ * Papel de moderação do próprio titular (moderation_whoami, 5427; revisão desde a 5428). Qualquer forma inesperada =
+ * sem papel. Revisar exige ser moderador (o banco garante; aqui só se reflete).
+ */
+export type ModerationRole = { isModerator: boolean; canIdentify: boolean; canReview: boolean };
 export function parseModerationRole(raw: unknown): ModerationRole {
-  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return { isModerator: false, canIdentify: false };
-  const d = raw as { is_moderator?: unknown; can_identify_reporters?: unknown };
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return { isModerator: false, canIdentify: false, canReview: false };
+  const d = raw as { is_moderator?: unknown; can_identify_reporters?: unknown; can_review_appeals?: unknown };
   const isModerator = d.is_moderator === true;
-  return { isModerator, canIdentify: isModerator && d.can_identify_reporters === true };
+  return { isModerator, canIdentify: isModerator && d.can_identify_reporters === true, canReview: isModerator && d.can_review_appeals === true };
 }

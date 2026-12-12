@@ -1,0 +1,2 @@
+# CI-03c-2b / harness 5915 — conferência posterior (POST de novo: tabelas vazias, fundações intactas). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-14-ci-03c-2b-sanctions\CI03C2B_POST_readonly.sql|8a1dbb367ba6ee1ad569ea25051c2e3d70b2be852fd193bfc8cdd0ad15d80897|gate

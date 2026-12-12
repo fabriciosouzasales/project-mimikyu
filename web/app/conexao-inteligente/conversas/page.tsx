@@ -4,6 +4,7 @@ import { MessagesSquare } from "lucide-react";
 import { AppShell } from "@/components/app-shell/app-shell";
 import { OpportunitiesGate } from "@/components/conexao/opportunities-view";
 import { ConversationsView } from "@/components/conexao/conversations-view";
+import { RestrictionBanner } from "@/components/conexao/restriction-banner";
 import { cardViewFromRequestCard } from "@/lib/conexao/card-view";
 import { getCachedNetworkStatus } from "@/lib/conexao/opportunities-access";
 import { getMyConversations } from "@/lib/conexao/conversations-queries";
@@ -43,6 +44,8 @@ export default async function ConversationsPage({
       : { ...result, page, conversations: result.conversations.map((c) => ({ ...c, card: cardViewFromRequestCard(supabase, c.card) })) };
   return (
     <AppShell title="Conversas" icon={MessagesSquare}>
+      {/* CI-03c-2b: restrição individual — lê, não envia (DR1). */}
+      <RestrictionBanner restriction={network.restriction} />
       <ConversationsView listing={listing} />
     </AppShell>
   );

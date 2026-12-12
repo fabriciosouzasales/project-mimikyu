@@ -127,7 +127,9 @@ export type Requirement =
   | "NICKNAME_MISSING"
   | "REACH_MISSING"
   | `${(typeof REQUIRED_PURPOSES)[number]}_UNAVAILABLE`
-  | `${(typeof REQUIRED_PURPOSES)[number]}_MISSING`;
+  | `${(typeof REQUIRED_PURPOSES)[number]}_MISSING`
+  /** CI-03c-2b (5428): restrição individual vigente da moderação — nem ativa nem retoma enquanto durar. */
+  | "NETWORK_RESTRICTED";
 
 /**
  * O que falta para ativar, em ordem fixa. `published` = finalidades com versão publicada;
@@ -157,7 +159,11 @@ export function missingRequirements(input: {
 
 /** Persistidos: PREPARING, ACTIVE, PAUSED, LEFT. Ausência de registro = NOT_PARTICIPANT. */
 export type PersistedStatus = "PREPARING" | "ACTIVE" | "PAUSED" | "LEFT";
-export type DerivedStatus = "NOT_PARTICIPANT" | PersistedStatus | "REQUIRES_ATTENTION";
+/** RESTRICTED (CI-03c-2b, 5428): participante ativo ou pausado sob restrição individual da moderação (só a Rede). */
+export type DerivedStatus = "NOT_PARTICIPANT" | PersistedStatus | "REQUIRES_ATTENTION" | "RESTRICTED";
+
+/** Restrição individual vigente (dados do próprio titular): encerramento sem fim ou suspensão/cautelar até endsAt. */
+export type NetworkRestriction = { kind: "TERMINATION" | "SUSPENSION" | "PRECAUTION"; endsAt: string | null };
 
 export function derivedStatus(persisted: PersistedStatus | null, missing: readonly string[]): DerivedStatus {
   if (persisted === null) return "NOT_PARTICIPANT";
@@ -241,9 +247,20 @@ export type NetworkStatus = {
   leftAt: string | null;
   /** Sempre false até CI-02, CI-03 e CI-04 homologados: participar não torna ninguém visível. */
   discoveryOpen: boolean;
+  /** CI-03c-2b: restrição individual vigente (null sem restrição ou antes da 5428). */
+  restriction?: NetworkRestriction | null;
+  /** CI-03c-2b (A2): a saída atual foi o encerramento compulsório da moderação (não a saída voluntária). */
+  leftByModeration?: boolean;
 };
 
-const DERIVED: readonly string[] = ["NOT_PARTICIPANT", "PREPARING", "ACTIVE", "PAUSED", "LEFT", "REQUIRES_ATTENTION"];
+const DERIVED: readonly string[] = ["NOT_PARTICIPANT", "PREPARING", "ACTIVE", "PAUSED", "LEFT", "REQUIRES_ATTENTION", "RESTRICTED"];
+
+function parseRestriction(raw: unknown): NetworkRestriction | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  if (r.kind !== "TERMINATION" && r.kind !== "SUSPENSION" && r.kind !== "PRECAUTION") return null;
+  return { kind: r.kind, endsAt: typeof r.ends_at === "string" ? r.ends_at : null };
+}
 
 /** Converte o jsonb do banco, recusando forma inesperada (null = tratar como indisponível). */
 export function parseNetworkStatus(raw: unknown): NetworkStatus | null {
@@ -283,5 +300,7 @@ export function parseNetworkStatus(raw: unknown): NetworkStatus | null {
     pausedAt: str(o.paused_at),
     leftAt: str(o.left_at),
     discoveryOpen: o.discovery_open === true,
+    restriction: parseRestriction(o.restriction),
+    leftByModeration: o.left_by_moderation === true,
   };
 }

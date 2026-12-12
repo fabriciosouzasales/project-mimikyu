@@ -15,6 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { ModerationDecisionPanel } from "@/components/usuarios/moderation-decision-panel";
 import { formatDayLabel } from "@/lib/conexao/requests-core";
 import {
   CASE_STATUS_LABEL,
@@ -33,7 +34,8 @@ type Evidence = { reportId: string; data: Detail };
 /**
  * CI-03c-2a — fila mínima de moderação da Rede (área administrativa, papel network_moderator).
  * A fila mostra só metadados. Abrir o caso, ver evidências e identificar um denunciante exigem justificativa — o banco
- * registra cada consulta antes de devolver o conteúdo. Nenhuma sanção existe nesta etapa: só "encerrar sem ação".
+ * registra cada consulta antes de devolver o conteúdo. Decisões fundamentadas (CI-03c-2b) ficam no painel de decisão do
+ * caso; "encerrar sem ação" continua disponível e levanta a medida cautelar vigente do caso.
  */
 export function ModerationQueue({ initial, canIdentify }: { initial: CaseRow[]; canIdentify: boolean }) {
   const [tab, setTab] = useState<"ACTIVE" | "CLOSED">("ACTIVE");
@@ -218,6 +220,8 @@ export function ModerationQueue({ initial, canIdentify }: { initial: CaseRow[]; 
                   Registrar anotação
                 </Button>
               </div>
+              {/* CI-03c-2b: decisão fundamentada a partir do caso (o banco confere papel, revisor independente e conflito). */}
+              <ModerationDecisionPanel key={selected} caseId={selected} />
             </div>
           ) : null}
         </section>

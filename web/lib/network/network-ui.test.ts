@@ -151,3 +151,15 @@ test("jornada: participando, pausada e requer atenção", () => {
   assert.deepEqual(j.steps.map((x) => x.state), ["done", "current", "done"]);
   assert.match(journeyLede(j, att), /nova versão/);
 });
+
+test("CI-03c-2b (A2): saída compulsória não é apresentada como saída voluntária", async () => {
+  const { journeyLede, networkJourney } = await import("./network-ui.ts");
+  const left = { ...base, status: "LEFT" as const, persistedStatus: "LEFT" as const };
+  const j = networkJourney(left);
+  assert.match(journeyLede(j, left), /Você saiu da Rede/);
+  assert.match(journeyLede(j, { ...left, missing: ["NETWORK_RESTRICTED"] }), /encerrada pela moderação/);
+  const reverted = journeyLede(j, { ...left, leftByModeration: true });
+  assert.match(reverted, /encerrada pela moderação e a medida não está mais em vigor/);
+  assert.match(reverted, /não são restauradas/);
+  assert.doesNotMatch(reverted, /Você saiu da Rede/);
+});

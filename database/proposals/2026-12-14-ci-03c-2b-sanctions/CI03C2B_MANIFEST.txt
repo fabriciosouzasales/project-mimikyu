@@ -1,0 +1,4 @@
+# CI-03c-2b / 5428 — sanções, suspensão individual e recursos (STD-005 §3, executor v1.4). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-14-ci-03c-2b-sanctions\CI03C2B_PRE_readonly.sql|8aa3b496c84ee5ca5a1c25e343dc7b35ad45b778937a90e6bd4bcfc8cff3e845|gate
+2|database\proposals\2026-12-14-ci-03c-2b-sanctions\5428_create_sanctions_and_appeals.sql|c2b1ca53655773380e7e1fb0fb735df600a557751a30c770cc488687eeea6e07|write
+3|database\proposals\2026-12-14-ci-03c-2b-sanctions\CI03C2B_POST_readonly.sql|8a1dbb367ba6ee1ad569ea25051c2e3d70b2be852fd193bfc8cdd0ad15d80897|gate

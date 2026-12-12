@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { MessagesSquare } from "lucide-react";
 import { AppShell } from "@/components/app-shell/app-shell";
+import { RestrictionBanner } from "@/components/conexao/restriction-banner";
 import { OpportunitiesGate } from "@/components/conexao/opportunities-view";
 import { ConversationThread } from "@/components/conexao/conversation-thread";
 import { cardViewFromRequestCard } from "@/lib/conexao/card-view";
@@ -39,6 +40,8 @@ export default async function ConversationPage({ params }: { params: Promise<{ c
       : result;
   return (
     <AppShell title="Conversa" icon={MessagesSquare}>
+      {/* CI-03c-2b: restrição individual — lê, não envia (DR1). */}
+      <RestrictionBanner restriction={network.restriction} />
       <ConversationThread key={conexao} view={view} />
     </AppShell>
   );

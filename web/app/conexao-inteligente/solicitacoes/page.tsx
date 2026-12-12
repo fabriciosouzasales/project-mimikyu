@@ -4,6 +4,7 @@ import { UserPlus } from "lucide-react";
 import { AppShell } from "@/components/app-shell/app-shell";
 import { OpportunitiesGate } from "@/components/conexao/opportunities-view";
 import { type RequestCardView, RequestsView, type RequestsListing } from "@/components/conexao/requests-view";
+import { RestrictionBanner } from "@/components/conexao/restriction-banner";
 import { formatCollectorNumber } from "@/lib/colecoes/acervo";
 import { getCachedNetworkStatus } from "@/lib/conexao/opportunities-access";
 import { type RequestCard, parseRequestTab } from "@/lib/conexao/requests-core";
@@ -86,6 +87,8 @@ export default async function RequestsPage({
 
   return (
     <AppShell title="Solicitações" icon={UserPlus}>
+      {/* CI-03c-2b: restrição individual — consulta, sem enviar nem aceitar. */}
+      <RestrictionBanner restriction={network.restriction} />
       <RequestsView tab={tab} listing={listing} discoveryOpen={network.discoveryOpen} />
     </AppShell>
   );

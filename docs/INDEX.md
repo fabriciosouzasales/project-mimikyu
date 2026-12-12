@@ -4,7 +4,7 @@
 |--------|-------|
 | **Documento** | Índice |
 | **Arquivo** | `docs/INDEX.md` |
-| **Versão** | 4.50 |
+| **Versão** | 4.52 |
 | **Status** | Aprovado |
 | **Objetivo** | Catálogo único de tudo que existe na documentação do projeto — um resumo de uma linha por documento, para orientar uma sessão nova sem precisar ler cada arquivo. |
 | **Manutenção** | Atualizar sempre que um documento for criado, removido ou tiver título/resumo alterado de forma relevante (mesma disciplina de `adr/ADR-INDEX.md`/`standards/STD-INDEX.md`). |
@@ -603,3 +603,5 @@ Catálogo completo com status em [`standards/STD-INDEX.md`](standards/STD-INDEX.
 | 4.48 | **CI-03c-1 — homologada no LIVE e encerrada (2026-12-11).** Resumo do contrato CI-01 (v0.71, §21.24) e do ROADMAP 4.85; cópia canônica `database/schema/5426_create_collector_blocking.sql`. |
 | 4.49 | **CI-03c-2a — implementação local (2026-12-13).** Resumo do contrato CI-01 (v0.72, §21.25) e do ROADMAP 4.86; pacote `database/proposals/2026-12-13-ci-03c-2a-reports/`. |
 | 4.50 | **CI-03c-2a — homologada no LIVE e encerrada (2026-12-11).** Resumo do contrato CI-01 (v0.74, §21.26) e do ROADMAP 4.87; cópia canônica `database/schema/5427_create_reports_and_moderation.sql`. |
+| 4.51 | **CI-03c-2b — implementação local (2026-12-14).** Resumo do contrato CI-01 (v0.75, §21.27) e do ROADMAP 4.88; pacote `database/proposals/2026-12-14-ci-03c-2b-sanctions/`. |
+| 4.52 | **CI-03c-2b — homologada funcionalmente no LIVE e encerrada (2026-12-12).** Resumo do contrato CI-01 (v0.78, §21.28) e do ROADMAP 4.89; cópia canônica `database/schema/5428_create_sanctions_and_appeals.sql`. |
