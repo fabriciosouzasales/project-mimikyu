@@ -1,0 +1,2 @@
+# CI-03c-2a / harness 5914 — conferência posterior (POST de novo: tabelas vazias, fundações intactas). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-13-ci-03c-2a-reports\CI03C2A_POST_readonly.sql|48561899fd4a73574af04339c8dff9358b0081996dfda8317ce1910cb730e89e|gate

@@ -36,6 +36,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Pokeball } from "@/components/icons/pokeball-icon";
+import { visibleChildren, visibleSections } from "./nav-visibility";
 
 /**
  * `section` agrupa itens do submenu sob um título maiúsculo, com divisória
@@ -64,6 +65,11 @@ export type NavChild = {
    * do banco continuam negando acesso por conta própria.
    */
   adminOnly?: boolean;
+  /**
+   * CI-03c-2a (AUDIT-CORRECTION-01): item só para quem tem o papel network_moderator, com ou sem administração.
+   * Decide só o que MOSTRAR; a página e as funções da 5427 conferem o papel no banco a cada chamada.
+   */
+  moderatorOnly?: boolean;
   /**
    * Rotas filhas que também destacam este item (Pokédex P3b, 2026-10-12): a ficha
    * /pokedex/[numero] pertence à "Pokédex Nacional". Sem isso o destaque é só por
@@ -108,7 +114,11 @@ export const NAV_SECTIONS: NavSection[] = [
     label: "Usuários",
     icon: Users,
     href: "/usuarios",
-    children: [{ href: "/usuarios", label: "Lista de usuários" }],
+    children: [
+      { href: "/usuarios", label: "Lista de usuários" },
+      // CI-03c-2a: só para moderadores; a página confere o papel network_moderator no banco (ser administrador não basta).
+      { href: "/usuarios/moderacao", label: "Moderação da Rede", moderatorOnly: true },
+    ],
     adminOnly: true,
   },
   {
@@ -342,14 +352,20 @@ export const NAV_SECTIONS: NavSection[] = [
 /**
  * Seções visíveis no menu para o usuário atual — filtra `adminOnly` quando `isAdmin` é falso e `networkOnly` quando
  * o usuário não é participante efetivo da Rede (UI-D01; administrador não ganha a seção por ser administrador).
+ *
+ * CI-03c-2a (AUDIT-CORRECTION-01): um moderador sem administração vê a seção administrativa só por causa dos itens
+ * `moderatorOnly` — a seção entra direto no primeiro deles e os demais itens continuam ocultos (`getVisibleNavChildren`).
  */
-export function getVisibleNavSections(isAdmin: boolean, networkParticipant = false): NavSection[] {
-  return NAV_SECTIONS.filter((section) => (!section.adminOnly || isAdmin) && (!section.networkOnly || networkParticipant));
+export function getVisibleNavSections(isAdmin: boolean, networkParticipant = false, isModerator = false): NavSection[] {
+  return visibleSections(NAV_SECTIONS, isAdmin, networkParticipant, isModerator);
 }
 
-/** Itens de submenu visíveis para o usuário atual — mesma regra, aplicada por item (`NavChild.adminOnly`). */
-export function getVisibleNavChildren(section: NavSection, isAdmin: boolean): NavChild[] {
-  return (section.children ?? []).filter((child) => !child.adminOnly || isAdmin);
+/**
+ * Itens de submenu visíveis para o usuário atual — mesma regra, aplicada por item (`NavChild.adminOnly`). Itens
+ * `moderatorOnly` dependem só do papel de moderação; os demais itens de uma seção administrativa exigem administração.
+ */
+export function getVisibleNavChildren(section: NavSection, isAdmin: boolean, isModerator = false): NavChild[] {
+  return visibleChildren(section, isAdmin, isModerator);
 }
 
 /** Item de submenu ativo: pathname igual ao href ou coberto por `activePattern`. */

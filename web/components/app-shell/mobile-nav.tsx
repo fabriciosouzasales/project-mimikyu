@@ -22,11 +22,11 @@ import { cn } from "@/lib/utils";
  * mais props condicionais do que vale a pena para dois usos só. Se um
  * terceiro contexto aparecer, factoro num componente compartilhado.
  */
-export function MobileNav({ isAdmin, networkParticipant = false }: { isAdmin: boolean; networkParticipant?: boolean }) {
+export function MobileNav({ isAdmin, networkParticipant = false, isModerator = false }: { isAdmin: boolean; networkParticipant?: boolean; isModerator?: boolean }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const activeSection = findActiveSection(pathname);
-  const sections = getVisibleNavSections(isAdmin, networkParticipant);
+  const sections = getVisibleNavSections(isAdmin, networkParticipant, isModerator);
 
   return (
     <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
@@ -71,7 +71,7 @@ export function MobileNav({ isAdmin, networkParticipant = false }: { isAdmin: bo
 
                   {isActive && section.children && (
                     <div className="space-y-0.5 py-1">
-                      {getVisibleNavChildren(section, isAdmin).map((child) => {
+                      {getVisibleNavChildren(section, isAdmin, isModerator).map((child) => {
                         const ChildIcon = child.icon;
                         return (
                           <Link

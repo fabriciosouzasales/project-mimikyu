@@ -7,6 +7,7 @@ import { AlertCircle, Info, Lock } from "lucide-react";
 import { hideConversation, loadOlderMessages, markConversationRead, sendMessage } from "@/app/conexao-inteligente/conversas/actions";
 import { CardArt } from "@/components/colecoes/acervo/card-art";
 import { BlockCollectorAction } from "@/components/conexao/block-collector-action";
+import { ReportAction } from "@/components/conexao/report-action";
 import { Button } from "@/components/ui/button";
 import type { CardView } from "@/lib/conexao/card-view";
 import {
@@ -191,6 +192,15 @@ function ThreadPage({ view }: { view: Extract<ThreadView, { kind: "page" }> }) {
                 <time className={styles.bubbleTime} dateTime={m.createdAt}>
                   {timeLabel(m.createdAt)}
                 </time>
+                {/* CI-03c-2a: denunciar só mensagens recebidas (o servidor recusa as próprias). */}
+                {!m.mine ? (
+                  <span className={styles.bubbleAction}>
+                    <ReportAction
+                      target={{ kind: "message", connectionId: conversation.connectionId, messageId: m.messageId }}
+                      nickname={conversation.counterpartNickname}
+                    />
+                  </span>
+                ) : null}
               </li>
             ))}
           </ol>
@@ -254,6 +264,9 @@ function ThreadPage({ view }: { view: Extract<ThreadView, { kind: "page" }> }) {
           )
         ) : null}
         {/* CI-03c-1: bloquear a partir da conversa (chave da conexão; nenhum id de usuário). */}
+        {!confirmHide ? (
+          <ReportAction target={{ kind: "collector", context: "CONNECTION", reference: conversation.connectionId }} nickname={conversation.counterpartNickname} />
+        ) : null}
         {!confirmHide ? (
           <BlockCollectorAction
             context="CONNECTION"

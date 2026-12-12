@@ -4,7 +4,7 @@
 |---|---|
 | **Documento** | Contrato funcional da fundação da Conexão Inteligente (Etapa 4) e diretrizes de UX |
 | **Arquivo** | `docs/domain-modeling/connections/ci-01-collector-profile-contract.md` |
-| **Versão** | 0.71 |
+| **Versão** | 0.74 |
 | **Status** | **CI-01A — HOMOLOGADO E CONCLUÍDO (2026-12-05, `CI-01A-CLOSEOUT-01`).** Direção funcional, CI-01-R01 (P0), D-01, D-02, D-04 (bairro obrigatório) e D-05 (CEP completo obrigatório) APROVADOS. Estrutura implantada no LIVE (5407/5408), aplicação homologada funcional e visualmente pelo proprietário e código publicado no repositório (§12, §12.1). Sem deploy público da nova interface nesta rodada. **Próximo: CI-01B.** Demais decisões conforme a matriz §10. |
 | **Rodadas** | `CI-01-PROFILE-DISCOVERY` (v0.1) · `CI-01-CONTRACT-UX-CONSOLIDATION-01` (v0.2) · `CI-01A-IMPLEMENTATION-01` (v0.3) · `CI-01A-VALIDATION-01` (v0.4) · `CI-01A-FUNCTIONAL-ACCEPTANCE-01` (v0.5) · `CI-01A-PROFILE-UX-REFINEMENT-01` · `CI-01A-CLOSEOUT-01` (v0.6) · `CI-01B-SETTINGS-UX-01` (v0.7) · `CI-01B-FOUNDATION-01` (v0.8, proposta) · `CI-01B-1-FOUNDATION-IMPLEMENTATION-01` (v0.9) · `CI-01B-1-PREDEPLOY-CORRECTION-01` (v0.10) · `CI-01B-1-CLOSEOUT-AND-PUBLISH-01` (v0.11), 2026-12-05 · `CI-01B-2-GEOREFERENCING-01` (v0.12) · `CI-01B-2-IBGE-COVERAGE-CORRECTION-01` (v0.13) · `CI-01B-2-PREDEPLOY-CORRECTION-01` (v0.14) · `CI-01B-2-ROLLING-WINDOW-CORRECTION-01` (v0.15) · `CI-01B-2-GATE1-PREPARATION-01` (v0.16) · `CI-01B-2-GATE5A-INACTIVE-WEB-RELEASE-01` (v0.17), 2026-12-06 |
 | **Autoridade preservada** | C-53/C-54 (Availability), C-158/C-174/C-217 (privacidade da Lista de desejos), C-218 (fronteira CI-N1/CI-N2), C-101 (sem marketplace/pagamentos), V1-16 (condição física), ADR-020 (`user_profile` separado de `auth.users`), V1-12 (compartilhamento por convite de username) |
@@ -1316,6 +1316,108 @@ Chat (CI-03b), moderação (CI-03c) e Alertas Inteligentes continuam fora.
 
 **Próxima etapa:** CI-03c-2 — Denúncias e Moderação.
 
+### 21.25 Denúncias, Evidências e Moderação controlada — `CI-03c-2a` (2026-12-13, v0.72; implementação local, nada no LIVE)
+
+**Estado: IMPLEMENTADA LOCALMENTE, NÃO HOMOLOGADA (`CI-03c-2a-IMPLEMENTATION-01`).** O pacote fica em `database/proposals/2026-12-13-ci-03c-2a-reports/`, com a migration 5427, o harness 5914 (27 verificações, `C3DOK`), PRE, POST, a guarda e o rollback protegido. O static check passa com 46/46 mutações detectadas.
+
+Nada foi executado: nem a migration, nem o harness. Nenhum moderador foi designado.
+
+**Recomendações aprovadas na discovery (CI-03c-2-DISCOVERY-01):**
+- Q1–Q7 aprovadas.
+- Divisão em duas partes:
+  - **2a:** recebimento, evidência, casos, consulta controlada, acompanhamento;
+  - **2b:** sanções, cautelares, suspensão individual, encerramento compulsório e pedido de revisão.
+
+**Decisões D1–D13 (detalhe e mapeamento no README do pacote, §2):**
+- **D1:** 6 categorias; descrição de até 500 caracteres; nunca a própria conta ou mensagem.
+- **D2:** a denúncia é independente do bloqueio. Não restaura nada e não revela o motivo de indisponibilidade.
+- **D3/D4:** a cópia é feita no servidor: a mensagem e até 5 anteriores visíveis ao denunciante, nunca posteriores, apagadas para si ou de outras conversas. A cópia fica separada das tabelas de mensagens e sobrevive a bloqueio, encerramento, purga e exclusão de conta (identidades nulas; evidência por papel).
+- **D5:** "Denunciante N" na moderação. A identificação é excepcional: autorização adicional, justificativa e registro. Sem promessa de anonimato absoluto.
+- **D6:** um caso aberto por denunciado, agrupando sem fundir.
+- **D7:** papel `network_moderator` separado do administrador; só administrador concede, nunca a si mesmo, auditado; nenhuma concessão automática.
+- **D8:** a fila mostra só metadados. A evidência exige caso em apuração, denúncia do caso e justificativa registrada, sem busca por conteúdo. A auditoria é imutável para moderadores.
+- **D9:** retenção de 180 dias após o encerramento. Regra transitória: um caso sem encerramento expira sem efeito 365 dias após a última denúncia. Auditoria e eventos de papel: 24 meses.
+- **D10** (corrigida na `CI-03c-2a-AUDIT-CORRECTION-01`, v0.73): idempotência e duplicidade antes dos limites.
+  - Limite comum de 10 por 24 h; as categorias graves ficam isentas.
+  - Teto geral de 30 por 24 h. Acima dele, uma grave só é recebida contra pessoa ainda não denunciada como grave pelo mesmo denunciante nas 24 h.
+  - Teto absoluto de 50 por 24 h.
+  - Respostas uniformes; nenhuma sanção ao denunciante.
+- **Menu:** "Moderação da Rede" aparece para moderadores, sem dar acesso administrativo geral.
+- **D11:** pontos de entrada (mensagem, conversa, Conexões, Solicitações, Oportunidades) e Configurações → Rede → Minhas denúncias.
+- **D12:** fila mínima em `/usuarios/moderacao`; encerramento só sem ação.
+- **D13:** prioridade inicial pela categoria; Crítica só manual; indicadores agregados.
+
+**Não está aberta aos usuários:** a descoberta e as conversas reais continuam fechadas, e o `WISHLIST_MATCHING` não foi publicado. Os rascunhos de Termos (§10.2) e Política (retenção) foram atualizados, mas não publicados.
+
+**Próximo passo:** auditoria independente, depois homologação autorizada (rodada B), depois CI-03c-2b.
+
+### 21.26 CI-03c-2a HOMOLOGADA no LIVE e encerrada (2026-12-11, v0.74)
+
+**Estado: CONCLUÍDA E HOMOLOGADA (`CI-03c-2a-LIVE-CLOSEOUT-01`).** A 5427 v1.1 foi aplicada depois da auditoria independente (incluindo a correção D10 da `AUDIT-CORRECTION-01`) e da autorização do proprietário. Sha256: `7c448763ac41e6ce9a3edb6f7c9b9cfe1f8768e2267409cb4e4d94339b414115`. A cópia canônica, byte a byte, está em `database/schema/5427_create_reports_and_moderation.sql`.
+
+| Etapa | Run | Resultado |
+|---|---|---|
+| Implantação | `run-20261211T235435Z` | PRE PASS → 5427 exit 0 → POST PASS |
+| Harness 5914 | `run-20261211T235611Z` | `C3DOK`, `MS_C3D APROVADO`, 28/28, 0 falhas, `trap_intact`, 1.563 ms, aborto intencional |
+| Conferência final | `run-20261211T235739Z` | POST PASS; tabelas vazias, sem resíduo do ensaio |
+
+**Assinaturas:**
+- funções `3d96a92529629e0865d521261704906d`;
+- ACL `983c04d9de599bbc38c593267e407d94`;
+- tabelas `9bc3d8100dd9b43498487e538e0683e2`.
+
+**O que a CI-03c-2a entrega (§21.25):**
+- **Q1–Q7 aplicáveis:**
+  - Q1: papel `network_moderator` próprio, concedido só por administrador, nunca a si mesmo;
+  - Q6: registros de acesso e de papel guardados por 24 meses, de forma transitória;
+  - Q7: prioridade inicial pela categoria, com metas internas.
+  - Q2–Q5 ficam para a 2b.
+- **Denúncias:** de mensagem recebida e de colecionador com vínculo legítimo, em 6 categorias: assédio e ameaças, fraude, conteúdo ofensivo, spam, dados pessoais e outros. Descrição de até 500 caracteres.
+- **Evidência:** a mensagem e até 5 anteriores visíveis ao denunciante, copiadas no servidor e preservadas diante de bloqueio, encerramento, purga e exclusão de conta, sem identificadores.
+- **Identidade:** "Denunciante N" para o moderador, sem promessa de anonimato absoluto. A identificação é excepcional: exige autorização adicional, justificativa e registro.
+- **Denúncias e casos:** um caso aberto por denunciado agrupa denúncias sem fundi-las, e nada é decidido automaticamente.
+- **Moderação:**
+  - a fila mostra só metadados;
+  - ver evidência exige caso em apuração, denúncia do caso e justificativa registrada;
+  - a auditoria é imutável para moderadores;
+  - o menu é específico para moderadores.
+- **D10 corrigida (janela móvel de 24 h):**
+  - até 10 denúncias comuns;
+  - teto geral de 30; acima dele, uma grave só como situação nova;
+  - teto absoluto de 50;
+  - recusa `LIMIT` uniforme, sem sanção.
+- **Retenção:** 180 dias após o encerramento do caso. Regra transitória: um caso sem encerramento expira sem efeito 365 dias após a última denúncia.
+- **Rollback:** o rollback destrutivo só é admissível na janela sem dados (guarda + recusa na transação); depois do uso real, a correção é por nova migration.
+
+**Pendente na CI-03c-2b (nada implementado):**
+- advertência;
+- suspensão de 7 e de 30 dias;
+- cautelar;
+- encerramento de participação;
+- revisão em 15 dias;
+- notificações privadas;
+- reincidência;
+- retenção administrativa consolidada.
+
+**Não está aberta aos usuários:** a descoberta e as conversas continuam fechadas e o `WISHLIST_MATCHING` não foi publicado. Nenhum moderador foi designado.
+
+**Pendências jurídicas** (uma atualização única de Termos e Política para CI-03a, CI-03b, CI-03c-1, CI-03c-2a e CI-03c-2b, nada publicado):
+- retenção de 180 dias das evidências;
+- registros administrativos por 24 meses;
+- regra transitória de casos;
+- preservação após exclusão de conta;
+- acesso excepcional às evidências;
+- regras de denúncia, decisão e recurso.
+
+**Condição operacional antes do piloto:** confirmar que o canal `suporte@mmkyu.com.br` funciona, porque é o canal das situações graves acima dos limites automáticos.
+
+**Ainda não homologados para o piloto:**
+- concorrência real entre sessões;
+- desempenho com volume representativo;
+- build e inspeção visual na máquina do proprietário.
+
+**Próxima etapa:** CI-03c-2b — Sanções e Recursos (descoberta funcional).
+
 ## Revision History
 
 | Versão | Descrição |
@@ -1391,3 +1493,6 @@ Chat (CI-03b), moderação (CI-03c) e Alertas Inteligentes continuam fora.
 | 0.69 | **`CI-03b-LIVE-CLOSEOUT-01` (2026-12-11).** §21.22: 5425 v1.1 homologada no LIVE (`run-20261211T203524Z` PRE/POST PASS; harness 5912 v1.1 X.1 por fixture, v1.2 29/29 `C3COK` `run-20261211T210745Z`; conferência final PASS `run-20261211T211232Z`); cópia canônica; ressalvas para o piloto; próxima etapa CI-03c. |
 | 0.70 | **`CI-03c-1-IMPLEMENTATION-01` (2026-12-12).** §21.23: CI-03c dividida (CI-03c-1 bloqueio, CI-03c-2 denúncias e moderação); D1–D7 e R1–R4 aprovadas; 5426 (bloqueio, três substituições controladas) e harness 5913 (29) preparados, static check 45/45; interface de bloquear/desbloquear; nada no LIVE. |
 | 0.71 | **`CI-03c-1-LIVE-CLOSEOUT-01` (2026-12-11).** §21.24: 5426 homologada no LIVE (`run-20261211T220936Z` PRE/POST PASS; harness 5913 29/29 `C3KOK` `run-20261211T221141Z`; conferência final PASS `run-20261211T221433Z`); cópia canônica; R1–R4, mútuos, marcas, proteção contra rollback destrutivo; não aberta aos usuários; próxima etapa CI-03c-2. |
+| 0.72 | **`CI-03c-2a-IMPLEMENTATION-01` (2026-12-13).** §21.25: denúncias, evidências e moderação controlada implementadas localmente (5427, harness 5914 com 27 verificações, rollback protegido, static check 46/46, interface); D1–D13; nada no LIVE; sanções e recursos ficam na CI-03c-2b. |
+| 0.73 | **`CI-03c-2a-AUDIT-CORRECTION-01` (2026-12-13).** §21.25 D10: um relato grave sobre uma situação nova não fica mais barrado pelo teto geral (30/24 h); teto absoluto de 50/24 h; item de menu para moderadores sem administração; harness 5914 com 28 verificações; nada no LIVE. |
+| 0.74 | **`CI-03c-2a-LIVE-CLOSEOUT-01` (2026-12-11).** §21.26: 5427 homologada no LIVE (`run-20261211T235435Z` PRE/POST PASS; harness 5914 28/28 `C3DOK` `run-20261211T235611Z`; conferência final PASS `run-20261211T235739Z`); cópia canônica; D10 corrigida (10/30/50); pendências jurídicas e canal de suporte antes do piloto; nenhum moderador designado; sanções e recursos na CI-03c-2b. |

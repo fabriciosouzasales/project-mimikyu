@@ -8,11 +8,11 @@ import { SecondaryPanel } from "./secondary-panel";
  * aparece só quando a seção ativa tem submenu. Sem estado próprio — ambos
  * derivam a seção/submenu ativos da rota.
  */
-export function Sidebar({ isAdmin, networkParticipant = false }: { isAdmin: boolean; networkParticipant?: boolean }) {
+export function Sidebar({ isAdmin, networkParticipant = false, isModerator = false }: { isAdmin: boolean; networkParticipant?: boolean; isModerator?: boolean }) {
   return (
     <div className="hidden shrink-0 lg:flex print:hidden">
-      <PrimaryRail isAdmin={isAdmin} networkParticipant={networkParticipant} />
-      <SecondaryPanel isAdmin={isAdmin} networkParticipant={networkParticipant} />
+      <PrimaryRail isAdmin={isAdmin} networkParticipant={networkParticipant} isModerator={isModerator} />
+      <SecondaryPanel isAdmin={isAdmin} networkParticipant={networkParticipant} isModerator={isModerator} />
     </div>
   );
 }

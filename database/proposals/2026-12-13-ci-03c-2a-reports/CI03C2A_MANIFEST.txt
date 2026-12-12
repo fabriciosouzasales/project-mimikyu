@@ -1,0 +1,4 @@
+# CI-03c-2a / 5427 — denúncias, evidências e moderação (STD-005 §3, executor v1.4). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-13-ci-03c-2a-reports\CI03C2A_PRE_readonly.sql|d2469755ee41ace38b226aec2ff4384ce8f2f53a32acf41bed7e6442c227ba6c|gate
+2|database\proposals\2026-12-13-ci-03c-2a-reports\5427_create_reports_and_moderation.sql|7c448763ac41e6ce9a3edb6f7c9b9cfe1f8768e2267409cb4e4d94339b414115|write
+3|database\proposals\2026-12-13-ci-03c-2a-reports\CI03C2A_POST_readonly.sql|48561899fd4a73574af04339c8dff9358b0081996dfda8317ce1910cb730e89e|gate

@@ -251,8 +251,10 @@ test("UI-D01: menu 'Conexão Inteligente' só para participantes efetivos; AppSh
   const shell = src("../../components/app-shell/app-shell.tsx");
   const page = src("../../app/conexao-inteligente/oportunidades/page.tsx");
   assert.match(nav, /id: "conexao",[\s\S]*?networkOnly: true,[\s\S]*?href: "\/conexao-inteligente\/oportunidades", label: "Troca de Cartas"/);
-  assert.match(nav, /\(!section\.networkOnly \|\| networkParticipant\)/, "seção filtrada pela participação");
-  assert.match(nav, /export function getVisibleNavSections\(isAdmin: boolean, networkParticipant = false\)/, "padrão: oculto");
+  // CI-03c-2a-AUDIT-CORRECTION-01: a regra foi movida, sem mudança, para nav-visibility.ts (testada isoladamente).
+  const vis = src("../../components/app-shell/nav-visibility.ts");
+  assert.match(vis, /if \(section\.networkOnly && !networkParticipant\) return \[\];/, "seção filtrada pela participação");
+  assert.match(nav, /export function getVisibleNavSections\(isAdmin: boolean, networkParticipant = false, isModerator = false\)/, "padrão: oculto");
   assert.match(shell, /getCachedOpportunitiesAccess\(\)/);
   assert.match(page, /if \(!\(await getCachedOpportunitiesAccess\(\)\)\)/, "acesso direto revalida a participação");
   const access = src("./opportunities-access.ts");

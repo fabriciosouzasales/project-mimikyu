@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Lock, MapPin, Settings } from "lucide-react";
 import { AppShell } from "@/components/app-shell/app-shell";
 import { BlockedCollectorsSection } from "@/components/configuracoes/blocked-collectors-section";
+import { MyReportsSection } from "@/components/configuracoes/my-reports-section";
 import { NetworkPrepareSection } from "@/components/configuracoes/network-prepare-section";
 import { SettingsCard } from "@/components/configuracoes/settings-card";
 import { Alert } from "@/components/ui/alert";
@@ -142,6 +143,8 @@ export default async function ConfiguracoesPage() {
                 <NetworkPrepareSection initialStatus={network} username={profile?.username ?? null} place={place} />
                 {/* CI-03c-1: Rede → Colecionadores bloqueados (só os bloqueios do próprio titular). */}
                 <BlockedCollectorsSection />
+                {/* CI-03c-2a: Rede → Minhas denúncias (só o andamento das próprias). */}
+                <MyReportsSection />
               </>
             ) : (
               <SettingsCard

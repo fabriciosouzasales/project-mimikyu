@@ -13,6 +13,7 @@ import { CardArt } from "@/components/colecoes/acervo/card-art";
 import acervoStyles from "@/components/colecoes/acervo/acervo.module.css";
 import regionStyles from "@/components/colecoes/colecoes/library-modes.module.css";
 import { BlockCollectorAction } from "@/components/conexao/block-collector-action";
+import { ReportAction } from "@/components/conexao/report-action";
 import { Button } from "@/components/ui/button";
 import { cardConditionLabel } from "@/lib/colecoes/card-condition";
 import { type ProximityBand, type StateCopy, opportunityLanguageLabel, proximityLabel } from "@/lib/conexao/opportunities-core";
@@ -256,7 +257,10 @@ function RequestsList({ listing }: { listing: Extract<RequestsListing, { kind: "
                   ) : null}
                   {/* CI-03c-1: bloquear a partir da solicitação (só quando o outro ainda aparece com apelido). */}
                   {q.counterpartNickname ? (
-                    <BlockCollectorAction context="REQUEST" reference={q.requestId} nickname={q.counterpartNickname} compact />
+                    <>
+                      <ReportAction target={{ kind: "collector", context: "REQUEST", reference: q.requestId }} nickname={q.counterpartNickname} compact />
+                      <BlockCollectorAction context="REQUEST" reference={q.requestId} nickname={q.counterpartNickname} compact />
+                    </>
                   ) : null}
                 </div>
               ) : null}
@@ -322,6 +326,7 @@ function ConnectionsList({ listing }: { listing: Extract<RequestsListing, { kind
               <Button asChild size="sm" variant="outline">
                 <Link href={`/conexao-inteligente/conversas/${c.connectionId}`}>Abrir conversa</Link>
               </Button>
+              <ReportAction target={{ kind: "collector", context: "CONNECTION", reference: c.connectionId }} nickname={c.counterpartNickname} compact />
               <BlockCollectorAction context="CONNECTION" reference={c.connectionId} nickname={c.counterpartNickname} compact />
             </div>
           </li>

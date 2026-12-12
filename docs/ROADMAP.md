@@ -4,7 +4,7 @@
 |--------|-------|
 | **Documento** | Roadmap |
 | **Arquivo** | `docs/ROADMAP.md` |
-| **Versão** | 4.85 |
+| **Versão** | 4.87 |
 | **Status** | Aprovado |
 | **Objetivo** | Consolidar, em uma única fonte de verdade, a trajetória macro do Project Mimikyu — o que já foi concluído, o que está em andamento e o que é direção futura provável, mas ainda não comprometida. |
 | **Escopo** | Marcos de alto nível (Fases/Sub-Fases/Blocos). Não substitui `docs/README.md` (estado atual detalhado), `05-modelo-de-dados.md` (execução física) nem `06-pipeline-importacao.md` (estratégia de importação). |
@@ -1102,3 +1102,5 @@ Itens reais, já identificados em auditoria ou por decisão explícita de adiame
 | 4.83 | **Etapa 4 — CI-03b concluída e homologada no LIVE (2026-12-11, `CI-03b-LIVE-CLOSEOUT-01`).** 5425 v1.1 aplicada (`run-20261211T203524Z`, PRE/POST PASS; sha256 `50f61b8e…ede8`, cópia canônica em `database/schema/`); harness 5912 v1.1 reprovado em X.1 (fixture sem remover o inventário, FK RESTRICT; `run-20261211T203654Z`), corrigido só no harness; v1.2 29/29 C3COK (`run-20261211T210745Z`); conferência final PASS (`run-20261211T211232Z`); próximo: CI-03c. |
 | 4.84 | **Etapa 4 — CI-03c-1 (bloqueio) implementada localmente (2026-12-12, `CI-03c-1-IMPLEMENTATION-01`).** Decisões D1–D7/R1–R4 (contrato §21.23); pacote 5426 + harness 5913 (29) + PRE/POST/rollback, static check 45/45; interface de bloqueio; descoberta, conversas e `WISHLIST_MATCHING` fechados; nada no LIVE; homologação pendente; depois CI-03c-2 (denúncias e moderação). |
 | 4.85 | **Etapa 4 — CI-03c-1 concluída e homologada no LIVE (2026-12-11, `CI-03c-1-LIVE-CLOSEOUT-01`).** 5426 aplicada (`run-20261211T220936Z`, PRE/POST PASS; sha256 `5e2b7967…fe94`, cópia canônica); harness 5913 29/29 C3KOK (`run-20261211T221141Z`); conferência final PASS (`run-20261211T221433Z`); rollback destrutivo só sem dados de proteção; não aberta aos usuários; próximo: CI-03c-2. |
+| 4.86 | **Etapa 4 — CI-03c-2a (denúncias, evidências e moderação controlada) implementada localmente (2026-12-13, `CI-03c-2a-IMPLEMENTATION-01`).** D1–D13 (contrato §21.25); pacote 5427 + harness 5914 (27) + PRE/POST/guarda/rollback, static check 46/46; denunciar, Minhas denúncias e fila mínima de moderação; nenhum moderador designado; nada no LIVE; homologação pendente; depois CI-03c-2b (sanções e recursos). |
+| 4.87 | **Etapa 4 — CI-03c-2a concluída e homologada no LIVE (2026-12-11, `CI-03c-2a-LIVE-CLOSEOUT-01`).** 5427 aplicada (`run-20261211T235435Z`, PRE/POST PASS; sha256 `7c448763…4115`, cópia canônica); harness 5914 28/28 C3DOK (`run-20261211T235611Z`); conferência final PASS (`run-20261211T235739Z`); D10 corrigida (10/30/50 por 24 h); nenhum moderador designado; não aberta aos usuários; próximo: CI-03c-2b (sanções e recursos). |

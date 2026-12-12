@@ -15,6 +15,7 @@ import acervoStyles from "@/components/colecoes/acervo/acervo.module.css";
 import regionStyles from "@/components/colecoes/colecoes/library-modes.module.css";
 import wishStyles from "@/components/wishlist/wishlist.module.css";
 import { BlockCollectorAction } from "@/components/conexao/block-collector-action";
+import { ReportAction } from "@/components/conexao/report-action";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cardConditionLabel } from "@/lib/colecoes/card-condition";
@@ -581,6 +582,7 @@ function OpportunityRow({
           {busy ? "Ocultando…" : "Ocultar"}
         </Button>
         {/* CI-03c-1: bloquear a partir da oportunidade (referência opaca; nenhum id de usuário). */}
+        <ReportAction target={{ kind: "collector", context: "OPPORTUNITY", reference: o.ref }} nickname={o.nickname} compact />
         <BlockCollectorAction context="OPPORTUNITY" reference={o.ref} nickname={o.nickname} onBlocked={onBlocked} compact />
       </div>
       {request && request.phase !== "done" ? (

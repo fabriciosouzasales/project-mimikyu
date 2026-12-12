@@ -40,11 +40,11 @@ import { RecentConversations } from "@/components/app-shell/recent-conversations
  * — sem classe de cor própria, ele herdava a cor já computada no `<body>`
  * em vez de reavaliar `--foreground` dentro do escopo `.app-nav-panel`.
  */
-export function SecondaryPanel({ isAdmin, networkParticipant = false }: { isAdmin: boolean; networkParticipant?: boolean }) {
+export function SecondaryPanel({ isAdmin, networkParticipant = false, isModerator = false }: { isAdmin: boolean; networkParticipant?: boolean; isModerator?: boolean }) {
   const pathname = usePathname();
   const activeSection = findActiveSection(pathname);
-  const isVisible = getVisibleNavSections(isAdmin, networkParticipant).some((section) => section.id === activeSection.id);
-  const children = isVisible ? getVisibleNavChildren(activeSection, isAdmin) : [];
+  const isVisible = getVisibleNavSections(isAdmin, networkParticipant, isModerator).some((section) => section.id === activeSection.id);
+  const children = isVisible ? getVisibleNavChildren(activeSection, isAdmin, isModerator) : [];
   const hasChildren = children.length > 0;
 
   return (

@@ -1,0 +1,5 @@
+# CI-03c-2a / rollback da 5427 — SÓ na janela sem dados (a guarda do passo 2 para o executor se houver qualquer denúncia, evidência, auditoria ou papel de moderação; nesse caso: correção progressiva). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-13-ci-03c-2a-reports\CI03C2A_POST_readonly.sql|48561899fd4a73574af04339c8dff9358b0081996dfda8317ce1910cb730e89e|gate
+2|database\proposals\2026-12-13-ci-03c-2a-reports\CI03C2A_ROLLBACK_GUARD_readonly.sql|5f35dd2742dfedf2e7a528e7bc23ad38817f6192ca72263dbd701b1123985e62|gate
+3|database\proposals\2026-12-13-ci-03c-2a-reports\ROLLBACK_5427.sql|8e9aaebdf9c637b319f79369e8e23fa9ee7fcaa1aa008d1c1c6de45674aa4c31|write
+4|database\proposals\2026-12-13-ci-03c-2a-reports\CI03C2A_PRE_readonly.sql|d2469755ee41ace38b226aec2ff4384ce8f2f53a32acf41bed7e6442c227ba6c|gate
