@@ -14,6 +14,7 @@ import {
   documentRows,
   grantableVersion,
   participationActions,
+  wishlistAuthorization,
 } from "./network-documents.ts";
 
 type S = Pick<NetworkStatus, "documents" | "consents" | "eligible">;
@@ -26,11 +27,12 @@ const APPROVED: ApprovedDocuments = {
 };
 const consent = (version: string, current = true) => ({ version, grantedAt: "2027-01-10T12:00:00Z", current });
 
-test("registro do site (CI-01B-3b): as três versões 2026-12 aprovadas, com o endereço da página pública", () => {
+test("registro do site (CI-01B-3b + CI-OPEN-02): versões aprovadas, com o endereço da página pública", () => {
   assert.deepEqual(APPROVED_DOCUMENT_VERSIONS, {
-    TERMS_OF_USE: { "2026-12": "/legal/rede/termos/2026-12" },
-    PRIVACY_POLICY: { "2026-12": "/legal/privacidade/2026-12" },
+    TERMS_OF_USE: { "2026-12": "/legal/rede/termos/2026-12", "2026-12.2": "/legal/rede/termos/2026-12.2" },
+    PRIVACY_POLICY: { "2026-12": "/legal/privacidade/2026-12", "2026-12.2": "/legal/privacidade/2026-12.2" },
     AGE_DECLARATION: { "2026-12": "/legal/rede/maioridade/2026-12" },
+    WISHLIST_MATCHING: { "2026-12": "/legal/rede/lista-de-desejos/2026-12" },
   });
   // a outra metade da trava: sem versão publicada no banco, nada é registrável
   assert.ok(documentRows({ documents: {}, consents: {} }).every((r) => r.state === "in_review"));
@@ -106,4 +108,21 @@ test("erros das ações viram frase humana", () => {
     const msg = actionErrorMessage(code);
     assert.ok(msg.length > 10 && !/[A-Z]{3,}_[A-Z]/.test(msg), code);
   }
+});
+
+test("CI-OPEN-02: autorização da Lista de desejos — trava dupla, desligada por padrão, nova versão pede novo registro", () => {
+  const A: ApprovedDocuments = { ...APPROVED, WISHLIST_MATCHING: { "2026-12": "/legal/rede/lista-de-desejos/2026-12" } };
+  const active = { persistedStatus: "ACTIVE" as const, documents: { WISHLIST_MATCHING: "2026-12" }, consents: {} };
+  // sem publicação no banco, ou sem aprovação no site, ou sem participação: não aparece
+  assert.deepEqual(wishlistAuthorization({ ...active, documents: {} }, A), { state: "unavailable" });
+  assert.deepEqual(wishlistAuthorization(active, APPROVED), { state: "unavailable" });
+  assert.deepEqual(wishlistAuthorization({ ...active, persistedStatus: "PREPARING" }, A), { state: "unavailable" });
+  assert.deepEqual(wishlistAuthorization({ ...active, persistedStatus: "LEFT" }, A), { state: "unavailable" });
+  // desligada por padrão; ligada na versão vigente; versão antiga pede novo registro
+  assert.equal(wishlistAuthorization(active, A).state, "off");
+  assert.equal(wishlistAuthorization({ ...active, persistedStatus: "PAUSED" }, A).state, "off");
+  const on = wishlistAuthorization({ ...active, consents: { WISHLIST_MATCHING: consent("2026-12") } }, A);
+  assert.equal(on.state, "on");
+  assert.equal("href" in on ? on.href : null, "/legal/rede/lista-de-desejos/2026-12");
+  assert.equal(wishlistAuthorization({ ...active, consents: { WISHLIST_MATCHING: consent("2025-01", false) } }, A).state, "update");
 });

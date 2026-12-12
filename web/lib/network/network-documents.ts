@@ -26,7 +26,8 @@ export const PRELIMINARY_DOCUMENT_VERSION = "2026-12";
  * VAZIO até a aprovação jurídica e a publicação (CI-01B-3b). Incluir uma versão aqui é parte da
  * publicação, junto com a migration que a marca como PUBLISHED com o mesmo content_sha256.
  */
-export type ApprovedDocuments = Record<RequiredPurpose, Readonly<Record<string, string>>>;
+export type ApprovedDocuments = Record<RequiredPurpose, Readonly<Record<string, string>>> &
+  Partial<Record<"WISHLIST_MATCHING", Readonly<Record<string, string>>>>;
 /** CI-01B-3b: derivado do catálogo dos textos publicados (web/lib/legal) — vazio até o build_5418 aprovar os textos. */
 export const APPROVED_DOCUMENT_VERSIONS: ApprovedDocuments = approvedDocumentVersions();
 
@@ -121,6 +122,31 @@ export function grantableVersion(
 ): string | null {
   const row = documentRows(status, approved).find((r) => r.purpose === purpose);
   return row && (row.state === "ready" || row.state === "update") ? row.version : null;
+}
+
+// ---- autorização opcional: uso da Lista de desejos (WISHLIST_MATCHING, CI-OPEN-02) ----
+//
+// Mesma trava dupla dos documentos: só é concedível a versão PUBLISHED no banco que também consta no registro do
+// site. Começa desligada; conceder e revogar usam grant_/revoke_my_network_consent (5409), sem sair da Rede.
+// Só para quem participa (ativa ou pausada) — a 5409 recusa sem participação; quem não autoriza continua na Rede,
+// só sem oportunidades de troca (5422/5423/5424 respondem NO_AUTHORIZATION).
+
+export const WISHLIST_PURPOSE = "WISHLIST_MATCHING" as const;
+export type OptionalAuthorization =
+  | { state: "unavailable" }
+  | { state: "off" | "on" | "update"; version: string; href: string; grantedAt: string | null };
+
+export function wishlistAuthorization(
+  status: Pick<NetworkStatus, "documents" | "consents" | "persistedStatus">,
+  approved: ApprovedDocuments = APPROVED_DOCUMENT_VERSIONS,
+): OptionalAuthorization {
+  if (status.persistedStatus !== "ACTIVE" && status.persistedStatus !== "PAUSED") return { state: "unavailable" };
+  const published = status.documents[WISHLIST_PURPOSE] ?? null;
+  const href = published ? (approved[WISHLIST_PURPOSE]?.[published] ?? null) : null;
+  if (!published || !href) return { state: "unavailable" };
+  const consent = status.consents[WISHLIST_PURPOSE];
+  if (!consent) return { state: "off", version: published, href, grantedAt: null };
+  return { state: consent.version === published ? "on" : "update", version: published, href, grantedAt: consent.grantedAt || null };
 }
 
 // ---- ações da participação ----

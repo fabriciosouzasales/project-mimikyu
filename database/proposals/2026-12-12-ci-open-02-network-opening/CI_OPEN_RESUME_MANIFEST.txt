@@ -1,0 +1,4 @@
+# CI-OPEN-02 — emergência: retomar interações (STD-005 §3, executor v1.4). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-12-ci-open-02-network-opening\CI_OPEN_STATE_SUSPENDED_readonly.sql|835370295306d346e3ca71aaf688d7954286385d930df9ce9d7ac21df2b2f3aa|gate
+2|database\proposals\2026-12-12-ci-open-02-network-opening\EMERGENCY_resume_interactions.sql|9315437b22301d27c2b78344a5bcba50bbbba3cc84e637ebf3aa3ce3071de357|write
+3|database\proposals\2026-12-12-ci-open-02-network-opening\CI_OPEN_STATE_OPEN_readonly.sql|b6c728e6ac666b22ddb44c6a8e51f8df3102d7d5cc3b2346d507d7686e9a7a89|gate

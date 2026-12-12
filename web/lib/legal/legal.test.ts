@@ -17,15 +17,21 @@ test("leitor: títulos, parágrafo, listas, citação, tabela, negrito e código
   assert.equal(t.rows[0]![1]![0]!.kind, "strong");
 });
 
-test("catálogo: três documentos da Rede, endereços estáveis por versão", () => {
-  assert.deepEqual(LEGAL_CATALOG.map((e) => e.purpose), ["TERMS_OF_USE", "PRIVACY_POLICY", "AGE_DECLARATION"]);
+test("catálogo: documentos da Rede, endereços estáveis por versão (CI-OPEN-02: 2026-12.2 e WISHLIST_MATCHING)", () => {
+  assert.deepEqual(LEGAL_CATALOG.map((e) => `${e.purpose}@${e.version}`), [
+    "TERMS_OF_USE@2026-12", "PRIVACY_POLICY@2026-12", "AGE_DECLARATION@2026-12",
+    "TERMS_OF_USE@2026-12.2", "PRIVACY_POLICY@2026-12.2", "WISHLIST_MATCHING@2026-12",
+  ]);
+  assert.equal(findBySlug(["rede", "termos", "2026-12.2"])?.file, "rede-termos-2026-12.2.md");
+  assert.equal(findBySlug(["rede", "lista-de-desejos", "2026-12"])?.purpose, "WISHLIST_MATCHING");
+  assert.equal(new Set(LEGAL_CATALOG.map((e) => e.slug.join("/"))).size, LEGAL_CATALOG.length);
   assert.equal(legalHref(LEGAL_CATALOG[1]!), "/legal/privacidade/2026-12");
   assert.equal(findBySlug(["rede", "termos", "2026-12"])?.purpose, "TERMS_OF_USE");
   assert.equal(findBySlug(["x"]), null);
 });
 
 test("trava do site: só versões com sha256 aprovado entram no registro", () => {
-  assert.deepEqual(approvedDocumentVersions({}), { TERMS_OF_USE: {}, PRIVACY_POLICY: {}, AGE_DECLARATION: {} });
+  assert.deepEqual(approvedDocumentVersions({}), { TERMS_OF_USE: {}, PRIVACY_POLICY: {}, AGE_DECLARATION: {}, WISHLIST_MATCHING: {} });
   const r = approvedDocumentVersions({ "rede-termos-2026-12.md": "a".repeat(64) });
   assert.deepEqual(r.TERMS_OF_USE, { "2026-12": "/legal/rede/termos/2026-12" });
   assert.deepEqual(r.PRIVACY_POLICY, {});
@@ -36,7 +42,11 @@ test("textos canônicos existem e são lidos sem erro; marcadores pendentes são
     const src = readFileSync(new URL(`../../content/legal/${e.file}`, import.meta.url), "utf8");
     const blocks = parseMarkdown(src);
     assert.equal(blocks[0]!.kind, "heading", e.file);
-    assert.ok(!/MINUTA|PENDENTE/.test(src), `${e.file}: sem MINUTA/PENDENTE`);
+    assert.ok(!/MINUTA|PENDENTE|RASCUNHO/.test(src), `${e.file}: sem MINUTA/PENDENTE/RASCUNHO`);
+    if (e.version !== "2026-12" || e.purpose === "WISHLIST_MATCHING") {
+      // Textos publicados junto com a abertura (CI-OPEN-02): nenhuma frase de "descoberta fechada".
+      assert.ok(!/descoberta (está|ainda está) fechada|quando a descoberta for aberta/i.test(src), `${e.file}: coerente com a Rede aberta`);
+    }
   }
   assert.equal(hasUnconfirmed("x [[CONFIRMAR: y]]"), true);
   assert.equal(hasUnconfirmed("x"), false);

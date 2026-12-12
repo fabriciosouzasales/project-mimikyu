@@ -1,6 +1,6 @@
 # Autorização de uso da Lista de Desejos na Rede de Conexão Inteligente
 
-Versão 2026-12. Vale a partir da data de publicação registrada no MMKYU. [[CONFIRMAR: revisão específica e autorização de publicação pelo controlador — este texto ainda não está publicado nem disponível para aceite]]
+Versão 2026-12. Vale a partir da data de publicação registrada no MMKYU.
 
 ## Texto da autorização
 

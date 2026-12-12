@@ -719,8 +719,8 @@ function GroupSheet({
               ))}
             </ul>
             <p className="text-xs text-muted-foreground">
-              Cada ação vale só para o exemplar escolhido; os outros desta carta não mudam. Ninguém vê suas cartas: a Rede
-              ainda não está aberta.
+              Cada ação vale só para o exemplar escolhido; os outros desta carta não mudam. Só participantes da Rede que
+              desejam a carta veem que você a tem, nunca a quantidade.
             </p>
           </div>
         </DialogPrimitive.Content>

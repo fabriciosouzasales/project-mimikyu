@@ -343,7 +343,7 @@ function PrepareFlow({
         </fieldset>
         <ExcludedLine overview={overview} />
         <InfoBox icon={<Lock className="h-4 w-4" aria-hidden="true" />}>
-          Ninguém vê suas cartas por enquanto: a descoberta da Rede está fechada.
+          Só participantes da Rede que desejam a carta podem ver que você a tem disponível, com seu apelido e a região aproximada. Seu acervo, quantidades e endereço nunca aparecem.
         </InfoBox>
         {loadError ? <ErrorBox code={loadError} onRetry={() => void startPreview()} /> : null}
         <div className="sticky bottom-0 -mx-1 mt-auto flex justify-end bg-surface px-1 pt-2">
@@ -405,7 +405,7 @@ function PrepareFlow({
         <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
           <li>Você pode retirar da troca quando quiser.</li>
           <li>Se algum entrar numa coleção ou fichário, ele sai da troca sozinho e você recebe um aviso.</li>
-          <li>Ninguém vê suas cartas por enquanto: a descoberta da Rede está fechada.</li>
+          <li>Só participantes da Rede que desejam a carta podem ver que você a tem disponível, com seu apelido e a região aproximada. Seu acervo, quantidades e endereço nunca aparecem.</li>
           {counts.copies > TRADE_BATCH_MAX ? <li>O envio é feito em {pluralize(Math.ceil(counts.copies / TRADE_BATCH_MAX), "lote", "lotes")} de até 500.</li> : null}
         </ul>
         <div className="sticky bottom-0 -mx-1 mt-auto flex flex-wrap justify-end gap-2 bg-surface px-1 pt-2">
@@ -1046,7 +1046,7 @@ function ManageTab({
     <>
       <p className="text-sm text-muted-foreground">
         {bulk
-          ? "Exemplares que você marcou como disponíveis para troca. Ninguém os vê enquanto a descoberta da Rede estiver fechada."
+          ? "Exemplares que você marcou como disponíveis para troca. Só participantes da Rede que desejam a carta veem que você a tem, nunca a quantidade."
           : "Exemplares protegidos como não negociáveis: nunca entram na troca. A proteção é removida um exemplar por vez, e remover não disponibiliza."}
       </p>
       {summary ? (

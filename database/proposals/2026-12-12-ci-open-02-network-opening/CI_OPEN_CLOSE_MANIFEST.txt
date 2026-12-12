@@ -1,0 +1,4 @@
+# CI-OPEN-02 — reversão operacional: fechar a Rede (só com autorização expressa) (STD-005 §3, executor v1.4). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-12-ci-open-02-network-opening\CI_OPEN_STATE_OPEN_readonly.sql|b6c728e6ac666b22ddb44c6a8e51f8df3102d7d5cc3b2346d507d7686e9a7a89|gate
+2|database\proposals\2026-12-12-ci-open-02-network-opening\ROLLBACK_5429_close_network.sql|47f9b5f334b206e0330afbfaff98bb6e5b6f1c837d455c9f8e5cce4dcafaaf10|write
+3|database\proposals\2026-12-12-ci-open-02-network-opening\CI_OPEN_STATE_CLOSED_readonly.sql|004ad49334220d28d1375b5c8f490f3f0a0ddb5865d72d3288f93f67c7460df6|gate

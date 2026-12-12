@@ -143,6 +143,8 @@ test("jornada: participando, pausada e requer atenção", () => {
   assert.equal(a.current, null);
   assert.deepEqual(a.steps.map((x) => x.state), ["done", "done", "done"]);
   assert.match(journeyLede(a, active), /descoberta ainda está fechada/);
+  assert.match(journeyLede(a, { ...active, discoveryOpen: true }), /apelido pode aparecer/, "CI-OPEN-01: com a descoberta aberta, nada de \"ninguém vê\"");
+  assert.doesNotMatch(journeyLede(a, { ...active, discoveryOpen: true }), /ninguém vê/);
   assert.equal(networkJourney({ ...active, status: "PAUSED", persistedStatus: "PAUSED" }, APPROVED).stage, "paused");
   const att = { ...active, status: "REQUIRES_ATTENTION" as const, consents: { ...ALL, PRIVACY_POLICY: { ...c(false), version: "2026-11" } } };
   const j = networkJourney(att, APPROVED);

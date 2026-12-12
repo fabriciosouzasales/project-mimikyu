@@ -445,7 +445,7 @@ export function stateCopy(state: OpportunityUiState, retryAfterSeconds: number |
         title: "Falta autorizar o uso da sua Lista de desejos",
         text:
           "A Troca de Cartas usa as cartas da sua Lista de desejos somente com a sua autorização. " +
-          "Essa autorização ainda não está disponível na plataforma.",
+          "Você pode ativá-la em Configurações, na seção da Rede, e retirá-la quando quiser.",
       };
     case "ENTRY_NOT_FOUND":
       return {

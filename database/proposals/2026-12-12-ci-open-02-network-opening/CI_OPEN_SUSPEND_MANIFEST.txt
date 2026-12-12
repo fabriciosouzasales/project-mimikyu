@@ -1,0 +1,4 @@
+# CI-OPEN-02 — emergência: suspender novas interações (STD-005 §3, executor v1.4). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-12-ci-open-02-network-opening\CI_OPEN_STATE_OPEN_readonly.sql|b6c728e6ac666b22ddb44c6a8e51f8df3102d7d5cc3b2346d507d7686e9a7a89|gate
+2|database\proposals\2026-12-12-ci-open-02-network-opening\EMERGENCY_suspend_interactions.sql|64c942497f03e9c52cec8485752db8f9881d5a28dc6915d56802bf6a4f137203|write
+3|database\proposals\2026-12-12-ci-open-02-network-opening\CI_OPEN_STATE_SUSPENDED_readonly.sql|835370295306d346e3ca71aaf688d7954286385d930df9ce9d7ac21df2b2f3aa|gate

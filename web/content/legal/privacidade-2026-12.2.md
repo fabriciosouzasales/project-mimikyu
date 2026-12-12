@@ -1,8 +1,6 @@
 # Política de privacidade do MMKYU Collector
 
-Versão [[CONFIRMAR: versão]]. Vale a partir da data de publicação registrada no MMKYU. Substitui a versão 2026-12.
-
-RASCUNHO PREPARATÓRIO (CI-03b-IMPLEMENTATION-01; bloqueio incluído na CI-03c-1; denúncias na CI-03c-2a; medidas e revisão na CI-03c-2b) — NÃO PUBLICADO. [[CONFIRMAR: número da versão, data, revisão jurídica e autorização de publicação pelo controlador — a publicação ocorre uma única vez, antes do piloto, abrangendo CI-03a, CI-03b, CI-03c-1 e CI-03c-2; pontos que exigem validação jurídica: retenção (mensagens, bloqueios desfeitos por 90 dias, evidências), denúncias, evidências, recursos e moderação]]
+Versão 2026-12.2. Vale a partir da data de publicação registrada no MMKYU. Substitui a versão 2026-12.
 
 ## 1. Quem somos e como falar conosco
 
@@ -61,9 +59,9 @@ O MMKYU **não** usa cookies de publicidade nem rastreadores de terceiros para m
 | Oferecer os recursos de coleção | coleção | execução de contrato (V) |
 | Guardar e conferir sua localização privada, a seu pedido | localização | execução de contrato (V) |
 | Rede de Conexão Inteligente | seção 11 | execução de contrato (V); consentimento (I) para as autorizações opcionais |
-| Solicitações, conexões e conversas entre participantes | seção 11 | execução de contrato (V) [[CONFIRMAR: base legal validada na revisão jurídica]] |
-| Apuração de denúncias e segurança das conversas | mensagem denunciada e contexto necessário | legítimo interesse (IX) e exercício regular de direitos (VI) [[CONFIRMAR: base legal validada na revisão jurídica]] |
-| Decisões da moderação da Rede (advertência, suspensão, medida cautelar, encerramento da participação), pedidos de revisão e de retorno | medida, regra aplicada, fundamentação, datas e resultado; nunca a identidade de quem denunciou | exercício regular de direitos (VI) e legítimo interesse (IX), para a segurança da Rede [[CONFIRMAR: base legal validada na revisão jurídica]] |
+| Solicitações, conexões e conversas entre participantes | seção 11 | execução de contrato (V) |
+| Apuração de denúncias e segurança das conversas | mensagem denunciada e contexto necessário | legítimo interesse (IX) e exercício regular de direitos (VI) |
+| Decisões da moderação da Rede (advertência, suspensão, medida cautelar, encerramento da participação), pedidos de revisão e de retorno | medida, regra aplicada, fundamentação, datas e resultado; nunca a identidade de quem denunciou | exercício regular de direitos (VI) e legítimo interesse (IX), para a segurança da Rede |
 | Segurança e prevenção de fraudes e abusos | dados técnicos, tentativas de conferência | legítimo interesse (IX) |
 | Medir e melhorar o desempenho do serviço | métricas de desempenho | legítimo interesse (IX) |
 | Guardar a prova de aceites, autorizações e confirmações | registros de aceite e de confirmação | cumprimento de obrigação legal (II) e exercício regular de direitos (VI) |
@@ -82,7 +80,7 @@ Não usamos seus dados para decisões automatizadas que produzam efeitos jurídi
 | Zoho (ZeptoMail) | envio dos e-mails de confirmação de cadastro e de recuperação de senha | e-mail e conteúdo da mensagem |
 | Zoho (Zoho Mail) | caixas suporte@mmkyu.com.br e privacidade@mmkyu.com.br | mensagens que você nos enviar e nossas respostas |
 
-4.2. **Outros usuários**, somente quando você escolher: pessoas que você convidar para uma coleção, coleções que você tornar públicas e, quando a descoberta for aberta, participantes da Rede (seção 11) — inclusive o **conteúdo das mensagens** que você enviar ao participante com quem estiver conectado. Coleções públicas e a Rede não estão disponíveis para menores de 18 anos.
+4.2. **Outros usuários**, somente quando você escolher: pessoas que você convidar para uma coleção, coleções que você tornar públicas e participantes da Rede (seção 11) — inclusive o **conteúdo das mensagens** que você enviar ao participante com quem estiver conectado. Coleções públicas e a Rede não estão disponíveis para menores de 18 anos.
 
 4.3. **Responsável vinculado** (contas de menores regularizadas): as informações descritas na seção 10.
 
@@ -103,11 +101,11 @@ Não usamos seus dados para decisões automatizadas que produzam efeitos jurídi
 | Registros de aceite e autorizações da Rede | enquanto a conta existir; ao sair da Rede, as autorizações são revogadas e fica só o histórico; tudo é apagado com a exclusão da conta |
 | Solicitações de conexão | visíveis por até 30 dias depois de encerradas; excluídas 90 dias depois do encerramento (aceitas: 90 dias depois do fim da conexão) |
 | Mensagens das conversas | cada mensagem por até 12 meses numa conversa ativa; conversa encerrada: leitura por 30 dias e exclusão aos 90 dias; "apagar para mim" oculta só para você (exclusão quando os dois apagarem); exclusão da sua conta: seus dados de identificação são removidos das conversas; o que você escreveu fica só para o outro participante, sem identificar você, como conversa encerrada (leitura por 30 dias e exclusão aos 90 dias, ou antes, se o outro também excluir a conta) |
-| Bloqueios entre colecionadores | enquanto o bloqueio estiver ativo e as duas contas existirem; depois de desfeito, por até 90 dias [[CONFIRMAR: validação jurídica antes do piloto]]; apagados com a exclusão de qualquer das contas |
-| Conteúdo preservado por denúncia (cópia da mensagem denunciada e de até cinco anteriores, ou só os dados do contexto, sem mensagens, na denúncia de colecionador) | até 180 dias depois do encerramento do caso; caso sem conclusão é encerrado sem efeito 365 dias depois da última denúncia e segue o mesmo prazo; mantido mesmo após a exclusão da conta, sem a identificação do titular excluído [[CONFIRMAR: validação jurídica antes do piloto]] |
-| Registros de moderação (quem consultou o quê, quando e por quê; concessão dos papéis de moderação e de revisão) | até 24 meses [[CONFIRMAR: validação jurídica antes do piloto]] |
-| Decisões da moderação, pedidos de revisão e de retorno, e avisos | até 24 meses depois do fim da medida; encerramento da participação: enquanto vigente e 24 meses depois do fim; após a exclusão da conta, sem identificação, no máximo 24 meses da decisão [[CONFIRMAR: validação jurídica antes do piloto]] |
-| Preservação excepcional de evidências (requisição formal, revisão em andamento ou investigação de segurança) | com finalidade, justificativa e responsável registrados; até 90 dias por vez, no máximo duas vezes por caso; nunca indefinida [[CONFIRMAR: validação jurídica antes do piloto]] |
+| Bloqueios entre colecionadores | enquanto o bloqueio estiver ativo e as duas contas existirem; depois de desfeito, por até 90 dias; apagados com a exclusão de qualquer das contas |
+| Conteúdo preservado por denúncia (cópia da mensagem denunciada e de até cinco anteriores, ou só os dados do contexto, sem mensagens, na denúncia de colecionador) | até 180 dias depois do encerramento do caso; caso sem conclusão é encerrado sem efeito 365 dias depois da última denúncia e segue o mesmo prazo; mantido mesmo após a exclusão da conta, sem a identificação do titular excluído |
+| Registros de moderação (quem consultou o quê, quando e por quê; concessão dos papéis de moderação e de revisão) | até 24 meses |
+| Decisões da moderação, pedidos de revisão e de retorno, e avisos | até 24 meses depois do fim da medida; encerramento da participação: enquanto vigente e 24 meses depois do fim; após a exclusão da conta, sem identificação, no máximo 24 meses da decisão |
+| Preservação excepcional de evidências (requisição formal, revisão em andamento ou investigação de segurança) | com finalidade, justificativa e responsável registrados; até 90 dias por vez, no máximo duas vezes por caso; nunca indefinida |
 | Registro da confirmação do responsável (menores) | enquanto o vínculo existir e por 12 meses após o seu encerramento, inclusive após a exclusão da conta, salvo hipóteses justificadas de conservação |
 | Registro do pedido de exclusão | 12 meses após a conclusão, identificado por um código derivado da conta (pseudônimo), que não é anonimização |
 | Cópias de segurança do banco de dados | até 7 dias, pelo provedor |
@@ -151,21 +149,21 @@ Para exercer esses direitos, escreva para **privacidade@mmkyu.com.br** a partir 
 
 ## 11. Rede de Conexão Inteligente
 
-11.1. **O que é.** Recurso opcional, exclusivo para maiores de 18 anos, para aproximar colecionadores que tenham cartas de interesse mútuo. A participação é voluntária, começa desligada e só é ativada por você. **Neste momento a descoberta está fechada**: nenhum participante é exibido a outros.
+11.1. **O que é.** Recurso opcional, exclusivo para maiores de 18 anos, para aproximar colecionadores que tenham cartas de interesse mútuo. A participação é voluntária, começa desligada e só é ativada por você. Com a participação ativa, você pode ser encontrado por outros participantes nas oportunidades de troca, nas condições da seção 11.3.
 
 11.2. **Dados tratados na Rede.**
 
 - apelido e alcance escolhidos por você;
 - situação da participação (rascunho, ativa, pausada, saiu) e as datas de cada mudança;
 - aceite dos Termos de participação, ciência desta Política e declaração de maioridade, cada um com a versão do texto e a data;
-- autorizações opcionais, quando existirem (uso da lista de desejos, exibição do bairro, exibição da foto), cada uma desligada por padrão;
+- autorizações opcionais, cada uma desligada por padrão: uso da lista de desejos para encontrar oportunidades de troca (disponível) e, quando existirem, exibição do bairro e da foto;
 - a sua localização privada (seção 2.3), usada apenas para calcular proximidade;
 - solicitações de conexão enviadas e recebidas (carta em comum, datas e situação), conexões aceitas e notificações da Central;
 - o **conteúdo das mensagens** que você trocar com participantes conectados, com data, e o estado de leitura.
 
 O MMKYU **não** pede data de nascimento nem documento para a declaração de maioridade.
 
-11.3. **O que outros participantes poderão ver**, quando a descoberta for aberta: apelido, município e estado e faixa de proximidade. **Nunca** exibimos endereço, CEP, distância exata ou contagens pequenas que permitam identificar alguém. Bairro e foto só com autorização específica sua. Nenhuma carta fica visível sem autorização sua, exemplar por exemplar.
+11.3. **O que outros participantes podem ver**: apelido, município e estado e faixa de proximidade. **Nunca** exibimos endereço, CEP, distância exata ou contagens pequenas que permitam identificar alguém. Bairro e foto só com autorização específica sua. Nenhuma carta fica visível sem autorização sua, exemplar por exemplar.
 
 11.4. **Sem anonimato absoluto.** Outros participantes podem reconhecer você pelo apelido, pela região ou pelas cartas em comum.
 

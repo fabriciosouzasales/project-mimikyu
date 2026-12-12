@@ -201,7 +201,7 @@ export const JOURNEY_STAGES: Record<JourneyStage, { badge: string; tone: "outlin
 };
 
 /** Uma frase que diz onde o colecionador está e o que falta. */
-export function journeyLede(journey: Journey, status: Pick<NetworkStatus, "status"> & { missing?: readonly string[]; leftByModeration?: boolean }): string {
+export function journeyLede(journey: Journey, status: Pick<NetworkStatus, "status"> & { missing?: readonly string[]; leftByModeration?: boolean; discoveryOpen?: boolean }): string {
   switch (journey.stage) {
     case "restricted":
       return "Uma decisão da moderação limita sua participação. Você lê suas conversas, mas não envia mensagens nem aparece para ninguém. Veja a decisão e como pedir revisão abaixo.";
@@ -218,7 +218,9 @@ export function journeyLede(journey: Journey, status: Pick<NetworkStatus, "statu
     case "ready":
       return "Perfil e documentos concluídos. Ativar é uma decisão sua e pode ser desfeita quando quiser.";
     case "active":
-      return "A descoberta ainda está fechada: ninguém vê seu perfil por enquanto. Avisaremos quando ela abrir.";
+      return status.discoveryOpen === true
+        ? "Seu apelido pode aparecer para outros participantes em oportunidades de troca e solicitações. Endereço e CEP nunca aparecem."
+        : "A descoberta ainda está fechada: ninguém vê seu perfil por enquanto. Avisaremos quando ela abrir.";
     case "paused":
       return "Você não aparece para ninguém enquanto estiver pausado. Suas escolhas continuam guardadas.";
     case "attention":

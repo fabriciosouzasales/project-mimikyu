@@ -60,6 +60,7 @@ import {
   participationActions,
 } from "@/lib/network/network-documents";
 import { DOCUMENT_DATE, NetworkDocumentList } from "@/components/configuracoes/network-documents-card";
+import { NetworkWishlistAuthorization } from "@/components/configuracoes/network-wishlist-authorization";
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   changeNetworkParticipationAction,
@@ -419,7 +420,9 @@ export function NetworkPrepareSection({
       ) : (
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">
-            Ativar é voluntário. A descoberta ainda está fechada: mesmo ativa, ninguém vê seu perfil até ela abrir. Você pode pausar ou sair quando quiser.
+            {status.discoveryOpen
+              ? "Ativar é voluntário. Com a participação ativa, seu apelido pode aparecer para outros participantes em oportunidades de troca. Você pode pausar ou sair quando quiser."
+              : "Ativar é voluntário. A descoberta ainda está fechada: mesmo ativa, ninguém vê seu perfil até ela abrir. Você pode pausar ou sair quando quiser."}
           </p>
           <div className="flex flex-wrap items-center gap-2">{actionButtons}</div>
           {blockNote}
@@ -437,7 +440,9 @@ export function NetworkPrepareSection({
             <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             {intro
               ? "Opcional e começa desligada. Endereço e CEP nunca aparecem."
-              : "Descoberta fechada: ninguém vê seu perfil por enquanto. Endereço e CEP nunca aparecem."}
+              : status.discoveryOpen
+                ? "Só o apelido e a região aproximada aparecem para outros participantes. Endereço e CEP nunca aparecem."
+                : "Descoberta fechada: ninguém vê seu perfil por enquanto. Endereço e CEP nunca aparecem."}
           </span>
         }
         action={participating && actions.length > 0 ? <>{actionButtons}</> : undefined}
@@ -489,6 +494,8 @@ export function NetworkPrepareSection({
             </JourneyStep>
           ))}
         </ol>
+
+        {participating ? <NetworkWishlistAuthorization status={status} onStatus={updateStatus} /> : null}
       </SettingsCard>
 
       <Dialog open={confirmLeave} onOpenChange={(open) => !actionPending && setConfirmLeave(open)}>

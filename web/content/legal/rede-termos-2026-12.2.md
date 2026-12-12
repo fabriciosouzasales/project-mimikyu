@@ -1,8 +1,6 @@
 # Termos de participação da Rede de Conexão Inteligente
 
-Versão [[CONFIRMAR: versão]]. Vale a partir da data de publicação registrada no MMKYU. Substitui a versão 2026-12.
-
-RASCUNHO PREPARATÓRIO (CI-03b-IMPLEMENTATION-01; bloqueio incluído na CI-03c-1; denúncias na CI-03c-2a; medidas e revisão na CI-03c-2b) — NÃO PUBLICADO. [[CONFIRMAR: número da versão, data, revisão jurídica e autorização de publicação pelo controlador — a publicação ocorre uma única vez, antes do piloto, abrangendo CI-03a, CI-03b, CI-03c-1 e CI-03c-2; pontos que exigem validação jurídica: retenção (mensagens, bloqueios desfeitos por 90 dias, evidências), denúncias, evidências, recursos e moderação]]
+Versão 2026-12.2. Vale a partir da data de publicação registrada no MMKYU. Substitui a versão 2026-12.
 
 ## 1. Sobre estes Termos
 
@@ -16,7 +14,7 @@ RASCUNHO PREPARATÓRIO (CI-03b-IMPLEMENTATION-01; bloqueio incluído na CI-03c-1
 
 2.1. A Rede foi criada para ajudar colecionadores a encontrar outros colecionadores que tenham cartas da sua lista de desejos, para trocas combinadas entre eles.
 
-2.2. **Estado atual.** Você pode preparar seu perfil na Rede e ativar a sua participação, mas **a descoberta está fechada**: nenhum participante é exibido a outros, e não há busca, recomendação, solicitação ou contato entre participantes. Esses recursos serão liberados em etapas, e cada um será informado no MMKYU antes de começar a funcionar.
+2.2. **Recursos disponíveis.** Com a participação ativa, você pode buscar oportunidades de troca para cartas da sua lista de desejos (com a autorização da seção 7.2), enviar e receber solicitações de conexão e conversar com quem aceitou a sua solicitação ou teve a solicitação aceita por você. Novos recursos serão informados no MMKYU antes de começar a funcionar.
 
 2.3. A participação na Rede é **gratuita** e **voluntária**. A Rede não é um marketplace: o MMKYU não vende, não intermedeia vendas e não processa pagamentos entre participantes (seção 9). Qualquer mudança nessas condições será avisada com antecedência e dependerá de novo aceite.
 
@@ -47,9 +45,9 @@ RASCUNHO PREPARATÓRIO (CI-03b-IMPLEMENTATION-01; bloqueio incluído na CI-03c-1
 
 4.6. Pausar ou sair **não altera** suas cartas, coleções, inventário ou lista de desejos e **não apaga** a localização do seu perfil, que continua privada e pode ser editada ou removida em Meu perfil.
 
-## 5. O que outros participantes poderão ver
+## 5. O que outros participantes podem ver
 
-5.1. Quando a descoberta for aberta, outros participantes poderão ver apenas o seu **apelido**, a **faixa de proximidade** e, quando houver participantes suficientes na área para não identificar ninguém, o seu **município e estado**. Entre dois participantes, vale o menor alcance escolhido.
+5.1. Outros participantes podem ver apenas o seu **apelido**, a **faixa de proximidade** e, quando houver participantes suficientes na área para não identificar ninguém, o seu **município e estado**. Entre dois participantes, vale o menor alcance escolhido.
 
 5.1.1. **Antes de uma conexão ser aceita**, cada lado vê só o apelido do outro, que ele está dentro do alcance (e, quando permitido, a faixa de proximidade) e a carta em comum (variante, idioma e condição). **Depois do aceite**, os dois também veem as mensagens que trocarem na conversa. Acervo, lista de desejos e contatos continuam privados.
 
@@ -71,7 +69,7 @@ RASCUNHO PREPARATÓRIO (CI-03b-IMPLEMENTATION-01; bloqueio incluído na CI-03c-1
 
 7.1. **Nenhuma carta é disponibilizada automaticamente.** Participar da Rede não torna o seu acervo nem a sua lista de desejos visíveis a outros.
 
-7.2. Quando o recurso existir, cada exemplar só ficará disponível a outros participantes com autorização sua, exemplar por exemplar, que você poderá retirar a qualquer momento. O uso da sua lista de desejos para recomendações também dependerá de autorização própria, desligada por padrão.
+7.2. Cada exemplar só fica disponível a outros participantes com autorização sua, exemplar por exemplar, que você pode retirar a qualquer momento. O uso da sua lista de desejos para encontrar oportunidades de troca depende de autorização própria ("Autorização de uso da Lista de Desejos na Rede"), desligada por padrão e revogável em Configurações sem sair da Rede. Sem ela, a busca de oportunidades e o envio de solicitações a partir delas não ficam disponíveis para você.
 
 ## 8. Solicitações, conexões e conversas
 
@@ -114,11 +112,11 @@ RASCUNHO PREPARATÓRIO (CI-03b-IMPLEMENTATION-01; bloqueio incluído na CI-03c-1
 
 10.2. **Denúncias.** Você pode denunciar um colecionador ou uma mensagem que recebeu, no próprio MMKYU (na conversa, em Conexões, em Solicitações ou nas oportunidades), ou pelo **suporte@mmkyu.com.br**. Escolha um motivo — assédio, ameaças ou intimidação; fraude, golpe ou tentativa de fraude; conteúdo ofensivo ou discriminatório; spam ou contato comercial indesejado; compartilhamento indevido de dados pessoais; ou outro comportamento contrário a estas regras — e, se quiser, descreva o ocorrido em até 500 caracteres. Ao denunciar uma mensagem, guardamos uma cópia dela e de até cinco mensagens anteriores da mesma conversa (só as que você ainda podia ver) para a análise. O MMKYU não informa ao outro colecionador quem denunciou, mas a identidade pode ser deduzida pelo contexto. Denunciar e bloquear são ações independentes. A análise é feita por pessoa designada pelo MMKYU, sem prazo de resposta imediata; você acompanha o andamento (recebida, em análise, concluída) em Configurações. Denúncias abusivas ou repetitivas podem ser limitadas. As medidas e o pedido de revisão estão na seção 10.4.
 
-10.3. **Acesso às mensagens.** As conversas são privadas entre os dois participantes. O MMKYU não lê conversas de forma rotineira e não tem busca geral pelo conteúdo delas. Quando houver denúncia, o MMKYU pode consultar a mensagem denunciada e o contexto estritamente necessário da mesma conversa, vinculados àquela denúncia, com registro de quem consultou, quando e por quê. Esse conteúdo é preservado pelo prazo da apuração [[CONFIRMAR: prazo de preservação de evidências definido na CI-03c]].
+10.3. **Acesso às mensagens.** As conversas são privadas entre os dois participantes. O MMKYU não lê conversas de forma rotineira e não tem busca geral pelo conteúdo delas. Quando houver denúncia, o MMKYU pode consultar a mensagem denunciada e o contexto estritamente necessário da mesma conversa, vinculados àquela denúncia, com registro de quem consultou, quando e por quê. Esse conteúdo é preservado por até 180 dias depois do encerramento do caso; um caso sem conclusão é encerrado sem efeito 365 dias depois da última denúncia e segue o mesmo prazo (detalhes na Política de privacidade).
 
 10.4. **Medidas e revisão.** Quem violar estas regras pode receber, depois de análise por pessoa designada pelo MMKYU e de forma proporcional: **advertência**; **suspensão** da participação na Rede por **7** ou **30 dias**; ou **encerramento** da participação. Em situação grave (assédio ou ameaças, fraude ou dados pessoais), com risco atual, pode haver **medida cautelar** de até **7 dias** enquanto o caso é analisado, reavaliada com prioridade. Denúncias, sozinhas, nunca geram medida automática. Durante uma suspensão ou cautelar você continua lendo suas conversas, mas não envia mensagens, não aparece para outros participantes e não envia nem aceita solicitações; as medidas da Rede **não afetam** sua conta, seu acervo, suas coleções nem a Pokédex. O encerramento tem os efeitos de uma saída; você pode pedir o retorno depois de **12 meses**, com análise individual e sem restauração de conexões, solicitações ou conversas anteriores.
 
-10.5. **Aviso e revisão.** Você recebe um aviso privado, em Configurações, com a categoria, a regra aplicada, a medida, a duração e como pedir revisão — sem a identidade de quem denunciou. Você pode pedir revisão **uma vez por decisão**, em até **15 dias**, mesmo que sua participação esteja suspensa ou encerrada. A revisão é feita por **outra pessoa**, que não decidiu a medida nem participa do caso, e pode mantê-la, reduzi-la ou anulá-la; o pedido não suspende a medida. A meta de análise é de **5 dias úteis** (2 dias úteis para a reavaliação de medida cautelar); ela é administrativa e, se não for cumprida, a medida não é alterada nem o pedido é aceito automaticamente. Um encerramento pela moderação é registrado como tal, nunca como saída voluntária. Anular ou reduzir não restaura conexões, solicitações ou conversas já encerradas. [[CONFIRMAR: regras de denúncia, decisão e recurso validadas na revisão jurídica]]
+10.5. **Aviso e revisão.** Você recebe um aviso privado, em Configurações, com a categoria, a regra aplicada, a medida, a duração e como pedir revisão — sem a identidade de quem denunciou. Você pode pedir revisão **uma vez por decisão**, em até **15 dias**, mesmo que sua participação esteja suspensa ou encerrada. A revisão é feita por **outra pessoa**, que não decidiu a medida nem participa do caso, e pode mantê-la, reduzi-la ou anulá-la; o pedido não suspende a medida. A meta de análise é de **5 dias úteis** (2 dias úteis para a reavaliação de medida cautelar); ela é administrativa e, se não for cumprida, a medida não é alterada nem o pedido é aceito automaticamente. Um encerramento pela moderação é registrado como tal, nunca como saída voluntária. Anular ou reduzir não restaura conexões, solicitações ou conversas já encerradas.
 
 ## 11. Alterações destes Termos
 

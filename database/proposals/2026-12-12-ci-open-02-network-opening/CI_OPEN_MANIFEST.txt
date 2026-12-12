@@ -1,0 +1,4 @@
+# CI-OPEN-02 / 5429 — abertura da Rede (documentos + portas) (STD-005 §3, executor v1.4). passo|arquivo|sha256|modo
+1|database\proposals\2026-12-12-ci-open-02-network-opening\CI_OPEN_PRE_readonly.sql|ba2708cf6e07a39efa8669db162f966ec9eb9c6f930f807cb70f33487a17ca51|gate
+2|database\proposals\2026-12-12-ci-open-02-network-opening\5429_open_network.sql|32bb410212c603e54321b997f83c8236b9dbfb914c9a293a1fb017efaa1e695b|write
+3|database\proposals\2026-12-12-ci-open-02-network-opening\CI_OPEN_POST_readonly.sql|b04a6a6dbb30ca85ad82585e629cfe2bf941b209dc029ae6f6f0bc93455aea08|gate

@@ -22,8 +22,10 @@ import { PREPARE_REACHES } from "@/lib/network/network-ui";
 import {
   type ParticipationAction,
   PARTICIPATION_RPC,
+  WISHLIST_PURPOSE,
   activationBlock,
   grantableVersion,
+  wishlistAuthorization,
 } from "@/lib/network/network-documents";
 
 export type SaveNetworkProfileResult = { ok: true; status: NetworkStatus } | { ok: false; error: NetworkErrorCode };
@@ -90,6 +92,42 @@ export async function grantNetworkDocumentAction(purpose: string, version: strin
   if (allowed !== version) return { ok: false, error: "DOCUMENT_VERSION_MISMATCH" };
 
   const { data, error } = await supabase.rpc("grant_my_network_consent", { p_purpose: purpose, p_version: allowed });
+  if (error) return { ok: false, error: classifyNetworkError(error) };
+  const next = parseNetworkStatus(data);
+  if (!next) return { ok: false, error: "UNKNOWN" };
+  revalidatePath("/configuracoes");
+  return { ok: true, status: next };
+}
+
+/**
+ * CI-OPEN-02 — autorização opcional de uso da Lista de desejos (WISHLIST_MATCHING): conceder na versão vigente
+ * (publicada no banco e aprovada no site) ou revogar, pelas funções da 5409. Não muda a participação.
+ */
+export async function setWishlistAuthorizationAction(enable: boolean, version: string): Promise<NetworkActionResult> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: "NOT_AUTHENTICATED" };
+
+  if (enable !== true) {
+    const { data, error } = await supabase.rpc("revoke_my_network_consent", { p_purpose: WISHLIST_PURPOSE });
+    if (error) return { ok: false, error: classifyNetworkError(error) };
+    const next = parseNetworkStatus(data);
+    if (!next) return { ok: false, error: "UNKNOWN" };
+    revalidatePath("/configuracoes");
+    return { ok: true, status: next };
+  }
+
+  const { data: current, error: readError } = await supabase.rpc("get_my_network_status");
+  if (readError) return { ok: false, error: classifyNetworkError(readError) };
+  const status = parseNetworkStatus(current);
+  if (!status) return { ok: false, error: "UNKNOWN" };
+  const auth = wishlistAuthorization(status);
+  if (auth.state === "unavailable") return { ok: false, error: "DOCUMENT_UNAVAILABLE" };
+  if (auth.version !== String(version ?? "")) return { ok: false, error: "DOCUMENT_VERSION_MISMATCH" };
+
+  const { data, error } = await supabase.rpc("grant_my_network_consent", { p_purpose: WISHLIST_PURPOSE, p_version: auth.version });
   if (error) return { ok: false, error: classifyNetworkError(error) };
   const next = parseNetworkStatus(data);
   if (!next) return { ok: false, error: "UNKNOWN" };
