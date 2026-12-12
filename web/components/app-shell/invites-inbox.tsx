@@ -210,6 +210,9 @@ export function InvitesInbox({ networkParticipant = false, viewerId }: { network
   };
 
   const panelTitle = networkParticipant ? "Notificações" : "Convites";
+  // Tudo vazio (Rede + mensagens + convites carregados e sem itens): um só estado vazio, sem seções vazias empilhadas.
+  const networkEmpty = network.items !== null && network.items.length === 0 && !(messages.items && messages.items.length > 0);
+  const allEmpty = networkParticipant && networkEmpty && invites !== null && invites.length === 0;
   const buttonLabel = total > 0 ? `${panelTitle}: ${total} ${total === 1 ? "pendente" : "pendentes"}` : panelTitle;
 
   return (
@@ -256,8 +259,19 @@ export function InvitesInbox({ networkParticipant = false, viewerId }: { network
             ) : null}
           </div>
 
-          {networkParticipant ? (
-            <section aria-label="Rede">
+          <div className={styles.scroll}>
+          {allEmpty ? (
+            <div className={styles.empty}>
+              <span className={styles.emptyMark} aria-hidden="true">
+                <Inbox />
+              </span>
+              <p className={styles.emptyTitle}>Tudo em dia</p>
+              <p className={styles.emptyText}>Solicitações e mensagens da Rede e convites de coleções aparecem aqui.</p>
+            </div>
+          ) : null}
+
+          {networkParticipant && !allEmpty ? (
+            <section aria-label="Rede" className={styles.section}>
               <div className={styles.sectionHead}>
                 <p className={styles.sectionTitle}>Rede</p>
                 {networkUnread > 0 ? (
@@ -322,10 +336,16 @@ export function InvitesInbox({ networkParticipant = false, viewerId }: { network
                   ))}
                 </ul>
               )}
-              <p className={styles.sectionTitle}>Convites</p>
             </section>
           ) : null}
 
+          {allEmpty ? null : (
+          <section aria-label="Convites" className={styles.section}>
+          {networkParticipant ? (
+            <div className={styles.sectionHead}>
+              <p className={styles.sectionTitle}>Convites</p>
+            </div>
+          ) : null}
           {invites === null ? (
             loading ? (
               <ul className={styles.list} aria-busy="true" aria-label="Carregando convites">
@@ -345,6 +365,8 @@ export function InvitesInbox({ networkParticipant = false, viewerId }: { network
                 </Button>
               </div>
             )
+          ) : invites.length === 0 && networkParticipant ? (
+            <p className={styles.sectionEmpty}>Nenhum convite pendente.</p>
           ) : invites.length === 0 ? (
             <div className={styles.empty}>
               <span className={styles.emptyMark} aria-hidden="true">
@@ -391,6 +413,9 @@ export function InvitesInbox({ networkParticipant = false, viewerId }: { network
               })}
             </ul>
           )}
+          </section>
+          )}
+          </div>
 
           <footer className={styles.foot}>
             <Link href={COLECOES_PATH} className={styles.footLink} onClick={() => setOpen(false)}>
